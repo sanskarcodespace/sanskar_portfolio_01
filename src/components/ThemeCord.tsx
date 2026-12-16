@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 import { timing } from '@/lib/profile';
 
 type Drag = { id: number; x: number; y: number; moved: boolean };
@@ -19,6 +19,7 @@ export function ThemeCord() {
 
   const draw = (x: number, y: number) => {
     offset.current = { x, y };
+    if (!hit.current || !rope.current) return;
     const h = height.current;
     hit.current!.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
     rope.current!.setAttribute(
@@ -26,9 +27,10 @@ export function ThemeCord() {
       'M32 -5 Q' + (32 + x * 0.18) + ' ' + h * 0.55 + ' ' + (32 + x) + ' ' + (h + y - 21),
     );
   };
-  useEffect(() => {
+  useLayoutEffect(() => {
     setDark(document.documentElement.dataset.theme === 'dark');
     const update = () => {
+      if (!mount.current) return;
       height.current = mount.current!.getBoundingClientRect().height;
       draw(offset.current.x, offset.current.y);
     };

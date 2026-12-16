@@ -1,6 +1,6 @@
 # Sanskar Sharma · Portfolio
 
-The responsive homepage and two-sided ability card run on Next.js 16.5.2 with TypeScript, Tailwind CSS, Onest and GSAP. The site serves its fonts, portraits, illustrations, paper texture and résumé locally. It requires no API keys or external services to render.
+The homepage, ability card and interactive project doors run on Next.js 16.5.2 with TypeScript, Tailwind CSS, Onest and GSAP. The site serves its fonts, portraits, illustrations, textures and résumé locally. It requires no API keys or external services to render.
 
 ## Local preview
 
@@ -22,13 +22,27 @@ For a production check, run `npm run build` and `npm run typecheck`. Use `npm st
 - Pull the wooden handle downward at least 17 CSS pixels, tap it, or use Enter or Space. The preference is stored on this origin under `sanskar-theme`. Reduced motion suppresses the spring.
 - The clock uses Asia/Kolkata. Compact screens show the time, with the date available in the clock title. The mobile menu closes on Escape or selection.
 - My Ability Card opens a full-screen dialog. Move the pointer to tilt the card, drag to turn it or double-click to flip. On a phone, tap to flip. The Flip button and F key work on either side.
-- The reverse links to GitHub, LinkedIn and the downloadable résumé. View Projects closes the dialog and focuses the project index. Escape and Close restore the previous scroll position and return focus to My Ability Card.
+- The reverse links to GitHub, LinkedIn and the downloadable résumé. View Projects closes the dialog and focuses the doors. Escape and Close restore the previous scroll position and return focus to My Ability Card.
 - The card uses CSS 3D transforms and a damped spring. The component and artwork load on demand. Reduced motion disables the moving lights, particles, tilt and automatic movement and makes flips immediate.
-- See my work and Scroll to explore point to the project index. My Story opens LinkedIn. Hire me and Contact open an email draft.
+- See my work and Scroll to explore point to the doors. My Story opens LinkedIn. Hire me and Contact open an email draft.
+
+## Project doors
+
+Open [the room](http://127.0.0.1:3020/#work) or use the header to select a specific door. Hover or focus a door for a preview. Left and right arrows move focus, Escape dismisses a preview, and Enter or Space opens the project. On a phone, swipe horizontally or use the three selectors. Tap a door to preview it and tap again to enter, or use the Enter link. Vertical scrolling stays available.
+
+| Category | Introduction | External links |
+| --- | --- | --- |
+| Web Apps | [FitSnap](http://127.0.0.1:3020/projects/fitsnap) | [GitHub](https://github.com/sanskarcodespace/FitSnap) and [live app](https://fit-snap-two.vercel.app/) |
+| Client Work | [Halima Fitness Club](http://127.0.0.1:3020/projects/halima-fitness-club) | [GitHub](https://github.com/sanskarcodespace/Halima-fitness-club-2) |
+| Static Sites | [Sanskar Studio](http://127.0.0.1:3020/projects/sanskar-studio) | [GitHub](https://github.com/sanskarcodespace/digital-agency) |
+
+The three introductions are statically generated. Back to Work and browser Back restore the selected door and the scroll offset within the room. A direct visit has a fallback link to the corresponding door. Reduced motion skips the camera move and opening delay. The pull cord is available in the room and on each project page.
 
 ## Files to edit
 
 - `src/lib/profile.ts` holds the identity, URLs, phrases and motion timing.
+- `src/lib/projects.ts` supplies door labels, previews, project introductions and links. Add a `live` URL only for a running site.
+- `src/components/gallery` contains the rail, hinged doors, camera movement and return control. The brass fittings and grain textures are in `public/doors`. The introductory template is in `src/app/projects/[slug]`.
 - `src/app/tokens.css` sets colours, spacing, easing and the responsive grid. Desktop sizing uses 90 units through 1440px and 120 units above that, with a slower scale beyond 1920px. The portrait also responds to available height.
 - `src/components` contains the opening, navigation, notebook, portrait composition and cord.
 - `src/components/ability` contains the dialog trigger, card content, materials and pointer motion. `public/ability` holds the ornamental SVGs and the colour portrait crop.

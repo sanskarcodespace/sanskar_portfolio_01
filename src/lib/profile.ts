@@ -1,3 +1,5 @@
+import { projects } from './projects';
+
 export const phrases = ['Full-stack apps', 'Client websites', 'AI workflows'] as const;
 export const profile = {
   name: 'Sanskar Sharma',
@@ -9,18 +11,9 @@ export const profile = {
   city: 'Faridabad, India',
   zone: 'Asia/Kolkata',
 };
-export const work = [
-  { label: 'Web Apps', name: 'FitSnap', href: 'https://fit-snap-two.vercel.app/' },
-  {
-    label: 'Client Work',
-    name: 'Halima Fitness Club',
-    href: profile.github + '/Halima-fitness-club-2',
-  },
-  { label: 'Static Sites', name: 'Sanskar Studio', href: profile.github + '/digital-agency' },
-];
 export const navigation = [
   { label: 'Home', href: '#home' },
-  ...work,
+  ...projects.map(({ label, slug }) => ({ label, href: '#door-' + slug })),
   { label: 'My Story', href: profile.linkedin },
   { label: 'Contact', href: profile.email },
 ];

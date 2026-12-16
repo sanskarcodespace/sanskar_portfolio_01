@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 25">
+ <defs>
+  <linearGradient id="cast" x2="0" y2="1">
+   <stop stop-color="#95733a"/><stop offset=".13" stop-color="#f8db9a"/><stop offset=".23" stop-color="#ffefb3"/><stop offset=".28" stop-color="#fffee6"/><stop offset=".35" stop-color="#dabb7e"/><stop offset=".54" stop-color="#c6a051"/><stop offset=".75" stop-color="#94703a"/><stop offset=".9" stop-color="#513618"/><stop offset="1" stop-color="#b49250"/>
+  </linearGradient>
+  <linearGradient id="end">
+   <stop stop-color="#482d0c" stop-opacity=".72"/><stop offset=".05" stop-color="#fffee7" stop-opacity=".28"/><stop offset=".17" stop-color="#ffe3ab" stop-opacity=".04"/><stop offset=".22" stop-color="#7d541b" stop-opacity=".28"/><stop offset=".3" stop-color="#c89d5c" stop-opacity=".04"/><stop offset=".78" stop-color="#faeba1" stop-opacity=".18"/><stop offset=".89" stop-color="#76501c" stop-opacity=".34"/><stop offset="1" stop-color="#ffdc8a" stop-opacity=".05"/>
+  </linearGradient>
+  <path id="arm" d="M10 1Q1 1 1 12C1 23 7 24 14 24L23 22H97L107 24C123 25 123 0 106 1L98 3H24Z"/>
+ </defs>
+ <use href="#arm" fill="url(#cast)" stroke="#6c4b20" stroke-width=".8"/>
+ <use href="#arm" fill="url(#end)"/>
+ <path d="M5 6L9 4H18M26 7H97" stroke="#fff6cf" stroke-width="1.6" stroke-linecap="round"/>
+ <path d="M18 2C22 6 22 17 18 23M99 3C102 8 102 16 99 22" stroke="#5c381c" opacity=".45" fill="none"/>
+</svg>

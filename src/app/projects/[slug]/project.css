@@ -1,0 +1,133 @@
+.project-view {
+  --timber: url(/doors/timber.webp);
+  min-height: 100svh;
+  background:
+    radial-gradient(ellipse at 73% 36%, var(--light), transparent 38%),
+    linear-gradient(transparent, var(--shade));
+  overflow: clip;
+  animation: come-in 0.66s var(--ease) both;
+}
+.project-frame {
+  position: relative;
+}
+.back-work {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.72rem;
+  position: absolute;
+  top: 2rem;
+  min-height: 44px;
+  font-weight: 500;
+  font-size: max(0.95rem, 14px);
+  z-index: 2;
+}
+.back-work span {
+  font-size: 1.5em;
+  transition: translate 0.32s var(--ease);
+}
+.back-work:hover span {
+  translate: -0.26rem;
+}
+.project-frame article {
+  min-height: 100svh;
+  padding: 8rem 0 6rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+}
+.project-copy {
+  width: 55%;
+}
+.project-copy h1 {
+  white-space: normal;
+  font-size: clamp(3.85rem, 7.1vw, 7.25rem);
+  font-weight: 680;
+  letter-spacing: -0.06em;
+  line-height: 0.98;
+  margin: 0.85rem 0 1.6rem;
+  outline: none;
+}
+.project-intro {
+  max-width: 37ch;
+  font-size: max(1.28rem, 17px);
+  color: rgb(var(--tone) / 0.78);
+  line-height: 1.5;
+  letter-spacing: -0.017em;
+}
+.project-copy ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.18rem;
+  font-size: max(0.9rem, 13px);
+  margin: 1.9rem 0 2.5rem;
+  font-weight: 550;
+}
+.project-copy li + li::before {
+  content: '·';
+  margin-right: 1rem;
+  opacity: 0.5;
+}
+.project-actions {
+  display: flex;
+  gap: 0.6rem;
+}
+.project-actions a.pill {
+  padding: 0.8rem 1.35rem;
+  min-height: 44px;
+  font-size: max(0.9rem, 14px);
+}
+.project-arch {
+  width: min(18.5rem, 32%, 31svh);
+  margin-right: 6%;
+  position: relative;
+  align-self: center;
+}
+.project-arch::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: -200vw;
+  width: 400vw;
+  height: 100svh;
+  background: linear-gradient(#29160215, transparent 12%), var(--light);
+  box-shadow:
+    0 -1px 0 #24170c1a,
+    0 -0.55rem var(--light),
+    0 -0.65rem #0001;
+}
+@keyframes come-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+@media (max-width: 760px) {
+  .back-work {
+    top: 1rem;
+  }
+  .project-copy {
+    width: 100%;
+  }
+  .project-frame article {
+    flex-direction: column;
+    padding: 7rem 0 2rem;
+  }
+  .project-copy h1 {
+    font-size: clamp(2.8rem, 12vw, 4.3rem);
+  }
+  .project-intro {
+    font-size: clamp(16px, 4.7vw, 20px);
+  }
+  .project-copy ul {
+    gap: 0.35rem 0.6rem;
+    margin: 1.25rem 0 1.5rem;
+  }
+  .project-copy li + li::before {
+    margin-right: 0.5rem;
+  }
+  .project-arch {
+    width: min(38vw, 10rem);
+    margin: 1rem auto;
+  }
+}

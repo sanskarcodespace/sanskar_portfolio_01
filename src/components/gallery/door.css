@@ -1,0 +1,288 @@
+/* Hardware and mouldings use the width of their own doorway as their scale. */
+.portal {
+  --wood: #23304a;
+  --edge: #142035;
+  --enamel: #f2efec;
+  --rim: #ffffff75;
+  --lit: #fffaf1;
+  --cast: #35241955;
+  --inside: #fbf8f4;
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4/9;
+  container-type: inline-size;
+  pointer-events: none;
+  user-select: none;
+}
+.portal[data-finish='halima-fitness-club'] {
+  --wood: #593743;
+  --edge: #371722;
+}
+.portal[data-finish='sanskar-studio'] {
+  --wood: #405d50;
+  --edge: #20382c;
+}
+[data-theme='dark'] .portal {
+  --rim: #fff5e118;
+  --enamel: #393435;
+  --inside: #272121;
+  --lit: #ffd392;
+  --cast: #000c;
+}
+.portal span {
+  position: absolute;
+  display: block;
+}
+.arch,
+.threshold,
+.slab,
+.painted,
+.reeded-panel,
+.recess {
+  border-radius: 60cqi 60cqi 0 0;
+}
+.arch {
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      #0001,
+      transparent 4%,
+      #0001 7%,
+      #fff3 8%,
+      transparent 10% 90%,
+      #15100c1c 93%,
+      #fff2 96%,
+      #31231a0d
+    ),
+    var(--enamel);
+  box-shadow:
+    inset 0 0 0 0.55cqi var(--rim),
+    inset 0 0 0 1.25cqi #241b1712,
+    inset 0 0 0 1.8cqi var(--rim),
+    inset 0 0 0 3cqi #2619070b,
+    0 -0.42cqi 0.8cqi #2a1b151a,
+    0.38cqi 1cqi 2.1cqi #190b0033,
+    1.7cqi 3cqi 5.7cqi #150c001a;
+  transition:
+    box-shadow 0.55s var(--ease),
+    background-color var(--theme-time);
+}
+.arch::before,
+.arch::after {
+  content: '';
+  position: absolute;
+  border-radius: inherit;
+  inset: 3.6cqi 3.6cqi 0;
+  box-shadow:
+    inset 0 0.66cqi 0.58cqi #100b0319,
+    0 -0.48cqi 0.65cqi var(--rim);
+}
+.arch::after {
+  inset: 6.8cqi 6.8cqi 0;
+  box-shadow:
+    0 -0.78cqi 0.44cqi var(--rim),
+    0 0 1.25cqi #3f291628;
+}
+.threshold {
+  inset: 7.5cqi 7.5cqi 0;
+  perspective: 160cqi;
+  perspective-origin: 50% 42%;
+  overflow: clip;
+  background: var(--inside);
+}
+.recess {
+  inset: 0;
+  background: linear-gradient(90deg, var(--cast), transparent 15% 89%, #23130c15 97%, #2c171025);
+  box-shadow: inset 0.8cqi 1.5cqi 5cqi var(--cast);
+}
+.slab {
+  inset: 0;
+  transform-origin: 0% 50%;
+  transform: rotateY(0deg);
+  transform-style: preserve-3d;
+  transition: transform 0.67s cubic-bezier(0.19, 1, 0.26, 1);
+}
+.door-edge {
+  top: 19.5%;
+  height: 80.5%;
+  right: 0;
+  width: 3.7cqi;
+  transform: rotateY(-90deg);
+  transform-origin: 100% 50%;
+  background: linear-gradient(to right, var(--edge), var(--wood) 85%, #ffffff40);
+}
+.painted {
+  inset: 0;
+  background: linear-gradient(102deg, #fff2 0%, transparent 26%, #00000026 95%), var(--wood);
+  box-shadow:
+    inset 0 0 0 0.25cqi #0004,
+    inset 0.65cqi 0 0.4cqi #fff1,
+    inset 0 -0.7cqi 1.1cqi #0001;
+}
+.reeded-panel {
+  inset: 8cqi 8cqi 9cqi;
+  border-bottom-left-radius: 1cqi;
+  border-bottom-right-radius: 1cqi;
+  background:
+    linear-gradient(90deg, #0002, transparent 6%, #fff1 25%, transparent 64%, #0001),
+    repeating-linear-gradient(
+      90deg,
+      #f4f3eb14 0,
+      #ffffff08 0.78cqi,
+      #00000014 1.65cqi,
+      #0803062e 2.27cqi,
+      #0001 2.83cqi,
+      #fff1 3.1cqi
+    );
+  box-shadow:
+    inset 0 0 0 0.25cqi #0003,
+    inset 1cqi 1.25cqi 2cqi #0004,
+    0 0.3cqi 0.4cqi #fff1;
+}
+.painted::before,
+.painted::after,
+.brass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.painted::before {
+  background: var(--timber, none) 0 0/88cqi auto;
+  opacity: 0.046;
+}
+.painted::after {
+  background: linear-gradient(90deg, #09070433, transparent 20%, #0a020326), #0e0710;
+  opacity: 0;
+  transition: opacity 0.52s;
+}
+.portal .brass {
+  left: 50%;
+  top: 31%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 58cqi;
+  height: 17.6cqi;
+  font:
+    600 5.32cqi/1.1 var(--onest),
+    sans-serif;
+  letter-spacing: 0.09em;
+  text-align: center;
+  text-transform: uppercase;
+  color: #2b2112;
+  text-shadow:
+    0 0.32cqi 0.24cqi #fff5cfab,
+    0 -0.21cqi 0.15cqi #623b175f;
+  background: linear-gradient(162deg, #f1e1b9, #c2a467 31%, #e4d399 48%, #a98a51 70%, #dec383);
+  border-radius: 0.87cqi;
+  box-shadow:
+    0 0.5cqi 1.1cqi #0007,
+    0 1.7cqi 2cqi #0003,
+    inset 0 0.4cqi #fffadfbb,
+    inset 0 -0.43cqi 0.4cqi #543a1966;
+}
+.brass::before {
+  background:
+    radial-gradient(circle at 4.5% 50%, #ffefc2 0.45cqi, #907340 0.78cqi, transparent 1.14cqi),
+    radial-gradient(circle at 95.5% 50%, #ffefc2 0.45cqi, #907340 0.78cqi, transparent 1.14cqi),
+    repeating-linear-gradient(#fff1 0 0.19cqi, transparent 0.19cqi 0.72cqi);
+}
+.brass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.47;
+  background: linear-gradient(111deg, transparent 28%, #fff7dc88, transparent 69%) 100% 0 /250% 100%;
+  transition: background-position 0.88s ease;
+}
+.rosette,
+.keyhole,
+.lever {
+  background: center / contain no-repeat;
+  filter: drop-shadow(0.75cqi 1.25cqi 0.83cqi #0008);
+}
+.rosette {
+  width: 9.4cqi;
+  aspect-ratio: 1;
+  right: 7.1cqi;
+  top: 59%;
+  background-image: url(/doors/lock.svg);
+}
+.lever {
+  width: 23.7cqi;
+  aspect-ratio: 4.8;
+  top: 24%;
+  right: 25%;
+  background-image: url(/doors/lever.svg);
+  transform-origin: 90% 50%;
+  transition: transform 0.32s var(--ease);
+}
+.keyhole {
+  right: 9.05cqi;
+  top: 66.2%;
+  width: 5.5cqi;
+  aspect-ratio: 24/44;
+  background-image: url(/doors/key.svg);
+}
+.barrel {
+  width: 1.35cqi;
+  height: 8.5cqi;
+  left: -0.2cqi;
+  top: 24.5%;
+  border-radius: 0.4cqi;
+  background:
+    linear-gradient(
+      180deg,
+      transparent 0 17%,
+      #1e130ba6 18% 21%,
+      transparent 22% 74%,
+      #271807a6 76% 80%,
+      transparent 81%
+    ),
+    linear-gradient(90deg, #614a2a, #e3c890 42%, #826840 74%, #301f10);
+  box-shadow: 0.4cqi 0.5cqi 0.8cqi #0006;
+}
+.barrel + .barrel {
+  top: 58%;
+}
+.barrel + .barrel + .barrel {
+  top: 92%;
+}
+.foot {
+  bottom: 0;
+  width: 8.3cqi;
+  height: 10.7cqi;
+  border-radius: 0.5cqi 0.5cqi 0 0;
+  background:
+    linear-gradient(#46301c24, var(--rim) 13%, #34251010 20%, transparent 28%),
+    linear-gradient(90deg, #fff1, transparent 73%, #11080312), var(--enamel);
+  box-shadow: 0.6cqi -0.24cqi 0.8cqi #0001;
+}
+.foot-l {
+  left: -0.78cqi;
+}
+.foot-r {
+  right: -0.78cqi;
+}
+[data-open='true'] .slab {
+  transform: rotateY(8deg);
+}
+[data-open='true'] .painted::after {
+  opacity: 0.06;
+}
+[data-open='true'] .brass::after {
+  background-position: 0 0;
+}
+[data-open='true'] .arch {
+  box-shadow:
+    inset 0 0 0 0.55cqi var(--rim),
+    inset 0 0 0 1.25cqi #241b1712,
+    inset 0 0 0 1.8cqi var(--rim),
+    0 -1cqi 7.8cqi color-mix(in srgb, var(--lit) 41%, transparent),
+    1.5cqi 3cqi 6cqi var(--cast),
+    0 0 1.42cqi #19100c44;
+}

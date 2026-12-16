@@ -7,7 +7,7 @@ export const bootstrap = `(function () {
   try {
     if (localStorage.getItem('sanskar-theme') === 'dark') root.dataset.theme = 'dark';
   } catch {}
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || location.hash) return;
+  if (location.pathname !== '/' || history.state?.doorReturn || matchMedia('(prefers-reduced-motion: reduce)').matches || location.hash) return;
 
   const enter = ${timing.enter * 1000};
   const lift = ${timing.handoff * 1000};
