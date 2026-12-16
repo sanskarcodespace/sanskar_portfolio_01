@@ -59,7 +59,7 @@ button {
 .nav-layout {
   padding-block: 1.5rem;
   gap: 1.5rem;
-  transition: padding var(--shift);
+  transition: padding-block var(--shift);
 }
 .stuck {
   background: color-mix(in srgb, var(--base) 94%, transparent);
@@ -302,7 +302,7 @@ h1 span:not(.sr-only) {
   gap: 0.75rem;
   border-radius: 100vw;
   white-space: nowrap;
-  height: 3rem;
+  height: max(3rem, 2.8125rem + 3px);
   transition:
     color 0.35s,
     background-color 0.35s,
@@ -468,7 +468,8 @@ h1 span:not(.sr-only) {
   position: fixed;
   z-index: 25;
   top: 0;
-  right: max(calc(5.6vw - 32px), calc(50% - 42rem));
+  /* Hang just outside the clock, following the content edge on wide screens. */
+  right: calc((100% - var(--shell)) / 2 + var(--gutter) - 48px);
   height: var(--cord-size);
   width: 64px;
   pointer-events: none;

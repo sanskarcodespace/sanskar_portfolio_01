@@ -18,7 +18,7 @@
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --shift: 0.35s var(--ease);
   --theme-time: 0.55s;
-  --cord-size: clamp(185px, 40svh - 57px, 303.62px);
+  --cord-size: clamp(185px, 30svh + 34px, 304px);
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
@@ -31,9 +31,21 @@
   --light: rgb(167 137 121 / 0.085);
   --shade: rgb(0 0 0 / 0.31);
 }
-@media (min-width: 1101px) {
+/* The centred desktop shell uses a 90-unit grid on laptops, and a
+   120-unit grid above 1440px. Height limits the portrait independently. */
+@media (1100px < width <= 1440px) {
   html {
-    font-size: min(1.111111vw, 16px);
+    font-size: calc(100vw / 90);
+  }
+}
+@media (width > 1440px) {
+  html {
+    font-size: calc(100vw / 120);
+  }
+}
+@media (width > 1920px) {
+  html {
+    font-size: min(24px, calc(16px + (100vw - 1920px) / 180));
   }
 }
 @media (min-width: 761px) and (max-width: 1100px) {
