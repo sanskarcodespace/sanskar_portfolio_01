@@ -15,7 +15,7 @@ export default function Home() {
       <ThemeCord />
       <main id="main">
         <Hero />
-        <nav className="frame work-index" id="work" aria-label="Selected work">
+        <nav className="frame work-index" id="work" tabIndex={-1} aria-label="Selected work">
           {work.map((item) => (
             <a key={item.label} href={item.href}>
               <small>{item.label}</small>

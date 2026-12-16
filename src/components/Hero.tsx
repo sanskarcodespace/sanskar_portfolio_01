@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import { profile } from '@/lib/profile';
+import { AbilityTrigger } from './ability/AbilityTrigger';
 import { Notebook } from './Notebook';
 
 export function Hero() {
@@ -56,15 +57,7 @@ export function Hero() {
             unoptimized
             draggable={false}
           />
-          <a
-            className="ability"
-            title="Open Sanskar’s skills on LinkedIn"
-            href={profile.linkedin + 'details/skills/'}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            My Ability Card
-          </a>
+          <AbilityTrigger />
         </figure>
       </div>
       <div className="frame status flex items-center justify-between" data-arrive>

@@ -676,3 +676,133 @@ h1 span:not(.sr-only) {
     scroll-behavior: auto !important;
   }
 }
+
+/* Only the small modal shell loads with the homepage. */
+html:has(.ability-room[open]),
+body:has(.ability-room[open]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.ability-room {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  overflow-x: clip;
+  overflow-y: auto;
+  background: #030202;
+  color: #ead6ae;
+  color-scheme: dark;
+  font:
+    400 16px/1.3 var(--onest),
+    sans-serif;
+  isolation: isolate;
+}
+.ability-room::backdrop {
+  background: transparent;
+}
+.ability-room[open] {
+  display: grid;
+  grid-template-rows: minmax(64px, 1fr) auto minmax(64px, 1fr);
+  justify-items: center;
+  animation: room-open 0.35s ease both;
+}
+.ability-room[data-closing='true'] {
+  animation: room-close 0.35s ease both;
+}
+@keyframes room-open {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes room-close {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.ability-loading {
+  grid-row: 2;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+}
+.ability-heading {
+  position: absolute;
+  z-index: 3;
+  top: 24px;
+  left: 30px;
+  font-family: 'Gill Sans', 'Avenir Next', var(--onest), sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.31em;
+  text-transform: uppercase;
+  color: #d8c19c;
+  pointer-events: none;
+}
+.ability-heading em {
+  display: block;
+  margin-top: 5px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: #b6a285;
+}
+.ability-close,
+.card-controls button {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  height: 44px;
+  min-width: 68px;
+  font-size: max(12px, 0.8125rem);
+  line-height: 1;
+  font-weight: 500;
+  border: 1px solid #ffffff3b;
+  padding: 0 1rem;
+  border-radius: 30px;
+  color: #fcf7ee;
+  background: #100e0caa;
+  transition:
+    background 0.25s,
+    border-color 0.25s;
+}
+.ability-close {
+  position: absolute;
+  top: max(1rem, env(safe-area-inset-top));
+  right: 1rem;
+}
+.ability-close span {
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 1;
+  margin-top: -2px;
+}
+.ability-close:hover,
+.card-controls button:hover {
+  border-color: #f8dbaea8;
+  background: #57371999;
+}
+@media (max-width: 760px) {
+  .ability-heading {
+    left: 18px;
+    top: max(21px, env(safe-area-inset-top));
+    font-size: 11px;
+    letter-spacing: 0.23em;
+  }
+  .ability-close {
+    top: max(12px, env(safe-area-inset-top));
+    right: 15px;
+  }
+}

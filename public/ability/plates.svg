@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 420 606" fill="none">
+ <defs>
+  <linearGradient id="g" x1=".12" x2=".91" y2=".45">
+   <stop stop-color="#965622"/><stop offset=".11" stop-color="#fff3b2"/><stop offset=".19" stop-color="#c4862c"/><stop offset=".29" stop-color="#fce585"/><stop offset=".48" stop-color="#9f591a"/><stop offset=".62" stop-color="#fff3b0"/><stop offset=".72" stop-color="#bc7f33"/><stop offset=".87" stop-color="#fff4b1"/><stop offset="1" stop-color="#bb7a21"/>
+  </linearGradient>
+  <radialGradient id="ink"><stop stop-color="#b15940"/><stop offset=".35" stop-color="#64202b"/><stop offset="1" stop-color="#2a0912"/></radialGradient>
+  <radialGradient id="j" cx=".3" cy=".22" r=".8"><stop stop-color="#fff"/><stop offset=".25" stop-color="#9c4734"/><stop offset=".66" stop-color="#310c16"/><stop offset=".92" stop-color="#2c1306"/><stop offset="1" stop-color="#f9b963"/></radialGradient>
+  <g id="stone"><circle r="6.5" fill="url(#g)" stroke="#673918"/><circle r="4.6" fill="url(#j)" stroke="#fff2a8" stroke-width="1"/></g>
+  <g id="star">
+   <path d="M-19 0Q-6 -1 0 -10Q5 -1 19 0Q6 1 0 10Q-6 1 -19 0Z" fill="url(#g)" stroke="#7e3d13"/>
+   <path d="M-5 0 0 -6 5 0 0 6Z" fill="#672319" stroke="#ffffb1" stroke-width=".8"/>
+  </g>
+  <path id="curl" d="M0 32C2 22 -9 22 -8 29Q-5 34 -3 29M0 22C-6 7 16 3 14 15Q12 21 7 17C5 14 9 11 10 15M14 11Q19 12 22 17M-3 14Q-7 10 -6 6C-5 -6 9 3 3 7Q1 9 -1 6M7 4C15 10 22 0 17 -4Q12 -8 11 -1L14 -1M16 5Q22 9 36 3Q24 13 15 10"/>
+  <g id="corner"><use xlink:href="#curl" stroke="#53280e" stroke-width="3.7"/><use xlink:href="#curl" stroke="url(#g)" stroke-width="2.5"/><use xlink:href="#curl" stroke="#fff0be" stroke-width=".65" transform="translate(-.4 -.8)"/><use xlink:href="#stone" y="16"/></g>
+  <g id="wings">
+    <path id="wing" d="M69 47C48 21 36 56 52 54Q61 54 55 45Q51 42 50 47M65 39C72 25 49 20 48 33Q49 41 57 37C62 32 53 27 53 34M64 54C76 70 49 72 48 60Q49 53 55 58Q59 63 52 62M52 28Q47 16 38 27Q48 24 46 34M47 53Q42 49 34 47Q44 42 45 38Q41 49 47 53M55 66C62 67 68 78 74 72" stroke="#3f1609" stroke-width="5"/>
+    <path d="M69 47C48 21 36 56 52 54Q61 54 55 45Q51 42 50 47M65 39C72 25 49 20 48 33Q49 41 57 37C62 32 53 27 53 34M64 54C76 70 49 72 48 60Q49 53 55 58Q59 63 52 62M52 28Q47 16 38 27Q48 24 46 34M47 53Q42 49 34 47Q44 42 45 38Q41 49 47 53M55 66C62 67 68 78 74 72" stroke="url(#g)" stroke-width="3.3"/>
+    <use xlink:href="#stone" x="64" y="47"/>
+  </g>
+  <g id="ribbon">
+   <path d="M30 332H66Q71 317 80 324C87 332 73 334 77 327M66 332Q73 347 80 339Q83 334 76 336M44 332L51 325 58 332 51 339Z" stroke="url(#g)" stroke-width="1.8"/><use xlink:href="#stone" transform="translate(51 332) scale(.55)"/>
+  </g>
+  <path id="portrait" d="M34 128Q55 94 101 86H319Q365 94 386 128V295Q370 295 370 310H50Q50 295 34 295Z"/>
+  <g id="arc">
+   <path d="M32 132V82H109Q54 97 32 132Z" fill="url(#ink)"/>
+   <path d="M36 123Q40 89 70 88C84 87 73 107 65 98Q63 95 69 94M41 106C52 110 62 96 54 92C45 88 41 101 48 100Q52 101 51 96M33 88Q38 89 41 96Q48 88 59 85M36 91Q24 110 36 118M79 86Q84 96 92 90" stroke="url(#g)" stroke-width="2.35"/>
+   <use xlink:href="#stone" x="37" y="87"/>
+  </g>
+  <g id="frames">
+   <rect x="64" y="25" width="292" height="44" rx="21"/>
+   <rect x="80" y="319" width="260" height="26" rx="13"/>
+   <path d="M54 356H366Q366 372 385 372V484Q366 484 366 500H54Q54 484 35 484V372Q54 372 54 356Z"/>
+   <path d="M51 514H369L384 537 369 560H51L36 537Z"/>
+  </g>
+  <g id="half">
+   <use xlink:href="#wings"/><use xlink:href="#arc"/><use xlink:href="#ribbon"/>
+   <use xlink:href="#corner" transform="translate(35 311) scale(.84 -.84)"/>
+   <use xlink:href="#corner" transform="translate(35 355)"/>
+   <use xlink:href="#corner" transform="translate(35 501) scale(1 -1)"/>
+   <use xlink:href="#star" transform="translate(34 204) rotate(90) scale(.87)"/>
+   <use xlink:href="#star" transform="translate(35 427) rotate(90) scale(.82)"/>
+   <use xlink:href="#star" transform="translate(36 537) rotate(90) scale(.96)"/>
+   <path d="M61 576H185C203 576 190 564 186 570Q184 574 188 573M106 580H179Q193 580 197 574M145 583H177" stroke="url(#g)" stroke-width="1.4"/>
+  </g>
+ </defs>
+ <use xlink:href="#frames" stroke="#360f0b" stroke-width="9"/>
+ <use xlink:href="#frames" stroke="url(#g)" stroke-width="6.5"/>
+ <use xlink:href="#frames" stroke="#7e4b22" stroke-width="2.1"/>
+ <use xlink:href="#frames" stroke="#ffeeb2" stroke-width=".9"/>
+ <use xlink:href="#portrait" stroke="#371306" stroke-width="8"/>
+ <use xlink:href="#portrait" stroke="url(#g)" stroke-width="5"/>
+ <use xlink:href="#portrait" stroke="#8f4d17" stroke-width="1.65"/>
+ <use xlink:href="#portrait" stroke="#fff5b1" stroke-width=".7" transform="translate(-.6 -.6)"/>
+ <use xlink:href="#half"/><use xlink:href="#half" transform="translate(420) scale(-1 1)"/>
+ <use xlink:href="#star" x="210" y="25"/><use xlink:href="#star" x="210" y="70"/>
+ <use xlink:href="#star" transform="translate(210 86) scale(.72)"/>
+ <use xlink:href="#star" transform="translate(210 310) scale(.75)"/>
+ <use xlink:href="#star" x="210" y="356"/><use xlink:href="#star" x="210" y="500"/>
+ <use xlink:href="#star" x="210" y="576"/>
+</svg>

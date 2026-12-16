@@ -64,9 +64,10 @@ export function Notebook() {
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     let sequence: gsap.core.Timeline | undefined;
     let timer = 0;
+    const backgrounded = () => document.hidden || !!document.querySelector('.ability-room[open]');
     const schedule = () => {
       window.clearTimeout(timer);
-      if (!motion.matches && !document.hidden)
+      if (!motion.matches && !backgrounded())
         timer = window.setTimeout(next, timing.reading * 1000);
     };
     const commit = () => flushSync(() => setIndex((n) => (n + 1) % phrases.length));
@@ -132,7 +133,7 @@ export function Notebook() {
       if (leaf.current) next();
     };
     function visibility() {
-      if (document.hidden) {
+      if (backgrounded()) {
         window.clearTimeout(timer);
         sequence?.pause();
       } else if (sequence?.paused()) sequence.resume();
@@ -144,12 +145,14 @@ export function Notebook() {
     }
     motion.addEventListener('change', change);
     document.addEventListener('visibilitychange', visibility);
+    document.addEventListener('abilityvisibility', visibility);
     if (!motion.matches) timer = window.setTimeout(next, (timing.reading + 1.4) * 1000);
     return () => {
       sequence?.kill();
       window.clearTimeout(timer);
       motion.removeEventListener('change', change);
       document.removeEventListener('visibilitychange', visibility);
+      document.removeEventListener('abilityvisibility', visibility);
     };
   }, []);
   return (

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-112 -112 224 224" fill="none" stroke="url(#metal)">
+ <defs>
+  <linearGradient id="metal" x1="0" y1="0" x2=".6" y2="1">
+    <stop stop-color="#ffcf58"/><stop offset=".22" stop-color="#fff4bc"/><stop offset=".43" stop-color="#bb7829"/><stop offset=".56" stop-color="#ffe394"/><stop offset=".79" stop-color="#f8d288"/><stop offset="1" stop-color="#985822"/>
+  </linearGradient>
+  <g id="petal">
+    <path d="M-26 -61 Q-27 -82 0 -93 Q27 -82 26 -61M-20 -63 Q-21 -79 0 -89 Q21 -79 20 -63M-14 -63 Q-15 -78 0 -85 Q15 -78 14 -63M-8 -63 Q-9 -76 0 -81 Q9 -76 8 -63" stroke-width=".85"/>
+    <path d="M0 -69L3 -80 0 -87 -3 -80Z" fill="url(#metal)"/>
+    <path d="M-7 -93L0 -102 7 -93L0 -87Z" fill="#40171a" stroke-width="1.6"/>
+    <circle cy="-94" r="2.2" fill="#ffe896" stroke="none"/>
+  </g>
+  <g id="fan">
+    <use xlink:href="#petal"/><use xlink:href="#petal" transform="rotate(22.5)"/><use xlink:href="#petal" transform="rotate(45)"/><use xlink:href="#petal" transform="rotate(67.5)"/>
+  </g>
+  <g id="spoke">
+    <path d="M0 -111L7 -94 0 -70 -7 -94Z" fill="#4d1511" stroke-width="2"/>
+    <path d="M0 -107V-78L5 -94Z" fill="#ffe4a1" stroke-width="1"/>
+  </g>
+ </defs>
+ <circle r="95" stroke-width="3"/>
+ <circle r="91.5" stroke-width=".7"/>
+ <circle r="99" stroke-width="1.2"/>
+ <circle r="102" stroke-width="2.3" stroke-dasharray=".2 4.806" stroke-linecap="round"/>
+ <use xlink:href="#fan"/><use xlink:href="#fan" transform="rotate(90)"/><use xlink:href="#fan" transform="rotate(180)"/><use xlink:href="#fan" transform="rotate(270)"/>
+ <circle r="65" stroke-width="2.5" fill="#290b10"/>
+ <circle r="60" stroke-dasharray="1 3"/>
+ <circle r="57" stroke-width=".75"/>
+ <use xlink:href="#spoke"/><use xlink:href="#spoke" transform="rotate(90)"/><use xlink:href="#spoke" transform="rotate(180)"/><use xlink:href="#spoke" transform="rotate(270)"/>
+</svg>
