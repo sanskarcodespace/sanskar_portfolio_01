@@ -1,0 +1,55 @@
+@theme inline {
+  --font-sans: var(--onest), system-ui, sans-serif;
+}
+:root {
+  --base: #e8e4e0;
+  --ink: #1a1818;
+  --tone: 26 24 24;
+  --shell: 88rem;
+  --gutter: 5.5rem;
+  --border: #d5cdca;
+  --chip: rgb(242 238 235 / 0.5);
+  --chip-edge: rgb(196 176 176 / 0.45);
+  --light: rgb(255 253 249 / 0.27);
+  --shade: rgb(74 41 24 / 0.065);
+  --headline: 4.75rem;
+  --section-gap: 1.75rem;
+  --status-h: 3.5rem;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --shift: 0.35s var(--ease);
+  --theme-time: 0.55s;
+  --cord-size: clamp(185px, 40svh - 57px, 303.62px);
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --ink: #e8e4e0;
+  --tone: 232 228 224;
+  --base: #1a1818;
+  --chip: rgb(255 255 255 / 0.035);
+  --chip-edge: rgb(255 255 255 / 0.12);
+  --border: #393434;
+  --light: rgb(167 137 121 / 0.085);
+  --shade: rgb(0 0 0 / 0.31);
+}
+@media (min-width: 1101px) {
+  html {
+    font-size: min(1.111111vw, 16px);
+  }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  :root {
+    --gutter: clamp(2.25rem, calc(20vw - 7.3rem), 5.5rem);
+    --headline: min(7.43vw, 4.75rem);
+  }
+}
+@media (max-width: 760px) {
+  html {
+    font-size: clamp(14px, 4.44444vw, 18px);
+  }
+  :root {
+    --gutter: 1.25rem;
+    --headline: 2.625rem;
+    --section-gap: 1.75rem;
+    --cord-size: 100px;
+  }
+}

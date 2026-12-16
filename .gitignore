@@ -1,0 +1,15 @@
+.next/
+node_modules/
+*.tsbuildinfo
+next-env.d.ts
+.env*
+.DS_Store
+
+# Keep source photographs, local configuration and build output off GitHub.
+assets/sanskar-original.png
+.vercel/
+out/
+coverage/
+*.log
+*.pem
+*.key
