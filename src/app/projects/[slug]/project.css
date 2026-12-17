@@ -859,6 +859,10 @@ html:has(.viewer[open]) {
   }
 }
 @media (max-width: 760px) {
+  /* The perspective on the laptop base must not widen the scrollable page. */
+  [data-project='halima-fitness-club'] {
+    overflow-x: clip;
+  }
   .project-view {
     --radius: 1.25rem;
     --gutter: 1rem;

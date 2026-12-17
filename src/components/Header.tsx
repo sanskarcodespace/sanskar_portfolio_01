@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { navigation, profile } from '@/lib/profile';
+import { useReadingPosition } from './useReadingPosition';
 import { HireButton } from './contact/EnquiryProvider';
 
 const timeFormat = new Intl.DateTimeFormat('en-US', {
@@ -44,6 +45,7 @@ function Clock() {
   );
 }
 export function Header({ project }: { project?: string } = {}) {
+  useReadingPosition(project);
   function destination(href: string) {
     if (!project || !href.startsWith('#')) return href;
     return href.startsWith('#door-') ? '/projects/' + href.slice(6) : '/' + href;
