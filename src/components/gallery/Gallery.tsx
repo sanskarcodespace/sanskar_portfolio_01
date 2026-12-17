@@ -95,20 +95,23 @@ export function Gallery() {
 
   useLayoutEffect(() => {
     const root = section.current!;
-    const restore = history.state?.doorReturn;
+    const restore =
+      history.state?.doorReturn ??
+      (journey.returnSlug ? { slug: journey.returnSlug, offset: 0 } : undefined);
     const i = projects.findIndex((p) => p.slug === restore?.slug);
     if (i >= 0) {
-      const { doorReturn, ...previous } = history.state;
+      const { doorReturn, ...previous } = history.state || {};
       restoring.current = true;
       // Wait for the mount to finish before consuming the history entry.
       queueMicrotask(() => {
-        if (history.state?.doorReturn) window.history.replaceState(previous, '');
+        if (doorReturn && history.state?.doorReturn) window.history.replaceState(previous, '');
+        journey.returnSlug = undefined;
       });
       setReady(true);
       setArrival('shown');
       preview(i);
       const top = root.getBoundingClientRect().top + window.scrollY;
-      window.scrollTo({ top: top + doorReturn.offset, behavior: 'instant' });
+      window.scrollTo({ top: top + restore.offset, behavior: 'instant' });
       links.current[i]?.focus({ preventScroll: true });
       if (!motionOff()) setPhase('returning');
       else

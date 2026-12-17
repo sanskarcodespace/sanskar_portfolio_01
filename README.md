@@ -1,6 +1,6 @@
 # Sanskar Sharma · Portfolio
 
-The homepage, ability card and interactive project doors run on Next.js 16.5.2 with TypeScript, Tailwind CSS, Onest and GSAP. The site serves its fonts, portraits, illustrations, textures and résumé locally. It requires no API keys or external services to render.
+The homepage, ability card, interactive doors and project case studies run on Next.js 16.5.2 with TypeScript, Tailwind CSS, Onest and GSAP. The site serves its fonts, portraits, project screenshots, illustrations, textures and résumé locally. It requires no API keys or external services to render.
 
 ## Local preview
 
@@ -30,19 +30,30 @@ For a production check, run `npm run build` and `npm run typecheck`. Use `npm st
 
 Open [the room](http://127.0.0.1:3020/#work) or use the header to select a specific door. Hover or focus a door for a preview. Left and right arrows move focus, Escape dismisses a preview, and Enter or Space opens the project. On a phone, swipe horizontally or use the three selectors. Tap a door to preview it and tap again to enter, or use the Enter link. Vertical scrolling stays available.
 
-| Category | Introduction | External links |
+| Category | Case study | External links |
 | --- | --- | --- |
 | Web Apps | [FitSnap](http://127.0.0.1:3020/projects/fitsnap) | [GitHub](https://github.com/sanskarcodespace/FitSnap) and [live app](https://fit-snap-two.vercel.app/) |
 | Client Work | [Halima Fitness Club](http://127.0.0.1:3020/projects/halima-fitness-club) | [GitHub](https://github.com/sanskarcodespace/Halima-fitness-club-2) |
 | Static Sites | [Sanskar Studio](http://127.0.0.1:3020/projects/sanskar-studio) | [GitHub](https://github.com/sanskarcodespace/digital-agency) |
 
-The three introductions are statically generated. Back to Work and browser Back restore the selected door and the scroll offset within the room. A direct visit has a fallback link to the corresponding door. Reduced motion skips the camera move and opening delay. The pull cord is available in the room and on each project page.
+The three case studies are statically generated. Back to Work and browser Back restore the selected door and the scroll offset within the room. A direct visit has a fallback link to the corresponding door. Reduced motion skips the camera move and opening delay. The pull cord is available in the room and on each project page.
+
+## Case studies
+
+Select a device or browser preview to open the screenshot gallery. Use the arrows to change images, Zoom to inspect a detail and Escape to close. In the feature walkthrough, use the tabs or Next step. Left and right arrows, Home and End work when a tab has focus. Expand the engineering notes individually. The last door leads to the next project. Browser Back restores the previous case study’s position, selected tab and open notes.
+
+The screenshots in `public/studies` are WebP exports from isolated local runs. Each has a smaller preview. Device frames are CSS, and the full gallery loads images on demand.
+
+- [FitSnap source](https://github.com/sanskarcodespace/FitSnap/tree/1a6b0be7656f8cf82dcca3e58ed2dbce4eafdc50) supplied the journal, meal composer and coach screens. Sample accounts used a local PGlite database through Prisma. The photo step uses FitSnap’s built-in test suggestion and [Douglas Perkins’s CC0 rice photo](https://commons.wikimedia.org/wiki/File:A_bowl_of_rice.jpg). The food search, portion confirmation and log were exercised locally.
+- [Halima Fitness Club source](https://github.com/sanskarcodespace/Halima-fitness-club-2/tree/1c8ff8eee0be1b86455be0d1f527919b3d83448d) supplied the desktop homepage and programme directory. The hosting is paused. The interactive preview uses a sample name, programme options and times from the project. It never opens WhatsApp, collects contact details or sends a message.
+- [Sanskar Studio source](https://github.com/sanskarcodespace/digital-agency/tree/c0b527dc556e0b32a8594f0e518b95a4288291a3) supplied the output of `build.py`. Changing the walkthrough tab reveals a different generated page and its filename. The enquiry screenshot shows the form with a sample business brief.
 
 ## Files to edit
 
 - `src/lib/profile.ts` holds the identity, URLs, phrases and motion timing.
 - `src/lib/projects.ts` supplies door labels, previews, project introductions and links. Add a `live` URL only for a running site.
-- `src/components/gallery` contains the rail, hinged doors, camera movement and return control. The brass fittings and grain textures are in `public/doors`. The introductory template is in `src/app/projects/[slug]`.
+- `src/components/gallery` contains the rail, hinged doors, camera movement and return control. The brass fittings and grain textures are in `public/doors`.
+- `src/app/projects/[slug]` renders each study using the narrative, steps, image descriptions and engineering notes in `src/lib/studies.ts`. The gallery and interactive walkthroughs live in `src/components/studies`.
 - `src/app/tokens.css` sets colours, spacing, easing and the responsive grid. Desktop sizing uses 90 units through 1440px and 120 units above that, with a slower scale beyond 1920px. The portrait also responds to available height.
 - `src/components` contains the opening, navigation, notebook, portrait composition and cord.
 - `src/components/ability` contains the dialog trigger, card content, materials and pointer motion. `public/ability` holds the ornamental SVGs and the colour portrait crop.

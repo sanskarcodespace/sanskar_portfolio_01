@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import { navigation, profile } from '@/lib/profile';
 
 const timeFormat = new Intl.DateTimeFormat('en-US', {
@@ -41,7 +42,12 @@ function Clock() {
     </time>
   );
 }
-export function Header() {
+export function Header({ project }: { project?: string } = {}) {
+  function destination(href: string) {
+    if (!project || !href.startsWith('#')) return href;
+    return href.startsWith('#door-') ? '/projects/' + href.slice(6) : '/' + href;
+  }
+  const NavLink = project ? Link : 'a';
   const menu = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -63,9 +69,13 @@ export function Header() {
       <div className="frame nav-layout flex items-center justify-between">
         <nav aria-label="Primary" className="wide-nav">
           {navigation.map((n) => (
-            <a href={n.href} key={n.label}>
+            <NavLink
+              href={destination(n.href)}
+              key={n.label}
+              aria-current={project && n.href === '#door-' + project ? 'page' : undefined}
+            >
               {n.label}
-            </a>
+            </NavLink>
           ))}
         </nav>
         <button
@@ -95,10 +105,10 @@ export function Header() {
           </div>
           <nav aria-label="Mobile">
             {navigation.map((n, i) => (
-              <a key={n.label} href={n.href} onClick={close}>
+              <NavLink key={n.label} href={destination(n.href)} onClick={close}>
                 <small>0{i + 1}</small>
                 {n.label}
-              </a>
+              </NavLink>
             ))}
           </nav>
           <div className="menu-tail flex justify-between items-center">
