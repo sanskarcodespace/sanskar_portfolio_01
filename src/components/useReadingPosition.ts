@@ -28,6 +28,13 @@ function measure(landmarks: HTMLElement[]) {
   return stops;
 }
 
+// Layout stops use integer CSS pixels. Chrome can report a fractional scrollY
+// beyond scrollHeight - innerHeight, even without overscroll. Clamp before
+// looking up the first matching landmark so a shared end still means Contact.
+function readY(stops: number[]) {
+  return Math.max(0, Math.min(Math.round(window.scrollY), stops[stops.length - 1]));
+}
+
 // A position between two landmarks stays between those same landmarks after reflow.
 function locate(stops: number[], y: number, project?: string) {
   const last = stops.length - 1;
@@ -37,7 +44,6 @@ function locate(stops: number[], y: number, project?: string) {
   )
     return last;
   const next = stops.findIndex((point) => point >= y);
-  if (next < 0) return stops.length - 1;
   if (stops[next] === y || next === 0) return next;
   const start = stops[next - 1];
   return next - 1 + (y - start) / (stops[next] - start);
@@ -55,26 +61,31 @@ export function useReadingPosition(project?: string) {
     let width = innerWidth;
     let height = innerHeight;
     let stops = measure(landmarks);
-    let y = scrollY;
+    let y = readY(stops);
     let position = locate(stops, y, project);
 
     function remember() {
       // A resize can clamp scrollY and dispatch scroll before the resize notification.
-      if (width !== innerWidth || height !== innerHeight || y === scrollY) return;
-      y = scrollY;
+      if (width !== innerWidth || height !== innerHeight) return;
+      const current = readY(stops);
+      if (current === y) return;
+      y = current;
       position = locate(stops, y, project);
     }
 
     // Contact and the end of the page can coincide on wide screens. A footer
     // interaction distinguishes the two even when there was no scroll event.
-    function readFooter(event: FocusEvent | KeyboardEvent) {
-      if (project || scrollY !== stops[stops.length - 1]) return;
-      if (event instanceof KeyboardEvent) {
-        if (event.key === 'End' && !document.querySelector('dialog[open]'))
-          position = stops.length - 1;
-      } else if (event.target instanceof Element && event.target.closest('#contact')) {
-        position = locate(stops, scrollY);
+    function readFooter(event: FocusEvent | KeyboardEvent | WheelEvent) {
+      const last = stops.length - 1;
+      if (project || stops[last] !== stops[last - 1] || readY(stops) !== stops[last]) return;
+      if (event instanceof FocusEvent) {
+        if (event.target instanceof Element && event.target.closest('#contact'))
+          position = locate(stops, stops[last]);
+        return;
       }
+      const toEnd =
+        event instanceof KeyboardEvent ? event.key === 'End' : event.deltaY > 0 && !event.ctrlKey;
+      if (toEnd && !document.querySelector('dialog[open]')) position = last;
     }
 
     function reflow() {
@@ -86,7 +97,7 @@ export function useReadingPosition(project?: string) {
       stops = next;
       if (!resized) {
         // Rebase after a content edit (e.g. opening project notes) without moving the page.
-        y = scrollY;
+        y = readY(stops);
         position = locate(stops, y, project);
         return;
       }
@@ -96,19 +107,21 @@ export function useReadingPosition(project?: string) {
       const target = start + (finish - start) * (position - index);
       if (Math.round(target) !== scrollY) window.scrollTo({ top: target, behavior: 'instant' });
       // Keep the original fractional position across intermediate sizes and rounding.
-      y = scrollY;
+      y = readY(stops);
     }
 
     const observer = new ResizeObserver(reflow);
     landmarks.forEach((element) => observer.observe(element));
     document.addEventListener('focusin', readFooter);
     document.addEventListener('keydown', readFooter);
+    document.addEventListener('wheel', readFooter, { passive: true });
     window.addEventListener('scroll', remember, { passive: true });
     window.addEventListener('resize', reflow);
     return () => {
       observer.disconnect();
       document.removeEventListener('focusin', readFooter);
       document.removeEventListener('keydown', readFooter);
+      document.removeEventListener('wheel', readFooter);
       window.removeEventListener('scroll', remember);
       window.removeEventListener('resize', reflow);
     };
