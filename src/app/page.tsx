@@ -3,6 +3,7 @@ import { Hero } from '@/components/Hero';
 import { Opening } from '@/components/Opening';
 import { ThemeCord } from '@/components/ThemeCord';
 import { Gallery } from '@/components/gallery/Gallery';
+import { Story } from '@/components/story/Story';
 
 export default function Home() {
   return (
@@ -16,6 +17,7 @@ export default function Home() {
       <main id="main">
         <Hero />
         <Gallery />
+        <Story />
       </main>
     </>
   );

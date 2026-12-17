@@ -14,7 +14,7 @@ export const profile = {
 export const navigation = [
   { label: 'Home', href: '#home' },
   ...projects.map(({ label, slug }) => ({ label, href: '#door-' + slug })),
-  { label: 'My Story', href: profile.linkedin },
+  { label: 'My Story', href: '#story' },
   { label: 'Contact', href: profile.email },
 ];
 export const timing = {

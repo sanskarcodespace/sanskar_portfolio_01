@@ -1,0 +1,489 @@
+.wide-nav [aria-current='location']::after {
+  transform: none;
+}
+.menu [aria-current='location'] {
+  text-decoration: underline;
+  text-underline-offset: 0.17em;
+}
+
+.story {
+  --page: #faf8f5;
+  --face: #f4f1ee;
+  --warm: rgb(223 116 50/0.5);
+  --cool: rgb(105 153 220/0.39);
+  --live: #659855;
+  --bronze: #91632b;
+  --rule: rgb(var(--tone)/0.15);
+  --small: max(0.8rem, 11px);
+  isolation: isolate;
+  position: relative;
+  color: var(--ink);
+  background: var(--page);
+  outline: none;
+  transition: background-color var(--theme-time);
+}
+[data-theme='dark'] .story {
+  --page: #171516;
+  --face: #221f20;
+  --warm: rgb(162 76 28/0.37);
+  --cool: rgb(66 103 155/0.27);
+  --live: #97c579;
+  --bronze: #e3b578;
+}
+.story-track {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  --progress: 0;
+  --turn: 0deg;
+  --pointer: var(--ink);
+  --spine: 2.75rem;
+}
+.story-track[data-tone='current'] {
+  --pointer: var(--live);
+}
+.story-track[data-tone='award'] {
+  --pointer: var(--bronze);
+}
+.story-light {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  margin-bottom: -100svh;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 34% 66% at 0% 1%, var(--warm), transparent 77%),
+    radial-gradient(ellipse 42% 61% at 100% 96%, var(--cool), transparent 82%);
+}
+.story-light::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    45deg,
+    transparent 0 13px,
+    rgb(var(--tone) / 0.022) 13px 14px
+  );
+  mask-image: linear-gradient(110deg, #000, transparent 50%, #000);
+}
+[data-theme='dark'] .story-light::before {
+  background: radial-gradient(circle, rgb(var(--tone) / 0.065) 0.7px, transparent 1px) 0 0 / 1.6rem
+    1.6rem;
+}
+.story-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+}
+.story-clock {
+  position: sticky;
+  top: 0;
+  height: calc(100svh - 7rem);
+  display: grid;
+  align-content: center;
+  padding: 10.2rem 3.5rem 0 0;
+  isolation: isolate;
+  min-width: 0;
+}
+.clock-face {
+  container-type: inline-size;
+  position: relative;
+}
+.story-dial {
+  position: absolute;
+  pointer-events: none;
+  left: 44%;
+  top: calc(54% + 3.78rem);
+  width: 112%;
+  max-width: none;
+  opacity: 0.14;
+  transform: translate(-50%, -50%) rotate(var(--turn));
+  z-index: -1;
+}
+.story-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: max(0.875rem, 12px);
+  font-weight: 500;
+  color: rgb(var(--tone) / 0.76);
+  margin-bottom: 0.6rem;
+}
+.story-label::before {
+  content: '';
+  width: 0.38rem;
+  aspect-ratio: 1;
+  border-radius: 100%;
+  background: currentColor;
+  opacity: 0.66;
+}
+.clock-face h2 {
+  font-size: min(3.4rem, 8.26cqi);
+  font-weight: 700;
+  line-height: 0.98;
+  letter-spacing: -0.046em;
+  text-wrap: balance;
+}
+.story-year {
+  display: flex;
+  font-size: min(11.5vw, 11.5rem);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.06em;
+  font-weight: 700;
+  margin: 1.5rem 0 0.88rem -0.045em;
+  line-height: 1;
+}
+.digit-window {
+  flex: 0 0 0.633em;
+  height: 1em;
+  overflow: hidden;
+}
+.digit-reel {
+  display: block;
+  transition: transform 0.82s cubic-bezier(0.62, 0.025, 0.18, 1);
+}
+.digit-reel > span {
+  display: block;
+  text-align: center;
+  height: 1em;
+}
+.story-date {
+  font:
+    600 var(--small)/1.18 ui-monospace,
+    Menlo,
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: rgb(var(--tone) / 0.78);
+}
+.clock-date {
+  overflow: hidden;
+  line-height: 1.35;
+}
+.clock-date span {
+  display: block;
+}
+.story-meter {
+  display: flex;
+  align-items: center;
+  gap: 0.56rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  font-size: max(0.875rem, 12px);
+  margin-top: 1.4rem;
+}
+.story-meter svg {
+  width: 1.25rem;
+  opacity: 0.68;
+  transform: rotate(calc(var(--turn) * 3));
+}
+.story-meter span + span {
+  opacity: 0.64;
+}
+.story-meter i {
+  position: relative;
+  width: 11rem;
+  margin-left: 0.65rem;
+  height: 2px;
+  background: var(--rule);
+}
+.story-meter i::before,
+.story-guide::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  transform-origin: top left;
+}
+.story-meter i::before {
+  transform: scaleX(max(0.025, var(--progress)));
+}
+.chapters {
+  min-width: 0;
+  position: relative;
+  padding: calc(25svh + 6.5rem) 0 5.5rem var(--spine);
+}
+.story-guide {
+  position: absolute;
+  top: var(--track-start);
+  left: 0.5rem;
+  height: var(--track-height);
+  width: 1.5px;
+  background: var(--rule);
+}
+.story-guide::before {
+  transform: scaleY(var(--progress));
+}
+.story-guide i {
+  position: absolute;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--pointer);
+  box-shadow: 0 0 0 0.42rem color-mix(in srgb, var(--pointer) 13%, transparent);
+  transform: translate(calc(-50% + 0.75px), calc(var(--position) - 50%));
+  transition:
+    background-color 0.38s,
+    box-shadow 0.38s;
+}
+.chapter {
+  position: relative;
+  padding: 2.56rem 0;
+  transition: opacity 0.46s var(--ease);
+}
+.story[data-started] .chapter:not([aria-current]):not(:focus-within) {
+  opacity: 0.56;
+}
+.chapter .story-date {
+  font-size: max(0.75rem, 11px);
+}
+.chapter h3 {
+  font-size: 2.15rem;
+  letter-spacing: -0.024em;
+  line-height: 1.08;
+  font-weight: 600;
+  margin: 0.74rem 0 0.29rem;
+  text-wrap: balance;
+}
+.chapter[data-kind='award'] .story-date {
+  color: var(--bronze);
+}
+.chapter-org {
+  font-size: max(1.0625rem, 15px);
+  font-weight: 500;
+  line-height: 1.33;
+  text-wrap: pretty;
+  color: rgb(var(--tone) / 0.86);
+}
+.chapter ul {
+  font-size: max(1rem, 14px);
+  line-height: 1.55;
+  margin-top: 0.9rem;
+  max-width: 32em;
+  color: rgb(var(--tone) / 0.9);
+}
+.chapter ul li {
+  position: relative;
+  padding-left: 1.1em;
+  text-wrap: pretty;
+}
+.chapter ul li::before {
+  content: '–';
+  position: absolute;
+  left: 0;
+  opacity: 0.7;
+}
+.chapter ul li + li {
+  margin-top: 0.45em;
+}
+.chapter a,
+.story-note a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 0.45em;
+  margin-top: 0.25rem;
+  font-weight: 570;
+  font-size: max(0.94rem, 14px);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  text-decoration-color: rgb(var(--tone) / 0.42);
+}
+.chapter a span,
+.story-note a span {
+  transition: translate var(--shift);
+}
+.chapter a:hover span,
+.story-note a:hover span {
+  translate: 0.2em -0.2em;
+}
+.story-top {
+  position: sticky;
+  bottom: 0;
+  height: 0;
+  z-index: 5;
+}
+.story-top .to-top::after {
+  transform: rotate(calc(var(--turn) * -3));
+}
+.story-note {
+  padding-block: 4rem 6rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  background: linear-gradient(var(--rule), var(--rule)) center top/calc(100% - 2 * var(--gutter))
+    1px no-repeat;
+}
+.story-note p {
+  max-width: 38ch;
+  font-size: clamp(22px, 2rem, 42px);
+  line-height: 1.28;
+  font-weight: 500;
+  letter-spacing: -0.036em;
+  text-wrap: pretty;
+}
+@keyframes reel-arrive {
+  from {
+    opacity: 0;
+    translate: 0 95%;
+  }
+}
+@keyframes story-in {
+  from {
+    opacity: 0;
+    translate: 0 1.2rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .story[data-started] .digit-reel {
+    animation: reel-arrive 0.82s var(--ease) backwards;
+  }
+  .digit-window:nth-child(2) .digit-reel {
+    animation-delay: 0.065s;
+  }
+  .digit-window:nth-child(3) .digit-reel {
+    animation-delay: 0.13s;
+  }
+  .digit-window:nth-child(4) .digit-reel {
+    animation-delay: 0.195s;
+  }
+  .story[data-started] :is(.story-label, h2, .clock-date span, .story-meter span:first-of-type),
+  .chapter[data-seen] :is(h3, .chapter-org, ul) {
+    animation: story-in 0.56s var(--ease) backwards;
+  }
+  .chapter[data-seen] .chapter-org {
+    animation-delay: 0.045s;
+  }
+  .chapter[data-seen] ul {
+    animation-delay: 0.09s;
+  }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .clock-face h2 {
+    font-size: clamp(36px, 4.85vw, 54px);
+  }
+  .story-clock {
+    padding-right: 2.6rem;
+  }
+  .story-year {
+    font-size: min(11.5vw, 34cqi);
+  }
+  .chapter h3 {
+    font-size: clamp(25px, 3vw, 30.4px);
+  }
+  .chapter ul {
+    font-size: 15px;
+  }
+  .story-track {
+    --spine: 2.3rem;
+  }
+  .chapters {
+    padding-top: calc(25svh + 5.5rem);
+  }
+}
+@media (max-width: 760px) {
+  .story-columns {
+    display: block;
+    padding-inline: 0;
+  }
+  .story-track {
+    --spine: 2.1rem;
+  }
+  .story-clock {
+    z-index: 4;
+    padding: 5.4rem var(--gutter) 0.98rem;
+    display: block;
+    height: auto;
+    background: var(--face);
+    box-shadow:
+      0 1px var(--rule),
+      0 0.2rem 0.8rem #21120713;
+    transition: background-color var(--theme-time);
+  }
+  .story-dial,
+  .story-label {
+    display: none;
+  }
+  .clock-face h2 {
+    font-size: min(1.6rem, 7.25cqi);
+  }
+  .story-year {
+    font-size: min(17vw, 5rem);
+    margin: 0.34rem 0 0.2rem -0.04em;
+  }
+  .story-date {
+    font-size: max(0.69rem, 11px);
+  }
+  .story-meter {
+    font-size: max(0.82rem, 13px);
+    margin-top: 0.36rem;
+  }
+  .story-meter i {
+    max-width: 54%;
+  }
+  .chapters {
+    padding: 1rem 0 4.5rem var(--spine);
+    margin-inline: var(--gutter);
+  }
+  .chapter {
+    padding: 1.7rem 0;
+  }
+  .chapter .story-date {
+    font-size: max(0.75rem, 12px);
+  }
+  .chapter h3 {
+    font-size: max(1.45rem, 22px);
+    margin-top: 0.62rem;
+  }
+  .chapter-org,
+  .chapter ul {
+    font-size: max(0.9375rem, 15px);
+  }
+  .chapter ul {
+    margin-top: 0.65rem;
+  }
+  .chapter ul li + li {
+    margin-top: 0.55em;
+  }
+  .chapter a {
+    font-size: 15px;
+  }
+  .story-top .to-top {
+    right: auto;
+    left: calc(var(--gutter) + 0.5rem - 22px);
+    width: 44px;
+  }
+  .story-note {
+    padding-block: 2.5rem;
+    display: block;
+  }
+  .story-note p {
+    font-size: 1.45rem;
+  }
+  .story-note a {
+    margin-top: 1rem;
+  }
+}
+@media (max-height: 570px) {
+  .story-clock {
+    position: relative;
+    top: auto;
+    height: auto;
+    padding-block: 6rem 1rem;
+  }
+  .story-columns {
+    display: block;
+  }
+  .story-dial {
+    display: none;
+  }
+  .story-year {
+    font-size: 4.6rem;
+  }
+  .chapters {
+    padding-block: 2rem 4rem;
+  }
+}

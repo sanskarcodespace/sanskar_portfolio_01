@@ -51,11 +51,25 @@ export function Header({ project }: { project?: string } = {}) {
   const menu = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [inStory, setInStory] = useState(false);
+  function current(href: string) {
+    if (project && href === '#door-' + project) return 'page';
+    if (inStory && href === '#story') return 'location';
+    return undefined;
+  }
   useEffect(() => {
-    const read = () => setScrolled(window.scrollY > 24);
+    const story = document.getElementById('story');
+    const read = () => {
+      setScrolled(window.scrollY > 24);
+      if (story) setInStory(story.getBoundingClientRect().top <= innerHeight * 0.35);
+    };
     read();
     window.addEventListener('scroll', read, { passive: true });
-    return () => window.removeEventListener('scroll', read);
+    window.addEventListener('resize', read);
+    return () => {
+      window.removeEventListener('scroll', read);
+      window.removeEventListener('resize', read);
+    };
   }, []);
   const close = () => menu.current?.close();
   useEffect(() => {
@@ -69,11 +83,7 @@ export function Header({ project }: { project?: string } = {}) {
       <div className="frame nav-layout flex items-center justify-between">
         <nav aria-label="Primary" className="wide-nav">
           {navigation.map((n) => (
-            <NavLink
-              href={destination(n.href)}
-              key={n.label}
-              aria-current={project && n.href === '#door-' + project ? 'page' : undefined}
-            >
+            <NavLink href={destination(n.href)} key={n.label} aria-current={current(n.href)}>
               {n.label}
             </NavLink>
           ))}
@@ -105,7 +115,12 @@ export function Header({ project }: { project?: string } = {}) {
           </div>
           <nav aria-label="Mobile">
             {navigation.map((n, i) => (
-              <NavLink key={n.label} href={destination(n.href)} onClick={close}>
+              <NavLink
+                key={n.label}
+                href={destination(n.href)}
+                aria-current={current(n.href)}
+                onClick={close}
+              >
                 <small>0{i + 1}</small>
                 {n.label}
               </NavLink>

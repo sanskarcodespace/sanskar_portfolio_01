@@ -1,6 +1,6 @@
 # Sanskar Sharma · Portfolio
 
-The homepage, ability card, interactive doors and project case studies run on Next.js 16.5.2 with TypeScript, Tailwind CSS, Onest and GSAP. The site serves its fonts, portraits, project screenshots, illustrations, textures and résumé locally. It requires no API keys or external services to render.
+The homepage, ability card, interactive doors, project case studies and professional timeline run on Next.js 16.5.2 with TypeScript, Tailwind CSS, Onest and GSAP. The site serves its fonts, portraits, project screenshots, illustrations, textures and résumé locally. It requires no API keys or external services to render.
 
 ## Local preview
 
@@ -24,7 +24,7 @@ For a production check, run `npm run build` and `npm run typecheck`. Use `npm st
 - My Ability Card opens a full-screen dialog. Move the pointer to tilt the card, drag to turn it or double-click to flip. On a phone, tap to flip. The Flip button and F key work on either side.
 - The reverse links to GitHub, LinkedIn and the downloadable résumé. View Projects closes the dialog and focuses the doors. Escape and Close restore the previous scroll position and return focus to My Ability Card.
 - The card uses CSS 3D transforms and a damped spring. The component and artwork load on demand. Reduced motion disables the moving lights, particles, tilt and automatic movement and makes flips immediate.
-- See my work and Scroll to explore point to the doors. My Story opens LinkedIn. Hire me and Contact open an email draft.
+- See my work and Scroll to explore point to the doors. My Story opens the timeline after the doors. Hire me and Contact open an email draft.
 
 ## Project doors
 
@@ -48,9 +48,16 @@ The screenshots in `public/studies` are WebP exports from isolated local runs. E
 - [Halima Fitness Club source](https://github.com/sanskarcodespace/Halima-fitness-club-2/tree/1c8ff8eee0be1b86455be0d1f527919b3d83448d) supplied the desktop homepage and programme directory. The hosting is paused. The interactive preview uses a sample name, programme options and times from the project. It never opens WhatsApp, collects contact details or sends a message.
 - [Sanskar Studio source](https://github.com/sanskarcodespace/digital-agency/tree/c0b527dc556e0b32a8594f0e518b95a4288291a3) supplied the output of `build.py`. Changing the walkthrough tab reveals a different generated page and its filename. The enquiry screenshot shows the form with a sample business brief.
 
+## My Story
+
+Open [the professional timeline](http://127.0.0.1:3020/#story) directly or select My Story in the desktop header or mobile menu. The year remains at 2026 for the internship, freelance work, research and award. Only the last digit rolls when the education entry comes into focus. Scrolling back reverses it.
+
+The five entries are an ordered list. The browser handles scrolling, and the active entry follows the measured positions of the text. The clock stays alongside the list on desktop and above the list on phones. Short landscape screens use normal document flow. Reduced motion removes the digit and text animations. The Halima link opens the delivered client project. Browser Back restores the reading position. The LinkedIn link follows the timeline.
+
 ## Files to edit
 
 - `src/lib/profile.ts` holds the identity, URLs, phrases and motion timing.
+- `src/lib/story.ts` holds the timeline dates, roles and descriptions. Each entry has a numeric start year for the clock. The scroll logic, SVG dial and responsive layout are in `src/components/story`.
 - `src/lib/projects.ts` supplies door labels, previews, project introductions and links. Add a `live` URL only for a running site.
 - `src/components/gallery` contains the rail, hinged doors, camera movement and return control. The brass fittings and grain textures are in `public/doors`.
 - `src/app/projects/[slug]` renders each study using the narrative, steps, image descriptions and engineering notes in `src/lib/studies.ts`. The gallery and interactive walkthroughs live in `src/components/studies`.
