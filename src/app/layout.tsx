@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import { bootstrap } from '@/lib/intro';
+import { EnquiryProvider } from '@/components/contact/EnquiryProvider';
 import './globals.css';
 const onest = localFont({
   src: '../../node_modules/@fontsource-variable/onest/files/onest-latin-wght-normal.woff2',
@@ -26,7 +27,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <script dangerouslySetInnerHTML={{ __html: bootstrap }} />
       </head>
-      <body>{children}</body>
+      <body>
+        <EnquiryProvider>{children}</EnquiryProvider>
+      </body>
     </html>
   );
 }

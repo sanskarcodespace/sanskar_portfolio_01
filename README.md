@@ -1,6 +1,6 @@
 # Sanskar Sharma · Portfolio
 
-The homepage, ability card, interactive doors, project case studies and professional timeline run on Next.js 16.5.2 with TypeScript, Tailwind CSS, Onest and GSAP. The site serves its fonts, portraits, project screenshots, illustrations, textures and résumé locally. It requires no API keys or external services to render.
+The homepage, ability card, interactive doors, project case studies, professional timeline and contact form run on Next.js 16.5.2 with TypeScript, Tailwind CSS, Onest and GSAP. The site serves its fonts, portraits, project screenshots, illustrations, textures and résumé locally. It requires no API keys or external services to render.
 
 ## Local preview
 
@@ -24,7 +24,7 @@ For a production check, run `npm run build` and `npm run typecheck`. Use `npm st
 - My Ability Card opens a full-screen dialog. Move the pointer to tilt the card, drag to turn it or double-click to flip. On a phone, tap to flip. The Flip button and F key work on either side.
 - The reverse links to GitHub, LinkedIn and the downloadable résumé. View Projects closes the dialog and focuses the doors. Escape and Close restore the previous scroll position and return focus to My Ability Card.
 - The card uses CSS 3D transforms and a damped spring. The component and artwork load on demand. Reduced motion disables the moving lights, particles, tilt and automatic movement and makes flips immediate.
-- See my work and Scroll to explore point to the doors. My Story opens the timeline after the doors. Hire me and Contact open an email draft.
+- See my work and Scroll to explore point to the doors. My Story opens the timeline after the doors. Contact jumps to the footer. Hire me opens the guided enquiry form.
 
 ## Project doors
 
@@ -54,7 +54,15 @@ Open [the professional timeline](http://127.0.0.1:3020/#story) directly or selec
 
 The five entries are an ordered list. The browser handles scrolling, and the active entry follows the measured positions of the text. The clock stays alongside the list on desktop and above the list on phones. Short landscape screens use normal document flow. Reduced motion removes the digit and text animations. The Halima link opens the delivered client project. Browser Back restores the reading position. The LinkedIn link follows the timeline.
 
+## Contact
+
+The [contact section](http://127.0.0.1:3020/#contact) follows My Story. Each case study opens the form at the freelance service selection. Back returns to the enquiry categories. Internship and full-time visitors see hiring questions. Freelance visitors can select several services and suggest a budget, with pricing agreed separately. General enquiries go straight to the four contact fields.
+
+Next validates each step. Back and Edit answers preserve entries while the dialog stays open. Escape, the close control or a click outside the sheet dismisses the form and discards the answers. The page keeps answers in memory and never submits them to a server. Review shows the recipient, subject and body. Open email app passes that draft to the visitor’s mail handler via `mailto:`. The visitor must send the email there. For long drafts or devices without a mail handler, use Copy Message and the displayed email address. When clipboard access is blocked, the form selects the text for manual copying.
+
 ## Files to edit
+
+- `src/lib/enquiry.ts` defines questions, validation and draft formatting. `src/components/contact` contains the shared dialog, its triggers and the footer.
 
 - `src/lib/profile.ts` holds the identity, URLs, phrases and motion timing.
 - `src/lib/story.ts` holds the timeline dates, roles and descriptions. Each entry has a numeric start year for the clock. The scroll logic, SVG dial and responsive layout are in `src/components/story`.

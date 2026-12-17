@@ -8,6 +8,7 @@ import { BackToWork } from '@/components/gallery/BackToWork';
 import { ThemeCord } from '@/components/ThemeCord';
 import { Preview, Screens } from '@/components/studies/Screens';
 import { Walkthrough } from '@/components/studies/Walkthrough';
+import { HireButton } from '@/components/contact/EnquiryProvider';
 import './project.css';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -118,6 +119,9 @@ export default async function ProjectPage({ params }: Props) {
         <section className="outcome" data-reveal>
           <h2 className="study-label">Outcome</h2>
           <p>{study.outcome}</p>
+          <HireButton project className="pill secondary project-enquiry">
+            Discuss a similar project <span aria-hidden="true">↗</span>
+          </HireButton>
         </section>
         <Link className="next-project" href={'/projects/' + next.slug} scroll={false}>
           <span>

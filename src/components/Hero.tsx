@@ -2,6 +2,7 @@ import Image from 'next/image';
 import { profile } from '@/lib/profile';
 import { AbilityTrigger } from './ability/AbilityTrigger';
 import { Notebook } from './Notebook';
+import { HireButton } from './contact/EnquiryProvider';
 
 export function Hero() {
   return (
@@ -24,7 +25,7 @@ export function Hero() {
             <Notebook />
           </div>
           <div className="actions flex items-center" data-arrive>
-            <a className="pill primary" href={profile.email}>
+            <HireButton className="pill primary">
               Hire me
               <span className="disc">
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -37,7 +38,7 @@ export function Hero() {
                   />
                 </svg>
               </span>
-            </a>
+            </HireButton>
             <a className="pill secondary" href="#work">
               See my work
             </a>

@@ -608,6 +608,11 @@
 .outcome {
   padding-block: 4rem var(--section);
 }
+.project-enquiry {
+  margin-top: 1.6rem;
+  font-size: max(0.96rem, 14px);
+  min-height: 44px;
+}
 .outcome p {
   max-width: 35ch;
   letter-spacing: -0.04em;

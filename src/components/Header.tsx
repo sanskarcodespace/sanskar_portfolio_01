@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { navigation, profile } from '@/lib/profile';
+import { HireButton } from './contact/EnquiryProvider';
 
 const timeFormat = new Intl.DateTimeFormat('en-US', {
   timeZone: profile.zone,
@@ -51,17 +52,26 @@ export function Header({ project }: { project?: string } = {}) {
   const menu = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [inStory, setInStory] = useState(false);
+  const [activeSection, setActiveSection] = useState('');
   function current(href: string) {
     if (project && href === '#door-' + project) return 'page';
-    if (inStory && href === '#story') return 'location';
+    if (activeSection === href) return 'location';
     return undefined;
   }
   useEffect(() => {
     const story = document.getElementById('story');
+    const contact = document.getElementById('contact');
     const read = () => {
       setScrolled(window.scrollY > 24);
-      if (story) setInStory(story.getBoundingClientRect().top <= innerHeight * 0.35);
+      if (story && contact) {
+        setActiveSection(
+          contact.getBoundingClientRect().top < innerHeight
+            ? '#contact'
+            : story.getBoundingClientRect().top <= innerHeight * 0.35
+              ? '#story'
+              : '',
+        );
+      }
     };
     read();
     window.addEventListener('scroll', read, { passive: true });
@@ -130,7 +140,9 @@ export function Header({ project }: { project?: string } = {}) {
             <a href={profile.resume} download>
               Download Resume
             </a>
-            <a href={profile.email}>Hire me →</a>
+            <HireButton className="menu-hire" beforeOpen={close}>
+              Hire me →
+            </HireButton>
           </div>
         </div>
       </dialog>

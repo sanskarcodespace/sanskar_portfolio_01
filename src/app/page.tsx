@@ -1,3 +1,4 @@
+import { Contact } from '@/components/contact/Contact';
 import { Header } from '@/components/Header';
 import { Hero } from '@/components/Hero';
 import { Opening } from '@/components/Opening';
@@ -19,6 +20,7 @@ export default function Home() {
         <Gallery />
         <Story />
       </main>
+      <Contact />
     </>
   );
 }

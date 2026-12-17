@@ -15,7 +15,7 @@ export const navigation = [
   { label: 'Home', href: '#home' },
   ...projects.map(({ label, slug }) => ({ label, href: '#door-' + slug })),
   { label: 'My Story', href: '#story' },
-  { label: 'Contact', href: profile.email },
+  { label: 'Contact', href: '#contact' },
 ];
 export const timing = {
   reading: 2.65,
