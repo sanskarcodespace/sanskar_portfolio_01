@@ -54,7 +54,7 @@ body:has(.enquiry[open]) {
     0 1.5rem 4rem #211a172b,
     0 0 0 1px rgb(var(--tone) / 0.08);
   overflow: hidden;
-  animation: enquiry-enter 0.47s var(--ease) both;
+  animation: enquiry-enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .enquiry[data-closing='true'] .enquiry-sheet {
   animation: enquiry-leave 0.2s ease both;
@@ -145,7 +145,7 @@ body:has(.enquiry[open]) {
 .enquiry-meter i span {
   transform-origin: left center;
   background: var(--ink);
-  transition: transform 0.52s var(--ease);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .enquiry-scroll {
   overflow-y: auto;

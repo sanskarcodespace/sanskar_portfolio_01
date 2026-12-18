@@ -130,7 +130,7 @@
   content: var(--digits, '000');
 }
 .progress-fill {
-  transform: scaleX(var(--fraction, 0));
+  transform: scaleX(0);
 }
 .intro-band {
   --delay: 0s;
@@ -156,16 +156,23 @@
   pointer-events: none;
 }
 [data-intro='leaving'] [data-arrive] {
-  animation: word-in 0.62s var(--ease) 0.32s backwards;
+  animation: word-in 0.8s var(--ease) 0.32s backwards;
+}
+[data-intro='leaving'] .masthead {
+  animation-duration: 0.45s;
+}
+[data-intro='leaving'] .portrait {
+  animation-duration: 1.1s;
+  animation-delay: 0.24s;
 }
 [data-intro='leaving'] .muted {
-  animation-delay: 0.38s;
+  animation-delay: 0.42s;
 }
 [data-intro='leaving'] .paper-line {
-  animation-delay: 0.44s;
+  animation-delay: 0.52s;
 }
 [data-intro='leaving'] .actions {
-  animation-delay: 0.5s;
+  animation-delay: 0.58s;
 }
 @keyframes stack-enter {
   from {

@@ -32,16 +32,8 @@ function Coils() {
           />
           <ellipse cx="8.7" cy="30.4" rx="3.7" ry="2.8" fill="#201f1d" />
           <g fill="none" strokeLinecap="round">
-            <path
-              d="M3 15V9Q3 2 9 2T15 10V23Q15 31 9 31"
-              stroke="#655f59"
-              strokeWidth="3.5"
-            />
-            <path
-              d="M3 15V9Q3 2 9 2T15 10V23Q15 30 9 30"
-              stroke="#b6b4b1"
-              strokeWidth="2.75"
-            />
+            <path d="M3 15V9Q3 2 9 2T15 10V23Q15 31 9 31" stroke="#655f59" strokeWidth="3.5" />
+            <path d="M3 15V9Q3 2 9 2T15 10V23Q15 30 9 30" stroke="#b6b4b1" strokeWidth="2.75" />
             <path d="M4 15L4 8 Q4 2 9 2.5T14 9" stroke="#fff" strokeWidth="2.1" />
             <path d="M13.6 10V23Q13.6 29 11 29" stroke="#827f7b" strokeWidth="1.8" />
             <path d="M15.6 5 Q17 12 16 24" stroke="#43413e" strokeWidth="1.4" />
@@ -62,15 +54,22 @@ export function Notebook() {
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     let sequence: gsap.core.Timeline | undefined;
     let timer = 0;
-    const backgrounded = () => document.hidden || !!document.querySelector('.ability-room[open]');
+    let visible = false;
+    let first = true;
+    const backgrounded = () =>
+      !visible || document.hidden || !!document.querySelector('dialog[open]');
     const schedule = () => {
       window.clearTimeout(timer);
-      if (!motion.matches && !backgrounded())
-        timer = window.setTimeout(next, timing.reading * 1000);
+      if (!motion.matches && !backgrounded()) {
+        const wait =
+          first && document.documentElement.dataset.intro ? timing.enter + timing.handoff : 0;
+        timer = window.setTimeout(next, (timing.reading + wait) * 1000);
+      }
     };
     const commit = () => flushSync(() => setIndex((n) => (n + 1) % phrases.length));
     const next = () => {
-      if (sequence?.isActive()) return;
+      if (sequence || backgrounded()) return;
+      first = false;
       window.clearTimeout(timer);
       if (motion.matches) {
         commit();
@@ -93,9 +92,11 @@ export function Notebook() {
       const ease = gsap.parseEase('power2.inOut');
       sequence = gsap.timeline({
         onComplete: () => {
+          sequence = undefined;
           commit();
-          gsap.set(leaf.current, { clearProps: 'transform,--illumination' });
-          gsap.set(shade.current, { opacity: 0 });
+          leaf.current?.style.removeProperty('transform');
+          leaf.current?.style.removeProperty('--illumination');
+          shade.current?.style.removeProperty('opacity');
           schedule();
         },
       });
@@ -116,7 +117,12 @@ export function Notebook() {
             w = ((s - b) / (r - a)) * (c - a);
           const angle = b + (d - b) * u * u * (3 - 2 * u) + u * (1 - u) * (v * (1 - u) - w * u);
           if (leaf.current) {
-            leaf.current.style.transform = 'translateZ(.004em) rotateX(' + angle + 'deg)';
+            // As the sheet rolls over the coils, only the curl at the
+            // binding remains in front of the stack. Keep the hinge fixed.
+            const wrap = Math.min(1, Math.max(0, (angle - 66) / 25));
+            const length = 1 - 0.91 * wrap * wrap * (3 - 2 * wrap);
+            leaf.current.style.transform =
+              'translateZ(.004em) rotateX(' + angle + 'deg) scaleY(' + length + ')';
             leaf.current.style.setProperty(
               '--illumination',
               String(1 - 0.14 * Math.abs(Math.sin((angle * Math.PI) / 180))),
@@ -141,16 +147,22 @@ export function Notebook() {
       if (motion.matches) sequence?.progress(1);
       schedule();
     }
+    const view = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      visibility();
+    });
+    view.observe(leaf.current!.closest('button')!);
+    const dialogs = new MutationObserver(visibility);
+    dialogs.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
     motion.addEventListener('change', change);
     document.addEventListener('visibilitychange', visibility);
-    document.addEventListener('abilityvisibility', visibility);
-    if (!motion.matches) timer = window.setTimeout(next, (timing.reading + 1.4) * 1000);
     return () => {
+      view.disconnect();
+      dialogs.disconnect();
       sequence?.kill();
       window.clearTimeout(timer);
       motion.removeEventListener('change', change);
       document.removeEventListener('visibilitychange', visibility);
-      document.removeEventListener('abilityvisibility', visibility);
     };
   }, []);
   return (

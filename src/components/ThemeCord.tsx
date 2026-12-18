@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 import { timing } from '@/lib/profile';
 
-type Drag = { id: number; x: number; y: number; moved: boolean };
+type Drag = { id: number; x: number; y: number; startX: number; startY: number; moved: boolean };
 const limit = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 
 export function ThemeCord() {
@@ -34,11 +34,21 @@ export function ThemeCord() {
       height.current = mount.current!.getBoundingClientRect().height;
       draw(offset.current.x, offset.current.y);
     };
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const reset = () => {
+      cancelAnimationFrame(frame.current);
+      drag.current = null;
+      draw(0, 0);
+    };
+    document.addEventListener('visibilitychange', reset);
+    motion.addEventListener('change', reset);
     const watcher = new ResizeObserver(update);
     watcher.observe(mount.current!);
     update();
     return () => {
       watcher.disconnect();
+      document.removeEventListener('visibilitychange', reset);
+      motion.removeEventListener('change', reset);
       cancelAnimationFrame(frame.current);
     };
   }, []);
@@ -62,7 +72,7 @@ export function ThemeCord() {
       vy = 0,
       last = performance.now();
     const integrate = (now: number) => {
-      const dt = Math.min(1 / 30, (now - last) / 1000);
+      const dt = Math.min(1 / 30, Math.max(0, (now - last) / 1000));
       last = now;
       const { stiffness, damping } = timing.spring;
       vx -= dt * (x * 64 + vx * 6);
@@ -83,7 +93,14 @@ export function ThemeCord() {
     cancelAnimationFrame(frame.current);
     ignoreClick.current = false;
     e.currentTarget.setPointerCapture(e.pointerId);
-    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
+    drag.current = {
+      id: e.pointerId,
+      x: e.clientX,
+      y: e.clientY,
+      startX: offset.current.x,
+      startY: offset.current.y,
+      moved: false,
+    };
   }
   function move(e: PointerEvent<HTMLButtonElement>) {
     const d = drag.current;
@@ -91,14 +108,14 @@ export function ThemeCord() {
     const dx = e.clientX - d.x,
       dy = e.clientY - d.y;
     d.moved ||= Math.hypot(dx, dy) > 5;
-    draw(limit(dx * 0.7, -58, 40), limit(dy, -6, 105));
+    draw(limit(d.startX + dx * 0.7, -58, 40), limit(d.startY + dy, -6, 105));
   }
   function release(e: PointerEvent<HTMLButtonElement>) {
     const d = drag.current;
     if (!d || d.id !== e.pointerId) return;
     drag.current = null;
     ignoreClick.current = d.moved;
-    if (e.type === 'pointerup' && d.moved && offset.current.y >= 17) toggle();
+    if (e.type === 'pointerup' && d.moved && e.clientY - d.y >= 17) toggle();
     recoil();
   }
   return (

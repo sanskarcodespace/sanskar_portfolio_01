@@ -245,24 +245,36 @@ body:has(.menu[open]) {
   content: '';
   z-index: -1;
   pointer-events: none;
-  border-radius: 50%;
-  transition: background var(--theme-time);
+  inset: 0;
+  transition: background-color var(--theme-time);
 }
 .hero::before {
   background: var(--light);
-  width: 95%;
-  height: 75%;
-  top: -8%;
-  left: 13%;
-  filter: blur(16vw);
+  /* Feather the same two light sources with fixed alpha masks. A theme
+     change no longer runs two viewport-sized blur filters every frame. */
+  top: calc(-8% - 32vw);
+  height: calc(75% + 64vw);
+  mask-image: radial-gradient(
+    ellipse 79.5% 50% at 60.5% 50%,
+    #000e,
+    #000c 28%,
+    #0007 52%,
+    #0002 78%,
+    transparent
+  );
 }
 .hero::after {
   background: var(--shade);
-  width: 130%;
-  height: 65%;
-  bottom: -40%;
-  left: -15%;
-  filter: blur(12vw);
+  top: calc(75% - 24vw);
+  height: calc(65% + 48vw);
+  mask-image: radial-gradient(
+    ellipse 89% 50% at center,
+    #000,
+    #000e 32%,
+    #0007 60%,
+    #0002 78%,
+    transparent
+  );
 }
 .hero-stage {
   position: relative;
@@ -724,6 +736,9 @@ body:has(.wide-nav [aria-current][href='#contact']) .handle svg {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-delay: 0s !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
@@ -762,7 +777,7 @@ body:has(.ability-room[open]) {
   display: grid;
   grid-template-rows: minmax(64px, 1fr) auto minmax(64px, 1fr);
   justify-items: center;
-  animation: room-open 0.35s ease both;
+  animation: room-open 0.35s ease backwards;
 }
 .ability-room[data-closing='true'] {
   animation: room-close 0.35s ease both;
@@ -777,7 +792,7 @@ body:has(.ability-room[open]) {
 }
 @keyframes room-close {
   from {
-    opacity: 1;
+    opacity: var(--exit-opacity, 1);
   }
   to {
     opacity: 0;

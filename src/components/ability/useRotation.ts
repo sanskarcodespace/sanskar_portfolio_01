@@ -7,6 +7,7 @@ type Gesture = {
   x: number;
   y: number;
   origin: number;
+  width: number;
   lastX: number;
   time: number;
   speed: number;
@@ -23,6 +24,11 @@ export function useRotation(flipAction: RefObject<() => void>) {
     // The fixed hit area stays interactive even when the plane is edge-on.
     const area = el.closest<HTMLElement>('.ability-space')!;
     const room = el.closest('dialog')!;
+    // Keep the moving light on the four painted surfaces. Inheriting a
+    // custom property from the pivot restyled every card child each frame.
+    const sheen = Array.from(el.querySelectorAll<HTMLElement>('.card-sheen'));
+    const rays = el.querySelector<HTMLElement>('.card-rays')!;
+    const lamp = area.querySelector<HTMLElement>('.card-lamp')!;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const compact = matchMedia('(max-width: 760px), (pointer: coarse)');
     const yaw = { angle: 0, v: 0 },
@@ -47,10 +53,17 @@ export function useRotation(flipAction: RefObject<() => void>) {
         rise = Math.sin(x * radians);
       const signed = light * (Math.cos(y * radians) < 0 ? -1 : 1);
       el.style.transform = 'rotateX(' + x.toFixed(3) + 'deg) rotateY(' + y.toFixed(3) + 'deg)';
-      el.style.setProperty('--glint', clamp(signed * 158, 112).toFixed(1) + '%');
-      el.style.setProperty('--rise', clamp(rise * 170, 70).toFixed(1) + '%');
-      el.style.setProperty('--luster', String(0.27 + Math.min(0.33, Math.abs(light) * 0.85)));
-      area.style.setProperty('--lamp', (signed * 14).toFixed(1) + '%');
+      const glint = clamp(signed * 158, 112).toFixed(1) + '%';
+      const lift = clamp(rise * 170, 70).toFixed(1) + '%';
+      const luster = (0.27 + Math.min(0.33, Math.abs(light) * 0.85)).toFixed(3);
+      for (const layer of sheen) {
+        layer.style.setProperty('--glint', glint);
+        layer.style.setProperty('--rise', lift);
+        layer.style.setProperty('--luster', luster);
+      }
+      rays.style.setProperty('--glint', glint);
+      rays.style.setProperty('--rise', lift);
+      lamp.style.transform = 'translate3d(' + (signed * 14).toFixed(1) + '%,0,0)';
     };
     function step(now: number) {
       raf = 0;
@@ -73,18 +86,30 @@ export function useRotation(flipAction: RefObject<() => void>) {
         spring(pitch, idle ? Math.cos(now * 0.00097) * 2.6 : tiltX, dt, 125, 18);
       }
       draw();
+      if (
+        hover &&
+        !drag &&
+        Math.abs(yaw.v) + Math.abs(pitch.v) < 0.1 &&
+        Math.abs(yaw.angle - face - tiltY) + Math.abs(pitch.angle - tiltX) < 0.02
+      )
+        return;
       raf = requestAnimationFrame(step);
+    }
+    function wake() {
+      if (!raf && !document.hidden && !reduced.matches) {
+        last = performance.now();
+        raf = requestAnimationFrame(step);
+      }
     }
     function play() {
       cancelAnimationFrame(raf);
+      raf = 0;
+      room.toggleAttribute('data-paused', document.hidden);
       if (reduced.matches) {
         yaw.angle = face;
         pitch.angle = yaw.v = pitch.v = 0;
         draw();
-      } else if (!document.hidden) {
-        last = performance.now();
-        raf = requestAnimationFrame(step);
-      }
+      } else wake();
     }
     const settle = (target: number) => {
       face = target;
@@ -96,6 +121,7 @@ export function useRotation(flipAction: RefObject<() => void>) {
       }
       setBack(showBack);
       if (reduced.matches) play();
+      else wake();
     };
     function flip() {
       if (drag) return;
@@ -108,12 +134,14 @@ export function useRotation(flipAction: RefObject<() => void>) {
     function down(e: PointerEvent) {
       if (!e.isPrimary || e.button !== 0 || hitsLink(e)) return;
       suppressClick = false;
+      wake();
       area.setPointerCapture(e.pointerId);
       drag = {
         id: e.pointerId,
         x: e.clientX,
         y: e.clientY,
         origin: yaw.angle,
+        width: area.offsetWidth,
         lastX: e.clientX,
         time: e.timeStamp,
         speed: 0,
@@ -128,7 +156,7 @@ export function useRotation(flipAction: RefObject<() => void>) {
           dy = e.clientY - drag.y;
         if (Math.hypot(dx, dy) < 5 && !drag.moved) return;
         drag.moved = true;
-        const scale = 210 / area.offsetWidth;
+        const scale = 210 / drag.width;
         const speed =
           ((e.clientX - drag.lastX) * scale * 1000) / Math.max(8, e.timeStamp - drag.time);
         drag.speed = 0.65 * drag.speed + 0.35 * clamp(speed, 760);
@@ -141,6 +169,7 @@ export function useRotation(flipAction: RefObject<() => void>) {
         return;
       }
       if (e.pointerType !== 'mouse' || reduced.matches || compact.matches) return;
+      wake();
       const b = area.getBoundingClientRect();
       const x = (e.clientX - b.left) / b.width - 0.5,
         y = (e.clientY - b.top) / b.height - 0.5;
@@ -149,6 +178,8 @@ export function useRotation(flipAction: RefObject<() => void>) {
       tiltX = clamp(y * -23, 12);
     }
     function release(e: PointerEvent) {
+      // A touch transfers implicit capture from a child to this surface.
+      if (e.type === 'lostpointercapture' && e.target !== e.currentTarget) return;
       if (!drag || e.pointerId !== drag.id) return;
       const d = drag;
       drag = null;
@@ -160,8 +191,11 @@ export function useRotation(flipAction: RefObject<() => void>) {
       }
       if (d.moved || Math.abs(e.clientX - d.x) > 8) {
         suppressClick = true;
-        yaw.v = e.timeStamp - d.time > 95 ? 0 : d.speed;
-        const releaseAngle = d.origin + ((e.clientX - d.x) * 210) / area.offsetWidth;
+        const dx = e.clientX - d.x;
+        const intentional =
+          Math.abs(dx) > d.width * 0.12 && Math.abs(dx) > Math.abs(e.clientY - d.y);
+        yaw.v = !intentional || e.timeStamp - d.time > 95 ? 0 : d.speed;
+        const releaseAngle = d.origin + (dx * 210) / d.width;
         const stop = releaseAngle + (reduced.matches ? 0 : yaw.v * 0.085);
         settle(Math.round(stop / 180) * 180);
       } else if (e.pointerType === 'touch' || e.pointerType === 'pen') {
@@ -178,6 +212,7 @@ export function useRotation(flipAction: RefObject<() => void>) {
     }
     const leave = () => {
       hover = false;
+      wake();
     };
     const resume = () => {
       hover = false;

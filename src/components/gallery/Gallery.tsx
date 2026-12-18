@@ -26,7 +26,7 @@ export function Gallery() {
   const section = useRef<HTMLElement>(null);
   const restoring = useRef(false);
   const links = useRef<(HTMLAnchorElement | null)[]>([]);
-  const timer = useRef(0);
+  const destination = useRef<(() => void) | null>(null);
   const drag = useRef<Swipe | null>(null);
   const tap = useRef(false);
   const tappedPreview = useRef(-1);
@@ -46,7 +46,16 @@ export function Gallery() {
   // Scale the composited room with the same ticker as the notebook. Updating
   // the transform per frame avoids rasterising the entire wall at full zoom.
   useLayoutEffect(() => {
-    if (phase === 'idle' || motionOff()) return;
+    if (phase === 'idle') return;
+    const complete = () => {
+      const move = destination.current;
+      destination.current = null;
+      move?.();
+    };
+    if (motionOff()) {
+      complete();
+      return;
+    }
     const room = section.current!;
     const scene = room.querySelector<HTMLElement>('.gallery-scene')!;
     const r = room.getBoundingClientRect();
@@ -62,10 +71,12 @@ export function Gallery() {
       y: innerHeight / 2 - y,
       scale: forward ? Math.min(10, Math.max(4.5, (innerWidth / b.width) * 1.15)) : 3.15,
     };
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let transition: gsap.core.Timeline;
     const ctx = gsap.context(() => {
       gsap.set(scene, { transformOrigin: x - r.x + 'px ' + (y - r.y) + 'px', force3D: true });
       if (!forward) gsap.set(scene, { ...outside, opacity: 0.001 });
-      const transition = gsap.timeline();
+      transition = gsap.timeline({ onComplete: complete });
       transition.fromTo(
         scene,
         forward ? outside : inside,
@@ -90,7 +101,23 @@ export function Gallery() {
         forward ? 1.44 : 0.08,
       );
     }, room);
-    return () => ctx.revert();
+    // Finish the actual camera movement before routing, even on a slow
+    // frame. Never replay the old camera coordinates after a rotation.
+    const finish = () => transition.progress(1);
+    const cancel = () => {
+      destination.current = null;
+      restoring.current = false;
+      setPhase('idle');
+    };
+    motion.addEventListener('change', finish);
+    window.addEventListener('resize', finish);
+    window.addEventListener('popstate', cancel);
+    return () => {
+      motion.removeEventListener('change', finish);
+      window.removeEventListener('resize', finish);
+      window.removeEventListener('popstate', cancel);
+      ctx.revert();
+    };
   }, [phase, current]);
 
   useLayoutEffect(() => {
@@ -100,11 +127,10 @@ export function Gallery() {
       (journey.returnSlug ? { slug: journey.returnSlug, offset: 0 } : undefined);
     const i = projects.findIndex((p) => p.slug === restore?.slug);
     if (i >= 0) {
-      const { doorReturn, ...previous } = history.state || {};
       restoring.current = true;
-      // Wait for the mount to finish before consuming the history entry.
+      // The browser can revisit this entry multiple times with Forward
+      // and Back. Only the in-memory fallback is single-use.
       queueMicrotask(() => {
-        if (doorReturn && history.state?.doorReturn) window.history.replaceState(previous, '');
         journey.returnSlug = undefined;
       });
       setReady(true);
@@ -136,10 +162,19 @@ export function Gallery() {
       const href = (e.target as Element).closest('a')?.getAttribute('href');
       if (href && href === location.hash) selectHash();
     };
+    function leaveGallery() {
+      if (restoring.current || !history.state?.doorReturn) return;
+      const bounds = root.getBoundingClientRect();
+      if (bounds.bottom > 0 && bounds.top < innerHeight) return;
+      // Once the visitor reads elsewhere, a reload must not pull them back.
+      const { doorReturn, ...rest } = history.state;
+      window.history.replaceState(rest, '');
+    }
+    if (restore) window.addEventListener('scroll', leaveGallery, { passive: true });
     window.addEventListener('hashchange', selectHash);
     document.addEventListener('click', repeat);
     return () => {
-      window.clearTimeout(timer.current);
+      window.removeEventListener('scroll', leaveGallery);
       window.removeEventListener('hashchange', selectHash);
       document.removeEventListener('click', repeat);
     };
@@ -150,7 +185,7 @@ export function Gallery() {
     const id = window.setTimeout(() => {
       restoring.current = false;
       setPhase('idle');
-      if (document.activeElement === document.body)
+      if (document.activeElement === document.body || document.activeElement === section.current)
         links.current[current]?.focus({ preventScroll: true });
     }, 1050);
     return () => window.clearTimeout(id);
@@ -158,6 +193,16 @@ export function Gallery() {
 
   useEffect(() => {
     const root = section.current!;
+    const track = root.querySelector<HTMLElement>('.gallery-track')!;
+    function resetSwipe() {
+      if (!drag.current) return;
+      drag.current = null;
+      suppressClick.current = true;
+      delete track.dataset.dragging;
+      track.style.removeProperty('--swipe');
+    }
+    window.addEventListener('resize', resetSwipe);
+    document.addEventListener('visibilitychange', resetSwipe);
     const prepare = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
@@ -179,13 +224,15 @@ export function Gallery() {
     prepare.observe(root);
     reveal.observe(root);
     return () => {
+      window.removeEventListener('resize', resetSwipe);
+      document.removeEventListener('visibilitychange', resetSwipe);
       prepare.disconnect();
       reveal.disconnect();
     };
   }, []);
 
   function enter(i: number) {
-    if (phase !== 'idle') return;
+    if (phase !== 'idle' || destination.current) return;
     const slug = projects[i].slug;
     const sectionTop = section.current!.getBoundingClientRect().top;
     setArrival('shown');
@@ -202,11 +249,15 @@ export function Gallery() {
       move();
       return;
     }
+    destination.current = move;
+    router.prefetch('/projects/' + slug);
     setPhase('entering');
-    timer.current = window.setTimeout(move, 1670);
   }
   function keys(e: KeyboardEvent<HTMLAnchorElement>, i: number) {
-    if (phase !== 'idle') return;
+    if (phase !== 'idle') {
+      e.preventDefault();
+      return;
+    }
     if (e.key === 'Escape') {
       setActive(false);
       return;
@@ -250,6 +301,8 @@ export function Gallery() {
     e.currentTarget.style.setProperty('--swipe', d.dx * (edge ? 0.23 : 1) + 'px');
   }
   function release(e: PointerEvent<HTMLDivElement>) {
+    // A touch transfers implicit capture from a child to this surface.
+    if (e.type === 'lostpointercapture' && e.target !== e.currentTarget) return;
     const d = drag.current;
     if (!d || d.id !== e.pointerId) return;
     drag.current = null;
@@ -358,14 +411,15 @@ export function Gallery() {
                         }
                       }}
                       onPointerMove={(e) => {
-                        if (e.pointerType !== 'mouse' || compact()) return;
+                        if (e.pointerType !== 'mouse' || compact() || phase !== 'idle') return;
+                        const hint = e.currentTarget.querySelector<HTMLElement>('.enter-hint')!;
                         const b = e.currentTarget.getBoundingClientRect();
-                        e.currentTarget.style.setProperty(
+                        hint.style.setProperty(
                           '--pointer-x',
                           Math.max(0.24, Math.min(0.76, (e.clientX - b.left) / b.width)) * 100 +
                             '%',
                         );
-                        e.currentTarget.style.setProperty(
+                        hint.style.setProperty(
                           '--pointer-y',
                           Math.max(0.16, Math.min(0.9, (e.clientY - b.top) / b.height)) * 100 + '%',
                         );

@@ -60,6 +60,10 @@ export function Story() {
     const entries = Array.from(root.querySelectorAll<HTMLElement>('.chapter'));
     const track = root.querySelector<HTMLElement>('.story-track')!;
     const list = root.querySelector<HTMLElement>('.chapters')!;
+    const guide = root.querySelector<HTMLElement>('.story-guide')!;
+    const meter = root.querySelector<HTMLElement>('.story-meter')!;
+    const dial = root.querySelector<SVGElement>('.story-dial')!;
+    const arrow = root.querySelector<HTMLElement>('.story-top')!;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     let frame = 0;
     let current = -1;
@@ -69,8 +73,10 @@ export function Story() {
       frame = 0;
       const bounds = root.getBoundingClientRect();
       const middle = innerHeight / 2;
-      root.toggleAttribute('data-reading', bounds.top <= middle);
-      if (bounds.top > innerHeight || bounds.bottom < 0) return;
+      if (bounds.top > innerHeight || bounds.bottom < 0) {
+        root.toggleAttribute('data-reading', bounds.top <= middle);
+        return;
+      }
       const boxes = entries.map((entry) => entry.getBoundingClientRect());
       const lineTop = list.getBoundingClientRect().top;
       const firstDate = entries[0].firstElementChild!.getBoundingClientRect();
@@ -93,11 +99,16 @@ export function Story() {
         current = nearest;
         setActive(nearest);
       }
-      track.style.setProperty('--track-start', start - lineTop + 'px');
-      track.style.setProperty('--track-height', end - start + 'px');
-      track.style.setProperty('--position', cursor - start + 'px');
-      track.style.setProperty('--progress', String(fraction));
-      track.style.setProperty('--turn', reduced.matches ? '0deg' : -fraction * 90 + 'deg');
+      // Read layout first, then update just the moving parts. An inherited
+      // progress variable on the entire track also invalidated all the text.
+      root.toggleAttribute('data-reading', bounds.top <= middle);
+      const turn = reduced.matches ? '0deg' : -fraction * 90 + 'deg';
+      guide.style.setProperty('--track-start', start - lineTop + 'px');
+      guide.style.setProperty('--track-height', end - start + 'px');
+      guide.style.setProperty('--position', cursor - start + 'px');
+      guide.style.setProperty('--progress', String(fraction));
+      meter.style.setProperty('--progress', String(fraction));
+      for (const part of [dial, meter, arrow]) part.style.setProperty('--turn', turn);
       if (!root.dataset.started && bounds.top < innerHeight * (innerWidth <= 760 ? 0.91 : 0.72))
         root.dataset.started = 'true';
       boxes.forEach((rect, i) => {

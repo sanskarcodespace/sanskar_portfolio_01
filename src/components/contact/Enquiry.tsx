@@ -122,7 +122,16 @@ export function Enquiry({ project, dismiss }: { project: boolean; dismiss: () =>
         : null;
     content.scrollTop = 0;
     content.querySelector<HTMLElement>('#enquiry-question')?.focus({ preventScroll: true });
-    return () => motion?.cancel();
+    if (!motion) return;
+    // A keyboard or orientation change can invalidate both measured heights.
+    const cancel = () => motion.cancel();
+    window.addEventListener('resize', cancel);
+    window.visualViewport?.addEventListener('resize', cancel);
+    return () => {
+      window.removeEventListener('resize', cancel);
+      window.visualViewport?.removeEventListener('resize', cancel);
+      cancel();
+    };
   }, [index]);
 
   function close() {
@@ -138,7 +147,14 @@ export function Enquiry({ project, dismiss }: { project: boolean; dismiss: () =>
       else previous.focus({ preventScroll: true });
     }
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) finish();
-    else window.setTimeout(finish, 190);
+    else {
+      // React applies the exit class on commit. Wait for its animations,
+      // including an interrupted entrance, instead of cutting off the tail.
+      requestAnimationFrame(() => {
+        const exits = [...dialog.getAnimations(), ...(sheet.current?.getAnimations() ?? [])];
+        void Promise.allSettled(exits.map((animation) => animation.finished)).then(finish);
+      });
+    }
   }
   function go(to: number) {
     previousHeight.current = sheet.current!.offsetHeight;
@@ -162,7 +178,7 @@ export function Enquiry({ project, dismiss }: { project: boolean; dismiss: () =>
   }
   function advance(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (review) return;
+    if (review || closing) return;
     const next: Answers = {};
     if (choice) {
       if (choice.multiple ? !services.length : !selected)

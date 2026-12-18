@@ -271,7 +271,7 @@
   right: -0.78cqi;
 }
 [data-open='true'] .slab {
-  transform: rotateY(8deg);
+  transform: rotateY(7deg);
 }
 [data-open='true'] .painted::after {
   opacity: 0.06;

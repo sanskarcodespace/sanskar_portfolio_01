@@ -21,6 +21,6 @@ export const timing = {
   reading: 2.65,
   turn: 1.24,
   enter: 0.84,
-  handoff: 0.58,
+  handoff: 0.72,
   spring: { stiffness: 230, damping: 15 },
 };

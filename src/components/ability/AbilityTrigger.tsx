@@ -25,35 +25,52 @@ export function AbilityTrigger() {
     toWork.current = false;
     showAnchoredDialog(dialog.current!, trigger.current);
     setOpen(true);
-    document.dispatchEvent(new Event('abilityvisibility'));
   }
 
   function close(projects = false) {
     if (closing) return;
     toWork.current = projects;
+    // A quick dismissal can interrupt both the fade and the deal. Start
+    // the exit at the current pose, including the perspective transform.
+    const room = dialog.current!;
+    const card = room.querySelector<HTMLElement>('.card-arrival');
+    const opacity = getComputedStyle(room).opacity;
+    const pose = card && getComputedStyle(card).transform;
+    room.style.setProperty('--exit-opacity', opacity);
+    if (pose) card.style.setProperty('--exit-pose', pose);
     setClosing(true);
   }
 
   useEffect(() => {
     if (!closing) return;
-    const done = window.setTimeout(
-      () => {
-        dialog.current?.close();
-        setOpen(false);
-        setClosing(false);
-        document.dispatchEvent(new Event('abilityvisibility'));
-        if (toWork.current) {
-          const work = document.getElementById('work');
-          work?.focus({ preventScroll: true });
-          work?.scrollIntoView({ block: 'start' });
-          window.history.replaceState(null, '', '#work');
-        } else {
-          trigger.current?.focus({ preventScroll: true });
-        }
-      },
-      matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 350,
-    );
-    return () => window.clearTimeout(done);
+    const room = dialog.current!;
+    let cancelled = false;
+    // Only wait for the room fade, never for the infinite dust animations.
+    const fade = room
+      .getAnimations()
+      .find(
+        (animation) => 'animationName' in animation && animation.animationName === 'room-close',
+      );
+    function finish() {
+      if (cancelled) return;
+      room.close();
+      room.style.removeProperty('--exit-opacity');
+      setOpen(false);
+      setClosing(false);
+      if (toWork.current) {
+        const work = document.getElementById('work');
+        work?.focus({ preventScroll: true });
+        work?.scrollIntoView({ block: 'start' });
+        window.history.replaceState(null, '', '#work');
+      } else {
+        trigger.current?.focus({ preventScroll: true });
+      }
+    }
+    if (fade) void fade.finished.then(finish, finish);
+    else finish();
+    return () => {
+      cancelled = true;
+    };
   }, [closing]);
 
   return (

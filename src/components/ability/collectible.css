@@ -19,6 +19,9 @@
   box-shadow: 0 0 6px 1px #f87e2244;
   animation: drift linear infinite alternate;
 }
+.ability-room[data-paused] .embers i {
+  animation-play-state: paused;
+}
 .embers i:nth-child(5n + 4) {
   filter: blur(1px);
 }
@@ -52,7 +55,7 @@
   perspective-origin: 50% 50%;
   container-type: inline-size;
 }
-.ability-space::before {
+.card-lamp {
   position: absolute;
   content: '';
   inset: -10% max(-14%, calc(50% - 49vw));
@@ -60,7 +63,7 @@
   background: radial-gradient(ellipse at 50% 24%, #ffdf7945, transparent 65%), #ce7d1116;
   filter: blur(42px);
   pointer-events: none;
-  transform: translate3d(var(--lamp, 0%), 0, 0);
+  will-change: transform;
 }
 .ability-space::after {
   content: '';
@@ -92,7 +95,7 @@
   pointer-events: auto;
 }
 .card-arrival {
-  animation: deal 0.95s var(--ease) both;
+  animation: deal 0.9s var(--ease) backwards;
 }
 @keyframes deal {
   0% {
@@ -109,6 +112,9 @@
   animation: stow 0.35s ease both;
 }
 @keyframes stow {
+  from {
+    transform: var(--exit-pose, none);
+  }
   to {
     transform: translate3d(0, 4%, -160px) rotateY(12deg);
   }
@@ -174,9 +180,9 @@
     0 24px 52px #000a;
 }
 .card-face::before,
-.card-face::after,
+.card-sheen,
 .filigree,
-.card-portrait::after {
+.card-rays {
   content: '';
   position: absolute;
   pointer-events: none;
@@ -190,7 +196,7 @@
   mix-blend-mode: overlay;
   opacity: 0.38;
 }
-.card-face::after {
+.card-sheen {
   z-index: 4;
   inset: -50%;
   will-change: transform;
@@ -265,7 +271,7 @@
   );
   box-shadow: inset 0 0.8cqi 2cqi #211203a3;
 }
-.card-portrait::after {
+.card-rays {
   inset: -65%;
   will-change: transform;
   opacity: 0.34;
@@ -468,7 +474,7 @@
     0 0 56px #f3bb3928,
     0 24px 52px #000a;
 }
-.card-back::after {
+.card-back .card-sheen {
   opacity: calc(var(--luster, 0.3) * 0.65);
 }
 .seal {
@@ -644,7 +650,7 @@
     width: min(64dvh, 40vw);
     min-width: 0;
   }
-  .ability-space::before {
+  .card-lamp {
     inset-block: -2%;
   }
   .ability-heading {

@@ -51,6 +51,7 @@ function Front() {
           loading="eager"
           draggable={false}
         />
+        <span className="card-rays" aria-hidden="true" />
       </div>
       <p className="card-role parchment">Full Stack Developer</p>
       <dl className="card-skills parchment">
@@ -134,14 +135,17 @@ export default function Collectible({
     <>
       <Dust />
       <div className="ability-space">
+        <span className="card-lamp" aria-hidden="true" />
         <div className="card-arrival">
           <div className="card-pivot" ref={pivot}>
             <div className="card-core" aria-hidden="true" />
             <article className="card-face card-front" aria-label="Ability card front" inert={back}>
               <Front />
+              <span className="card-sheen" aria-hidden="true" />
             </article>
             <article className="card-face card-back" aria-label="Ability card back" inert={!back}>
               <Reverse projects={projects} />
+              <span className="card-sheen" aria-hidden="true" />
             </article>
           </div>
         </div>

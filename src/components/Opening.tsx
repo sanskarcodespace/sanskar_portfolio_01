@@ -19,10 +19,10 @@ export function Opening() {
       <div className="flex justify-between items-end">
         <div className="intro-meter">
           <small>Opening up the work</small>
-          <span className="intro-count" />
+          <span className="intro-count" suppressHydrationWarning />
         </div>
         <div className="progress-track">
-          <div className="progress-fill" />
+          <div className="progress-fill" suppressHydrationWarning />
         </div>
       </div>
     </div>
