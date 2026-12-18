@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
+import { showAnchoredDialog } from '../useReadingPosition';
 
 const Collectible = dynamic(() => import('./Collectible'), {
   ssr: false,
@@ -19,12 +20,10 @@ export function AbilityTrigger() {
   const trigger = useRef<HTMLButtonElement>(null);
   const flip = useRef<() => void>(() => {});
   const toWork = useRef(false);
-  const initialY = useRef(0);
 
   function show() {
-    initialY.current = window.scrollY;
     toWork.current = false;
-    dialog.current?.showModal();
+    showAnchoredDialog(dialog.current!, trigger.current);
     setOpen(true);
     document.dispatchEvent(new Event('abilityvisibility'));
   }
@@ -50,7 +49,6 @@ export function AbilityTrigger() {
           window.history.replaceState(null, '', '#work');
         } else {
           trigger.current?.focus({ preventScroll: true });
-          window.scrollTo({ top: initialY.current, behavior: 'instant' });
         }
       },
       matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 350,

@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import type { Slide } from '@/lib/studies';
+import { showAnchoredDialog } from '../useReadingPosition';
 
 const View = createContext<(file: string) => void>(() => {});
 
@@ -73,7 +74,10 @@ export function Preview({
       data-file={slide.file}
       aria-haspopup="dialog"
       aria-label={'Enlarge ' + slide.label + ' screenshot'}
-      onClick={() => open(slide.file)}
+      onClick={(event) => {
+        event.currentTarget.focus({ preventScroll: true });
+        open(slide.file);
+      }}
     >
       <span className="screen-shell">
         {device === 'browser' && (
@@ -123,7 +127,7 @@ export function Screens({ slides, children }: { slides: Slide[]; children: React
   }
   function open(file: string) {
     show(slides.findIndex((s) => s.file === file));
-    viewer.current?.showModal();
+    showAnchoredDialog(viewer.current!, document.activeElement);
   }
   return (
     <View.Provider value={open}>

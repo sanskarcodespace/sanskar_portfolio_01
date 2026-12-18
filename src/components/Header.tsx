@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { navigation, profile } from '@/lib/profile';
-import { useReadingPosition } from './useReadingPosition';
+import { focusNavigation, useReadingPosition } from './useReadingPosition';
 import { HireButton } from './contact/EnquiryProvider';
 
 const timeFormat = new Intl.DateTimeFormat('en-US', {
@@ -87,8 +87,13 @@ export function Header({ project }: { project?: string } = {}) {
   useEffect(() => {
     if (!open) return;
     const media = matchMedia('(min-width: 1101px)');
-    media.addEventListener('change', close);
-    return () => media.removeEventListener('change', close);
+    function expand() {
+      if (!media.matches || !menu.current?.open) return;
+      close();
+      focusNavigation();
+    }
+    media.addEventListener('change', expand);
+    return () => media.removeEventListener('change', expand);
   }, [open]);
   return (
     <header className={'masthead fixed inset-x-0 top-0 ' + (scrolled ? 'stuck' : '')} data-arrive>
@@ -105,7 +110,8 @@ export function Header({ project }: { project?: string } = {}) {
           aria-label="Menu"
           aria-haspopup="dialog"
           aria-expanded={open}
-          onClick={() => {
+          onClick={(event) => {
+            event.currentTarget.focus({ preventScroll: true });
             menu.current?.showModal();
             setOpen(true);
           }}

@@ -33,7 +33,8 @@ export function HireButton({
       className={className}
       type="button"
       aria-haspopup="dialog"
-      onClick={() => {
+      onClick={(event) => {
+        event.currentTarget.focus({ preventScroll: true });
         beforeOpen?.();
         open(project);
       }}

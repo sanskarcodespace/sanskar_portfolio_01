@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { first, flows, validate, makeDraft, type Category, type Answers } from '@/lib/enquiry';
 import { profile } from '@/lib/profile';
+import { focusNavigation, showAnchoredDialog } from '../useReadingPosition';
 
 function Review({ draft, edit }: { draft: ReturnType<typeof makeDraft>; edit: () => void }) {
   const [notice, setNotice] = useState('');
@@ -53,6 +54,7 @@ function Review({ draft, edit }: { draft: ReturnType<typeof makeDraft>; edit: ()
 
 export function Enquiry({ project, dismiss }: { project: boolean; dismiss: () => void }) {
   const modal = useRef<HTMLDialogElement>(null);
+  const opener = useRef<HTMLElement | null>(null);
   const page = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLFormElement>(null);
   const previousHeight = useRef(0);
@@ -74,7 +76,7 @@ export function Enquiry({ project, dismiss }: { project: boolean; dismiss: () =>
   useLayoutEffect(() => {
     const dialog = modal.current!;
     const viewport = window.visualViewport;
-    let previous = document.activeElement as HTMLElement | null;
+    if (!dialog.open) opener.current = document.activeElement as HTMLElement | null;
     function fit() {
       if (!viewport) return;
       dialog.dataset.compact = String(viewport.height < 560);
@@ -91,10 +93,10 @@ export function Enquiry({ project, dismiss }: { project: boolean; dismiss: () =>
     }
     function leave() {
       // Leave scroll and focus restoration to the destination on history navigation.
-      previous = null;
+      opener.current = null;
       dialog.close();
     }
-    dialog.showModal();
+    showAnchoredDialog(dialog, opener.current);
     fit();
     viewport?.addEventListener('resize', fit);
     viewport?.addEventListener('scroll', fit);
@@ -103,7 +105,6 @@ export function Enquiry({ project, dismiss }: { project: boolean; dismiss: () =>
       viewport?.removeEventListener('resize', fit);
       viewport?.removeEventListener('scroll', fit);
       window.removeEventListener('popstate', leave);
-      if (previous?.isConnected) previous.focus({ preventScroll: true });
     };
   }, []);
 
@@ -128,8 +129,16 @@ export function Enquiry({ project, dismiss }: { project: boolean; dismiss: () =>
     if (closing) return;
     setClosing(true);
     const dialog = modal.current!;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) dialog.close();
-    else window.setTimeout(() => dialog.close(), 190);
+    function finish() {
+      if (!dialog.open) return;
+      dialog.close();
+      const previous = opener.current;
+      if (!previous?.isConnected) return;
+      if (previous.matches('.menu-trigger') && !previous.getClientRects().length) focusNavigation();
+      else previous.focus({ preventScroll: true });
+    }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) finish();
+    else window.setTimeout(finish, 190);
   }
   function go(to: number) {
     previousHeight.current = sheet.current!.offsetHeight;
