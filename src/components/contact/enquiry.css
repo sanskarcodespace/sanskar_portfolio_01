@@ -42,7 +42,7 @@ body:has(.enquiry[open]) {
   background: #0008;
 }
 .enquiry-sheet {
-  width: min(100%, max(480px, 32rem));
+  width: min(100%, max(440px, 32rem));
   max-height: 100%;
   min-height: 0;
   position: relative;
@@ -118,6 +118,9 @@ body:has(.enquiry[open]) {
   color: rgb(var(--tone) / 0.72);
   font-size: max(13px, 0.82rem);
   line-height: 1.46;
+}
+.enquiry-note {
+  text-wrap: balance;
 }
 .enquiry-meter {
   display: flex;
@@ -415,9 +418,9 @@ body:has(.enquiry[open]) {
     margin: 0.87rem 0 0.75rem;
   }
   .enquiry-option {
-    min-height: 46px;
+    min-height: max(46px, 3rem);
     padding: 0.66rem 0.8rem;
-    font-size: 15px;
+    font-size: clamp(15px, 0.95rem, 17px);
   }
   .enquiry-fields :is(input, textarea) {
     font-size: 16px;
@@ -426,7 +429,7 @@ body:has(.enquiry[open]) {
     padding-top: 1rem;
   }
   .enquiry-actions .pill {
-    height: 46px;
+    height: max(46px, 3rem);
     font-size: 15px;
   }
   .enquiry-actions .disc {
@@ -434,9 +437,6 @@ body:has(.enquiry[open]) {
   }
   .enquiry-actions .secondary {
     padding-inline: 0.85rem;
-  }
-  .enquiry-actions > span {
-    max-width: 14ch;
   }
 }
 @media (max-width: 365px) {

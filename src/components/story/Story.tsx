@@ -68,8 +68,9 @@ export function Story() {
     function measure() {
       frame = 0;
       const bounds = root.getBoundingClientRect();
-      if (bounds.top > innerHeight || bounds.bottom < 0) return;
       const middle = innerHeight / 2;
+      root.toggleAttribute('data-reading', bounds.top <= middle);
+      if (bounds.top > innerHeight || bounds.bottom < 0) return;
       const boxes = entries.map((entry) => entry.getBoundingClientRect());
       const lineTop = list.getBoundingClientRect().top;
       const firstDate = entries[0].firstElementChild!.getBoundingClientRect();

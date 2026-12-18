@@ -106,7 +106,7 @@ export function Contact() {
               <p>Available for opportunities</p>
               <p>{profile.city}</p>
               <time dateTime={now?.toISOString()}>
-                Local time {now ? timeFormat.format(now).replace(/\s/g, '').toLowerCase() : '—'} IST
+                Local time {now ? timeFormat.format(now).replace(/\s/g, '').toLowerCase() : '—'}&nbsp;IST
               </time>
             </div>
           </div>

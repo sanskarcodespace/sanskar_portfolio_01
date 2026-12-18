@@ -20,7 +20,7 @@ function Coils() {
   return (
     <span className="coils" aria-hidden="true">
       {Array.from({ length: 12 }, (_, i) => (
-        <svg key={i} viewBox="0 0 18 36" overflow="visible">
+        <svg key={i} viewBox="0 0 18 36" preserveAspectRatio="none" overflow="visible">
           <ellipse
             cx="8.7"
             cy="30.5"
@@ -33,21 +33,19 @@ function Coils() {
           <ellipse cx="8.7" cy="30.4" rx="3.7" ry="2.8" fill="#201f1d" />
           <g fill="none" strokeLinecap="round">
             <path
-              d="M7 31C2 30 3 23 3 10Q3 2 9 2T15 10V23Q15 31 10 31"
+              d="M3 15V9Q3 2 9 2T15 10V23Q15 31 9 31"
               stroke="#655f59"
-              strokeWidth="4"
-            />
-            <path
-              d="M6.5 30C2 29 3 23 3 10Q3 2 9 2T15 10V23Q15 30 10.5 30"
-              stroke="#b6b4b1"
               strokeWidth="3.5"
             />
-            <path d="M4 26L4 8 Q4 2 9 2.5T14 9" stroke="#fff" strokeWidth="2.1" />
-            <path d="M2 18V9 Q2 5 5 3" stroke="#eeeae7" strokeWidth="1.5" />
+            <path
+              d="M3 15V9Q3 2 9 2T15 10V23Q15 30 9 30"
+              stroke="#b6b4b1"
+              strokeWidth="2.75"
+            />
+            <path d="M4 15L4 8 Q4 2 9 2.5T14 9" stroke="#fff" strokeWidth="2.1" />
             <path d="M13.6 10V23Q13.6 29 11 29" stroke="#827f7b" strokeWidth="1.8" />
             <path d="M15.6 5 Q17 12 16 24" stroke="#43413e" strokeWidth="1.4" />
-            <path d="M2.8 25Q2.6 29 6 30M14.5 25Q15 28 12 29" stroke="#fff" strokeWidth="1.35" />
-            <path d="M4.4 8L4.4 18" stroke="#e0dedb" strokeWidth="1" />
+            <path d="M14.5 25Q15 28 12 29" stroke="#fff" strokeWidth="1.35" />
           </g>
         </svg>
       ))}

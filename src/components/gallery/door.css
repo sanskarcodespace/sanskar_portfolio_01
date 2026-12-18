@@ -152,7 +152,7 @@
 }
 .painted::before {
   background: var(--timber, none) 0 0/88cqi auto;
-  opacity: 0.046;
+  opacity: 0.075;
 }
 .painted::after {
   background: linear-gradient(90deg, #09070433, transparent 20%, #0a020326), #0e0710;
@@ -168,9 +168,11 @@
   width: 58cqi;
   height: 17.6cqi;
   font:
-    600 5.32cqi/1.1 var(--onest),
+    650 5.65cqi/1.1 var(--onest),
     sans-serif;
-  letter-spacing: 0.09em;
+  letter-spacing: 0.075em;
+  padding-inline: 5cqi;
+  text-wrap: balance;
   text-align: center;
   text-transform: uppercase;
   color: #2b2112;

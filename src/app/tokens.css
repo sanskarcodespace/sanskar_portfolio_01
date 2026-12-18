@@ -3,6 +3,8 @@
 }
 :root {
   --base: #e8e4e0;
+  --story-paper: #faf8f5;
+  --story-glow: rgb(223 116 50 / 0.5);
   --ink: #1a1818;
   --tone: 26 24 24;
   --shell: 88rem;
@@ -25,6 +27,8 @@
   --ink: #e8e4e0;
   --tone: 232 228 224;
   --base: #1a1818;
+  --story-paper: #171516;
+  --story-glow: rgb(162 76 28 / 0.37);
   --chip: rgb(255 255 255 / 0.035);
   --chip-edge: rgb(255 255 255 / 0.12);
   --border: #393434;

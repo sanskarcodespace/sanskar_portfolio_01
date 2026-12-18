@@ -6,10 +6,20 @@
   text-underline-offset: 0.17em;
 }
 
+@property --warm {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --cool {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
 .story {
-  --page: #faf8f5;
+  --page: var(--story-paper);
   --face: #f4f1ee;
-  --warm: rgb(223 116 50/0.5);
+  --warm: var(--story-glow);
   --cool: rgb(105 153 220/0.39);
   --live: #659855;
   --bronze: #91632b;
@@ -23,9 +33,7 @@
   transition: background-color var(--theme-time);
 }
 [data-theme='dark'] .story {
-  --page: #171516;
   --face: #221f20;
-  --warm: rgb(162 76 28/0.37);
   --cool: rgb(66 103 155/0.27);
   --live: #97c579;
   --bronze: #e3b578;
@@ -45,6 +53,14 @@
 .story-track[data-tone='award'] {
   --pointer: var(--bronze);
 }
+.story-track:not([data-tone]) {
+  --warm: rgb(129 170 109 / 0.36);
+  --cool: rgb(224 140 146 / 0.28);
+}
+.story-track:has(.chapter:last-child[aria-current]) {
+  --warm: rgb(224 177 80 / 0.46);
+  --cool: rgb(125 145 211 / 0.32);
+}
 .story-light {
   position: sticky;
   top: 0;
@@ -53,8 +69,11 @@
   pointer-events: none;
   z-index: -1;
   background:
-    radial-gradient(ellipse 34% 66% at 0% 1%, var(--warm), transparent 77%),
+    radial-gradient(ellipse 34% 66% at 0% 0%, var(--warm), transparent 77%),
     radial-gradient(ellipse 42% 61% at 100% 96%, var(--cool), transparent 82%);
+  transition:
+    --warm var(--theme-time),
+    --cool var(--theme-time);
 }
 .story-light::before {
   content: '';
@@ -127,11 +146,12 @@
 }
 .story-year {
   display: flex;
+  width: fit-content;
   font-size: min(11.5vw, 11.5rem);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.06em;
   font-weight: 700;
-  margin: 1.5rem 0 0.88rem -0.045em;
+  margin: 1.5rem 0 0.88rem -0.036em;
   line-height: 1;
 }
 .digit-window {
@@ -240,7 +260,7 @@
 }
 .chapter h3 {
   font-size: 2.15rem;
-  letter-spacing: -0.024em;
+  letter-spacing: -0.02em;
   line-height: 1.08;
   font-weight: 600;
   margin: 0.74rem 0 0.29rem;
@@ -304,6 +324,11 @@
   bottom: 0;
   height: 0;
   z-index: 5;
+}
+/* Hand off the shared corner when both sections are in the viewport. */
+.story:not([data-reading]) .story-top .to-top:not(:focus-visible),
+.gallery:has(+ .story[data-reading]) > .to-top:not(:focus-visible) {
+  visibility: hidden;
 }
 .story-top .to-top::after {
   transform: rotate(calc(var(--turn) * -3));
@@ -485,5 +510,37 @@
   }
   .chapters {
     padding-block: 2rem 4rem;
+  }
+}
+@media (max-width: 760px) and (max-height: 570px) and (orientation: landscape) {
+  .story-clock {
+    padding-left: calc(var(--gutter) + var(--spine));
+  }
+}
+@media (min-width: 761px) and (max-height: 570px) {
+  .story-columns {
+    display: grid;
+  }
+  .story-clock {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    padding-block: 4.5rem 0.5rem;
+  }
+  .clock-face h2 {
+    font-size: min(8.25cqi, 7.8svh);
+  }
+  .story-year {
+    font-size: min(11.5vw, 21svh);
+    margin-block: 0.65rem;
+  }
+  .story-meter {
+    margin-top: 0.6rem;
+  }
+  .chapters {
+    padding-top: 4rem;
+  }
+  .chapter {
+    padding-block: 1.5rem;
   }
 }

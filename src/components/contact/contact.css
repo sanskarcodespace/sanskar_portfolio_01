@@ -42,7 +42,7 @@
   font-size: min(6.5rem, 7.5vw);
   font-weight: 600;
   line-height: 0.95;
-  letter-spacing: -0.042em;
+  letter-spacing: -0.035em;
   text-wrap: balance;
 }
 .contact-lead h2 span {
@@ -121,8 +121,10 @@
 }
 .footer-status time {
   font-variant-numeric: tabular-nums;
+  text-wrap: balance;
 }
 .footer-columns a {
+  font-weight: 500;
   transition:
     color 0.23s,
     translate var(--shift);
@@ -206,17 +208,16 @@
 }
 @media (max-width: 760px) {
   .contact-lead {
-    padding-block: 5.95rem 4.7rem;
+    padding-block: 5.95rem 4rem;
   }
   .contact-lead h2 {
-    font-size: clamp(36px, 12.2vw, 64px);
-    letter-spacing: -0.041em;
+    font-size: clamp(36px, 12.22vw, 64px);
   }
   .contact-copy {
-    font-size: max(16px, 1.025rem);
+    font-size: max(16px, 1.0625rem);
   }
   .contact-actions .pill {
-    font-size: max(0.91rem, 15px);
+    font-size: max(0.97rem, 15px);
   }
   .contact-actions .primary {
     padding-left: 1.35rem;
@@ -227,7 +228,7 @@
   .footer-columns {
     grid-template-columns: 1fr 1fr;
     gap: 2.25rem 1.2rem;
-    font-size: max(0.9rem, 15px);
+    font-size: max(0.9375rem, 15px);
   }
   .footer-columns a {
     min-height: 44px;

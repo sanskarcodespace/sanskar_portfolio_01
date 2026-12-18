@@ -175,7 +175,7 @@ body:has(.menu[open]) {
 }
 .menu nav {
   display: grid;
-  gap: 1.25rem;
+  gap: clamp(0.8rem, 3.2svh, 2rem);
   margin-block: auto;
 }
 .menu nav a {
@@ -185,6 +185,10 @@ body:has(.menu[open]) {
   font-weight: 600;
   font-size: clamp(1.65rem, 5svh, 2.5rem);
   letter-spacing: -0.035em;
+  color: #cbc7c5;
+}
+.menu nav a:is(:hover, :focus-visible, [aria-current]) {
+  color: #fffaf6;
 }
 .menu nav small {
   font-size: 1rem;
@@ -196,6 +200,24 @@ body:has(.menu[open]) {
   padding-top: 1.25rem;
   font-size: 0.8rem;
   text-transform: uppercase;
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .menu-wrap {
+    gap: 0.75rem;
+    padding-block: 0.8rem;
+  }
+  .menu nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.3rem 1rem;
+  }
+  .menu nav a {
+    align-items: center;
+    min-height: 44px;
+    font-size: clamp(20px, 4vw, 30px);
+  }
+  .menu-tail {
+    padding-top: 0.65rem;
+  }
 }
 @keyframes rise {
   from {
@@ -477,6 +499,10 @@ h1 span:not(.sr-only) {
   pointer-events: none;
   transition: scale var(--shift);
 }
+[data-theme='dark'] .handle svg,
+body:has(.wide-nav [aria-current][href='#contact']) .handle svg {
+  filter: drop-shadow(0 0 0.8px #ffe7b8) drop-shadow(0 1px 6px #eeb57035);
+}
 .handle:hover svg {
   scale: 1.05;
 }
@@ -523,6 +549,33 @@ h1 span:not(.sr-only) {
   }
   .pull {
     right: -5px;
+  }
+}
+/* On portrait tablets the photograph fills the space under the notebook. */
+@media (min-width: 761px) and (max-width: 1100px) and (orientation: portrait) {
+  .hero-stage {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding-block: 6.5rem 0;
+    gap: 1.5rem;
+  }
+  .copy {
+    width: 60%;
+    gap: 1.4rem;
+  }
+  .copy h1,
+  .paper-line {
+    font-size: 6.65vw;
+  }
+  .notebook {
+    font-size: 5.98vw;
+  }
+  .portrait {
+    position: relative;
+    inset: auto;
+    align-self: center;
+    width: 52.1vw;
   }
 }
 @media (max-width: 760px) {
@@ -600,12 +653,12 @@ h1 span:not(.sr-only) {
     padding-inline: 0.9rem;
   }
   .download {
-    font-size: 0.67rem;
+    font-size: 0.72rem;
     margin: 0;
   }
   .status {
     gap: 0.35rem;
-    font-size: 0.61rem;
+    font-size: max(10px, 0.68rem);
     line-height: 1.35;
     letter-spacing: 0.025em;
   }
@@ -637,7 +690,33 @@ h1 span:not(.sr-only) {
     padding-inline: 0.8rem;
   }
   .download {
-    font-size: 0.665rem;
+    font-size: max(11px, 0.69rem);
+  }
+}
+@media (max-width: 345px) {
+  .actions .secondary {
+    padding-inline: 0.6rem;
+  }
+}
+@media (min-width: 761px) and (max-height: 540px) {
+  .masthead .nav-layout {
+    padding-block: 0.65rem;
+  }
+  .hero-stage {
+    padding-block: 5rem 1.65rem;
+  }
+  .hero .copy {
+    gap: 1rem;
+  }
+  .copy h1,
+  .paper-line {
+    font-size: min(6.65vw, 13svh);
+  }
+  .notebook {
+    font-size: min(11.24cqi, 10svh);
+  }
+  .portrait {
+    width: min(41cqi, 58svh);
   }
 }
 @media (prefers-reduced-motion: reduce) {
