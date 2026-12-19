@@ -127,7 +127,7 @@ export default function Collectible({
   flipAction,
   projects,
 }: {
-  flipAction: RefObject<() => void>;
+  flipAction: RefObject<(() => void) | null>;
   projects: () => void;
 }) {
   const { pivot, back, pause } = useRotation(flipAction);
@@ -155,10 +155,10 @@ export default function Collectible({
           <span>Hover to tilt · Drag to rotate · Double-click to flip</span>
           <span>Drag to rotate · Tap to flip</span>
         </span>
-        <button type="button" onClick={() => flipAction.current()} aria-keyshortcuts="F">
+        <button type="button" onClick={() => flipAction.current?.()} aria-keyshortcuts="F">
           Flip
         </button>
-        <MotionControl label="automatic card motion" change={(value) => pause.current(value)} />
+        <MotionControl label="automatic card motion" change={(value) => pause.current?.(value)} />
         <span role="status" className="sr-only">
           {back ? 'Back of ability card' : 'Front of ability card'}
         </span>

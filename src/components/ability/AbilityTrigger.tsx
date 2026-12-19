@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { preload } from 'react-dom';
 import { cardPortrait } from './portrait';
 import { showAnchoredDialog } from '../useReadingPosition';
@@ -21,10 +21,11 @@ export function AbilityTrigger() {
   const [closing, setClosing] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  const flip = useRef<() => void>(() => {});
+  const flip = useRef<(() => void) | null>(null);
   const toWork = useRef(false);
 
   function show() {
+    if (dialog.current?.open) return;
     toWork.current = false;
     showAnchoredDialog(dialog.current!, trigger.current);
     setOpen(true);
@@ -38,7 +39,7 @@ export function AbilityTrigger() {
   }
 
   function close(projects = false) {
-    if (closing) return;
+    if (closing || !dialog.current?.open) return;
     toWork.current = projects;
     // A quick dismissal can interrupt both the fade and the deal. Start
     // the exit at the current pose, including the perspective transform.
@@ -51,7 +52,7 @@ export function AbilityTrigger() {
     setClosing(true);
   }
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!closing) return;
     const room = dialog.current!;
     let cancelled = false;
@@ -109,7 +110,7 @@ export function AbilityTrigger() {
         onKeyDown={(e) => {
           if (!e.metaKey && !e.ctrlKey && !e.altKey && !e.repeat && e.key.toLowerCase() === 'f') {
             e.preventDefault();
-            flip.current();
+            if (!closing) flip.current?.();
           }
         }}
       >
@@ -120,13 +121,14 @@ export function AbilityTrigger() {
         <button type="button" aria-label="Close" className="ability-close" onClick={() => close()}>
           <span aria-hidden="true">×</span> Close
         </button>
-        {open && (Collectible ? (
-          <Collectible flipAction={flip} projects={() => close(true)} />
-        ) : (
-          <p className="ability-loading" role="status">
-            {failed ? 'Couldn’t load the card. Close and try again.' : 'Loading the card…'}
-          </p>
-        ))}
+        {open &&
+          (Collectible ? (
+            <Collectible flipAction={flip} projects={() => close(true)} />
+          ) : (
+            <p className="ability-loading" role="status">
+              {failed ? 'Couldn’t load the card. Close and try again.' : 'Loading the card…'}
+            </p>
+          ))}
       </dialog>
     </>
   );

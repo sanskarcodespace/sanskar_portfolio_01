@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
 const clamp = (n: number, bound: number) => Math.max(-bound, Math.min(bound, n));
 const radians = Math.PI / 180;
@@ -17,12 +17,12 @@ type Gesture = {
 };
 
 // Keep per-frame motion outside React. Only a change of face needs a render.
-export function useRotation(flipAction: RefObject<() => void>) {
-  const pause = useRef<(value: boolean) => void>(() => {});
+export function useRotation(flipAction: RefObject<(() => void) | null>) {
+  const pause = useRef<((value: boolean) => void) | null>(null);
   const pivot = useRef<HTMLDivElement>(null);
   const [back, setBack] = useState(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = pivot.current!;
     // The fixed hit area stays interactive even when the plane is edge-on.
     const area = el.closest<HTMLElement>('.ability-space')!;
@@ -51,12 +51,45 @@ export function useRotation(flipAction: RefObject<() => void>) {
       previousTap = -Infinity,
       hover = false;
     let paused = false;
+    let constrained = false;
+    let previousFrame = 0;
+    let samples = 0;
+    let late = 0;
+    let smoothSince = 0;
+    // Count the browser's frame opportunities, including frames on which the
+    // idle pose intentionally stays still. Never count a hidden or paused gap.
+    function sample(now: number) {
+      const previous = previousFrame;
+      previousFrame = now;
+      if (!previous || now <= previous) return;
+      const gap = now - previous;
+      if (!constrained) {
+        if (gap > 40) late++;
+        if (++samples < 8) return;
+        constrained = late >= 4;
+        samples = late = 0;
+        if (constrained) room.setAttribute('data-limited', '');
+      } else {
+        // Restore ambient motion only after sustained recovery, not on one fast frame.
+        if (gap > 25) smoothSince = 0;
+        else if (!smoothSince) smoothSince = now;
+        else if (now - smoothSince > 1800) {
+          constrained = false;
+          smoothSince = 0;
+          room.removeAttribute('data-limited');
+        }
+      }
+    }
     let suppressClick = false;
     let pointer: { x: number; y: number } | null = null;
     const spring = (axis: typeof yaw, goal: number, dt: number, k: number, d: number) => {
       axis.v += (k * (goal - axis.angle) - d * axis.v) * dt;
       axis.angle += axis.v * dt;
     };
+    let previousGlint = NaN;
+    let previousLift = NaN;
+    let previousLuster = NaN;
+    let previousSide = 0;
     const draw = () => {
       const y = yaw.angle,
         x = pitch.angle;
@@ -64,15 +97,32 @@ export function useRotation(flipAction: RefObject<() => void>) {
         rise = Math.sin(x * radians);
       const front = Math.cos(y * radians) >= 0;
       const signed = front ? light : -light;
-      edge.toggleAttribute('data-covered', Math.abs(light) < 0.32 && Math.abs(x) < 14);
+      const covered = Math.abs(light) < 0.32 && Math.abs(x) < 14;
+      if (edge.hasAttribute('data-covered') !== covered)
+        edge.toggleAttribute('data-covered', covered);
       el.style.transform = 'rotateX(' + x.toFixed(3) + 'deg) rotateY(' + y.toFixed(3) + 'deg)';
       // Preserve the original one-decimal light path without cascading custom
       // properties through the two faces on every frame.
       const glint = Number(clamp(signed * 158, 112).toFixed(1));
       const lift = Number(clamp(rise * 170, 70).toFixed(1));
       const luster = Number((0.27 + Math.min(0.33, Math.abs(light) * 0.85)).toFixed(3));
-      const reflection = translate(glint * 0.43, lift * 0.42);
       const edgeOn = Math.abs(light) > 0.97;
+      const side = edgeOn ? 2 : front ? 1 : -1;
+      // The highlight saturates on most edge-on frames. Keep moving the solid
+      // and its lamp, but reuse the previous foil paint if its values agree.
+      lamp.style.transform = 'translate3d(' + (signed * 14).toFixed(1) + '%,0,0)';
+      if (
+        side === previousSide &&
+        glint === previousGlint &&
+        lift === previousLift &&
+        luster === previousLuster
+      )
+        return;
+      previousSide = side;
+      previousGlint = glint;
+      previousLift = lift;
+      previousLuster = luster;
+      const reflection = translate(glint * 0.43, lift * 0.42);
       if (front || edgeOn) {
         sheen[0].style.transform = reflection;
         sheen[0].style.opacity = String(luster);
@@ -82,11 +132,11 @@ export function useRotation(flipAction: RefObject<() => void>) {
         sheen[1].style.transform = reflection;
         sheen[1].style.opacity = String(luster * 0.65);
       }
-      lamp.style.transform = 'translate3d(' + (signed * 14).toFixed(1) + '%,0,0)';
     };
     function step(now: number) {
       raf = 0;
-      if (document.hidden) return;
+      if (document.hidden || !room.open || room.dataset.closing === 'true') return;
+      sample(now);
       // Coalesce high-frequency pointer samples into one geometry read per frame.
       if (pointer) {
         const b = area.getBoundingClientRect();
@@ -98,11 +148,11 @@ export function useRotation(flipAction: RefObject<() => void>) {
         pointer = null;
       }
       const idleFrame = !hover && !drag && Math.abs(yaw.angle - face) < 6 && Math.abs(yaw.v) < 9;
-      if (idleFrame && now - last < 31) {
+      if (idleFrame && now - last < (constrained ? 50 : 31)) {
         raf = requestAnimationFrame(step);
         return;
       }
-      const elapsed = Math.min(0.1, Math.max(0.001, (now - last) / 1000));
+      const elapsed = Math.min(0.25, Math.max(0.001, (now - last) / 1000));
       last = now;
       const steps = Math.ceil(elapsed * 90),
         dt = elapsed / steps;
@@ -124,7 +174,16 @@ export function useRotation(flipAction: RefObject<() => void>) {
       raf = requestAnimationFrame(step);
     }
     function wake() {
-      if (!raf && !document.hidden && !reduced.matches && (!paused || drag)) {
+      if (
+        !raf &&
+        room.open &&
+        room.dataset.closing !== 'true' &&
+        !document.hidden &&
+        !reduced.matches &&
+        (!paused || drag)
+      ) {
+        previousFrame = smoothSince = 0;
+        samples = late = 0;
         last = performance.now();
         raf = requestAnimationFrame(step);
       }
@@ -158,7 +217,7 @@ export function useRotation(flipAction: RefObject<() => void>) {
       else wake();
     };
     function flip() {
-      if (drag) return;
+      if (drag || room.dataset.closing === 'true') return;
       tiltY = tiltX = 0;
       pointer = null;
       hover = false;
@@ -167,7 +226,8 @@ export function useRotation(flipAction: RefObject<() => void>) {
     flipAction.current = flip;
     const hitsLink = (e: Event) => (e.target as Element).closest('a,button');
     function down(e: PointerEvent) {
-      if (!e.isPrimary || e.button !== 0 || hitsLink(e)) return;
+      if (drag || !e.isPrimary || e.button !== 0 || hitsLink(e) || room.dataset.closing === 'true')
+        return;
       suppressClick = false;
       pointer = null;
       area.setPointerCapture(e.pointerId);
@@ -277,7 +337,12 @@ export function useRotation(flipAction: RefObject<() => void>) {
       area.removeEventListener('dblclick', double);
       reduced.removeEventListener('change', resume);
       document.removeEventListener('visibilitychange', resume);
-      flipAction.current = () => {};
+      // The trigger outlives this effect. Even a fresh empty closure here
+      // can retain the effect's shared lexical environment and the card DOM.
+      flipAction.current = null;
+      pause.current = null;
+      room.removeAttribute('data-paused');
+      room.removeAttribute('data-limited');
     };
   }, [flipAction]);
   return { pivot, back, pause };

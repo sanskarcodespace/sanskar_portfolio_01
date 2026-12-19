@@ -19,6 +19,10 @@
   box-shadow: 0 0 6px 1px #f87e2244;
   animation: drift linear infinite alternate;
 }
+/* Leave the glows in place under sustained frame pressure. One in four
+   continues drifting at the original speed, including every depth band. */
+.ability-room[data-limited] .embers i:not(:nth-child(4n + 1)),
+.ability-room[data-closing='true'] .embers i,
 .ability-room[data-paused] .embers i {
   animation-play-state: paused;
 }
