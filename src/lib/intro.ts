@@ -11,7 +11,7 @@ export const bootstrap = `(function () {
 
   const enter = ${timing.enter * 1000};
   const lift = ${timing.handoff * 1000};
-  let started, finishing, counter, fill, ready = false;
+  let started, counter, fill, ready = false;
   root.dataset.intro = 'on';
   const cleanup = () => {
     delete root.dataset.intro;
@@ -43,18 +43,16 @@ export const bootstrap = `(function () {
       Promise.allSettled([document.fonts.ready, photo.decode()]).then(() => {ready = true});
     }
     const elapsed = now - started;
-    if (finishing === undefined && elapsed >= enter && (ready || elapsed >= enter + 1000)) {
-      finishing = now;
-    }
-    const value = finishing === undefined
-      ? 91 * ease(Math.min(1, elapsed / enter))
-      : 91 + 9 * ease(Math.min(1, (now - finishing) / 160));
+    // Count through to 100 on the original band timeline when ready. Only
+    // hold the final digits if the first portrait or font is still decoding.
+    const limit = ready || elapsed >= enter + 1000 ? 100 : 91;
+    const value = Math.min(limit, 100 * ease(Math.min(1, elapsed / enter)));
     counter.style.setProperty('--digits', '"' + String(Math.round(value)).padStart(3, '0') + '"');
     fill.style.transform = 'scaleX(' + value / 100 + ')';
     if (value < 100) return requestAnimationFrame(tick);
     root.dataset.intro = 'leaving';
     clearTimeout(deadline);
-    setTimeout(cleanup, lift + 820);
+    setTimeout(cleanup, lift + 660);
   }
   requestAnimationFrame(tick);
 })();`;

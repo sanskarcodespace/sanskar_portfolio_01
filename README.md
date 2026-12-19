@@ -1,6 +1,6 @@
 # Sanskar Sharma · Portfolio
 
-The homepage, ability card, interactive doors, project case studies, professional timeline and contact form run on Next.js 16.5.2 with TypeScript, Tailwind CSS, Onest and GSAP. The site serves its fonts, portraits, project screenshots, illustrations, textures and résumé locally. It requires no API keys or external services to render.
+The homepage, ability card, interactive doors, project case studies, professional timeline and contact form run on Next.js 16.5.2 with TypeScript, Tailwind CSS, Onest and native browser animations. The site serves its fonts, portraits, project screenshots, illustrations, textures and résumé locally. It requires no API keys or external services to render.
 
 ## Local preview
 

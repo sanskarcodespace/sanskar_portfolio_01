@@ -421,6 +421,7 @@ h1 span:not(.sr-only) {
   aspect-ratio: 798/1029;
 }
 .portrait img {
+  aspect-ratio: 798 / 1029;
   width: 100%;
   height: auto;
   object-position: bottom;

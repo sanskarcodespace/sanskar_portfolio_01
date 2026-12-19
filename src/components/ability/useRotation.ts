@@ -27,6 +27,12 @@ export function useRotation(flipAction: RefObject<() => void>) {
     // Keep the moving light on the four painted surfaces. Inheriting a
     // custom property from the pivot restyled every card child each frame.
     const sheen = Array.from(el.querySelectorAll<HTMLElement>('.card-sheen'));
+    const edge = el.querySelector<HTMLElement>('.card-core')!;
+    const arrival = el.parentElement!;
+    const dealt = (event: AnimationEvent) => {
+      if (event.animationName === 'deal') room.toggleAttribute('data-dealt', true);
+    };
+    arrival.addEventListener('animationend', dealt);
     const rays = el.querySelector<HTMLElement>('.card-rays')!;
     const lamp = area.querySelector<HTMLElement>('.card-lamp')!;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -42,6 +48,7 @@ export function useRotation(flipAction: RefObject<() => void>) {
       previousTap = -Infinity,
       hover = false;
     let suppressClick = false;
+    let pointer: { x: number; y: number } | null = null;
     const spring = (axis: typeof yaw, goal: number, dt: number, k: number, d: number) => {
       axis.v += (k * (goal - axis.angle) - d * axis.v) * dt;
       axis.angle += axis.v * dt;
@@ -51,23 +58,43 @@ export function useRotation(flipAction: RefObject<() => void>) {
         x = pitch.angle;
       const light = Math.sin(y * radians),
         rise = Math.sin(x * radians);
-      const signed = light * (Math.cos(y * radians) < 0 ? -1 : 1);
+      const front = Math.cos(y * radians) >= 0;
+      const signed = front ? light : -light;
+      edge.toggleAttribute('data-covered', Math.abs(light) < 0.32 && Math.abs(x) < 14);
       el.style.transform = 'rotateX(' + x.toFixed(3) + 'deg) rotateY(' + y.toFixed(3) + 'deg)';
       const glint = clamp(signed * 158, 112).toFixed(1) + '%';
       const lift = clamp(rise * 170, 70).toFixed(1) + '%';
       const luster = (0.27 + Math.min(0.33, Math.abs(light) * 0.85)).toFixed(3);
-      for (const layer of sheen) {
+      // The opposite face is backface-culled. Refresh both only near edge-on.
+      const edgeOn = Math.abs(light) > 0.97;
+      const illuminate = (layer: HTMLElement) => {
         layer.style.setProperty('--glint', glint);
         layer.style.setProperty('--rise', lift);
-        layer.style.setProperty('--luster', luster);
+      };
+      if (front || edgeOn) {
+        illuminate(sheen[0]);
+        sheen[0].style.setProperty('--luster', luster);
+        illuminate(rays);
       }
-      rays.style.setProperty('--glint', glint);
-      rays.style.setProperty('--rise', lift);
+      if (!front || edgeOn) {
+        illuminate(sheen[1]);
+        sheen[1].style.setProperty('--luster', luster);
+      }
       lamp.style.transform = 'translate3d(' + (signed * 14).toFixed(1) + '%,0,0)';
     };
     function step(now: number) {
       raf = 0;
       if (document.hidden) return;
+      // Coalesce high-frequency pointer samples into one geometry read per frame.
+      if (pointer) {
+        const b = area.getBoundingClientRect();
+        const x = (pointer.x - b.left) / b.width - 0.5;
+        const y = (pointer.y - b.top) / b.height - 0.5;
+        hover = Math.abs(x) < 0.86 && Math.abs(y) < 0.72;
+        tiltY = clamp(x * 30, 16);
+        tiltX = clamp(y * -23, 12);
+        pointer = null;
+      }
       const idleFrame = !hover && !drag && Math.abs(yaw.angle - face) < 6 && Math.abs(yaw.v) < 9;
       if (idleFrame && now - last < 31) {
         raf = requestAnimationFrame(step);
@@ -126,6 +153,7 @@ export function useRotation(flipAction: RefObject<() => void>) {
     function flip() {
       if (drag) return;
       tiltY = tiltX = 0;
+      pointer = null;
       hover = false;
       settle(face + (face % 360 === 0 ? 180 : -180));
     }
@@ -134,6 +162,7 @@ export function useRotation(flipAction: RefObject<() => void>) {
     function down(e: PointerEvent) {
       if (!e.isPrimary || e.button !== 0 || hitsLink(e)) return;
       suppressClick = false;
+      pointer = null;
       wake();
       area.setPointerCapture(e.pointerId);
       drag = {
@@ -169,13 +198,8 @@ export function useRotation(flipAction: RefObject<() => void>) {
         return;
       }
       if (e.pointerType !== 'mouse' || reduced.matches || compact.matches) return;
+      pointer = { x: e.clientX, y: e.clientY };
       wake();
-      const b = area.getBoundingClientRect();
-      const x = (e.clientX - b.left) / b.width - 0.5,
-        y = (e.clientY - b.top) / b.height - 0.5;
-      hover = Math.abs(x) < 0.86 && Math.abs(y) < 0.72;
-      tiltY = clamp(x * 30, 16);
-      tiltX = clamp(y * -23, 12);
     }
     function release(e: PointerEvent) {
       // A touch transfers implicit capture from a child to this surface.
@@ -211,10 +235,12 @@ export function useRotation(flipAction: RefObject<() => void>) {
       if (!compact.matches && !suppressClick && !hitsLink(e)) flip();
     }
     const leave = () => {
+      pointer = null;
       hover = false;
       wake();
     };
     const resume = () => {
+      pointer = null;
       hover = false;
       drag = null;
       play();
@@ -232,6 +258,8 @@ export function useRotation(flipAction: RefObject<() => void>) {
     play();
     return () => {
       cancelAnimationFrame(raf);
+      arrival.removeEventListener('animationend', dealt);
+      room.removeAttribute('data-dealt');
       room.removeEventListener('pointermove', move);
       room.removeEventListener('pointerleave', leave);
       area.removeEventListener('pointerdown', down);

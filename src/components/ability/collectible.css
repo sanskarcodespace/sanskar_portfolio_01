@@ -59,11 +59,20 @@
   position: absolute;
   content: '';
   inset: -10% max(-14%, calc(50% - 49vw));
-  border-radius: 30%;
-  background: radial-gradient(ellipse at 50% 24%, #ffdf7945, transparent 65%), #ce7d1116;
-  filter: blur(42px);
   pointer-events: none;
   will-change: transform;
+}
+/* The original translucent, blurred gold spotlight, rasterised once with
+   its falloff included. Move the light without filtering a full-height layer. */
+.card-lamp::before {
+  content: '';
+  position: absolute;
+  inset: -16.33% -22.22%;
+  background: url(/ability/glow.webp) center / 100% 100% no-repeat;
+}
+/* The fully opaque room covers both backdrop filters until the exit starts. */
+body:has(.ability-room[open][data-dealt][data-closing='false']) :is(.stuck, .ability) {
+  backdrop-filter: none;
 }
 .ability-space::after {
   content: '';
@@ -156,6 +165,10 @@
 }
 .card-core {
   pointer-events: none;
+}
+/* The metallic sidewalls are occluded by the faces near a frontal view. */
+.ability-room[data-dealt][data-closing='false'] .card-core[data-covered] {
+  visibility: hidden;
 }
 .card-face {
   --paper: #f2dfb4;

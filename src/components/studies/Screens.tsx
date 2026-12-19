@@ -32,6 +32,13 @@ function Picture({
       : slide.file === 'enquiry'
         ? [1390, 980]
         : [2160, 1350];
+  const candidates = [
+    stem + '-small.webp ' + (phone ? 390 : 800) + 'w',
+    ...(width === 2160 ? [stem + '-medium.webp 1280w'] : []),
+    stem + '.webp ' + width + 'w',
+  ];
+  // Food-entry walkthroughs deliberately crop to the dialog on narrow screens.
+  const cropped = ['photo', 'food', 'portion'].includes(slide.file);
   return (
     <img
       src={stem + '.webp'}
@@ -58,17 +65,14 @@ function Picture({
           : undefined
       }
       draggable={false}
-      srcSet={
-        full
-          ? undefined
-          : stem + '-small.webp ' + (phone ? 390 : 800) + 'w, ' + stem + '.webp ' + width + 'w'
-      }
+      srcSet={full ? undefined : candidates.join(', ')}
       sizes={
         full
           ? undefined
           : phone
-            ? '230px'
-            : '(max-width: 760px) 93vw, (max-width: 1440px) 56vw, 810px'
+            ? '(max-width: 760px) 18vw, min(15vw, 230px)'
+            : (cropped ? '(max-width: 760px) 186vw, ' : '(max-width: 760px) 93vw, ') +
+              '(max-width: 1100px) 92vw, min(56vw, 810px)'
       }
       loading={eager || full ? 'eager' : 'lazy'}
       fetchPriority={eager ? 'high' : 'auto'}

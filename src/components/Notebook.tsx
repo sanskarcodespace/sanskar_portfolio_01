@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { gsap } from 'gsap';
+import { animate, cubicInOut } from '@/lib/motion';
 import { phrases, timing } from '@/lib/profile';
 
 function Sheet({ index }: { index: number }) {
@@ -52,7 +52,7 @@ export function Notebook() {
   const manual = useRef<() => void>(() => {});
   useEffect(() => {
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    let sequence: gsap.core.Timeline | undefined;
+    let sequence: ReturnType<typeof animate> | undefined;
     let timer = 0;
     let visible = false;
     let first = true;
@@ -77,7 +77,6 @@ export function Notebook() {
       }
       // The sheet pivots around its punched edge. A slow lift, quick turn
       // past vertical and a long settle leave the next leaf in front.
-      const arc = { at: 0 };
       const points = [
         [0, 0],
         [0.11, 6],
@@ -89,30 +88,19 @@ export function Notebook() {
         [0.9, 349],
         [1, 352],
       ];
-      const ease = gsap.parseEase('power2.inOut');
-      sequence = gsap.timeline({
-        onComplete: () => {
-          sequence = undefined;
-          commit();
-          leaf.current?.style.removeProperty('transform');
-          leaf.current?.style.removeProperty('--illumination');
-          shade.current?.style.removeProperty('opacity');
-          schedule();
-        },
-      });
-      sequence.to(arc, {
-        at: 1,
-        duration: timing.turn,
-        ease: 'none',
-        onUpdate: () => {
-          const j = points.findIndex(([u]) => u >= arc.at);
+      const duration = timing.turn * 1000;
+      sequence = animate(
+        duration,
+        (elapsed) => {
+          const progress = elapsed / duration;
+          const j = points.findIndex(([u]) => u >= progress);
           if (j < 1) return;
           const [a, b] = points[j - 1],
             [c, d] = points[j];
           // Cubic Hermite interpolation keeps angular velocity continuous.
           const [p, q] = points[Math.max(0, j - 2)],
             [r, s] = points[Math.min(points.length - 1, j + 1)];
-          const u = (arc.at - a) / (c - a);
+          const u = (progress - a) / (c - a);
           const v = ((d - q) / (c - p)) * (c - a),
             w = ((s - b) / (r - a)) * (c - a);
           const angle = b + (d - b) * u * u * (3 - 2 * u) + u * (1 - u) * (v * (1 - u) - w * u);
@@ -129,9 +117,17 @@ export function Notebook() {
             );
           }
           if (shade.current)
-            shade.current.style.opacity = String(0.18 * (1 - ease(Math.min(1, arc.at * 2.1))));
+            shade.current.style.opacity = String(0.18 * (1 - cubicInOut(Math.min(1, progress * 2.1))));
         },
-      });
+        () => {
+          sequence = undefined;
+          commit();
+          leaf.current?.style.removeProperty('transform');
+          leaf.current?.style.removeProperty('--illumination');
+          shade.current?.style.removeProperty('opacity');
+          schedule();
+        },
+      );
     };
     manual.current = () => {
       if (leaf.current) next();
@@ -140,11 +136,11 @@ export function Notebook() {
       if (backgrounded()) {
         window.clearTimeout(timer);
         sequence?.pause();
-      } else if (sequence?.paused()) sequence.resume();
+      } else if (sequence) sequence.resume();
       else schedule();
     }
     function change() {
-      if (motion.matches) sequence?.progress(1);
+      if (motion.matches) sequence?.finish();
       schedule();
     }
     const view = new IntersectionObserver(([entry]) => {
@@ -159,7 +155,7 @@ export function Notebook() {
     return () => {
       view.disconnect();
       dialogs.disconnect();
-      sequence?.kill();
+      sequence?.pause();
       window.clearTimeout(timer);
       motion.removeEventListener('change', change);
       document.removeEventListener('visibilitychange', visibility);

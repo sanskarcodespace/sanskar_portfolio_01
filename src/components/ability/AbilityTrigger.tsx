@@ -1,19 +1,22 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import dynamic from 'next/dynamic';
+import { preload } from 'react-dom';
+import { cardPortrait } from './portrait';
 import { showAnchoredDialog } from '../useReadingPosition';
 
-const Collectible = dynamic(() => import('./Collectible'), {
-  ssr: false,
-  loading: () => (
-    <p className="ability-loading" role="status">
-      Loading the card…
-    </p>
-  ),
-});
+function prepareCard() {
+  void import('./Collectible').catch(() => {});
+  preload(cardPortrait.src, {
+    as: 'image',
+    imageSrcSet: cardPortrait.srcSet,
+    imageSizes: cardPortrait.sizes,
+  });
+}
 
 export function AbilityTrigger() {
+  const [Collectible, setCard] = useState<typeof import('./Collectible').default | null>(null);
+  const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState(false);
   const [closing, setClosing] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -25,6 +28,13 @@ export function AbilityTrigger() {
     toWork.current = false;
     showAnchoredDialog(dialog.current!, trigger.current);
     setOpen(true);
+    setFailed(false);
+    if (!Collectible) {
+      void import('./Collectible').then(
+        (module) => setCard(() => module.default),
+        () => setFailed(true),
+      );
+    }
   }
 
   function close(projects = false) {
@@ -75,7 +85,16 @@ export function AbilityTrigger() {
 
   return (
     <>
-      <button className="ability" ref={trigger} type="button" aria-haspopup="dialog" onClick={show}>
+      <button
+        className="ability"
+        ref={trigger}
+        type="button"
+        aria-haspopup="dialog"
+        onPointerEnter={prepareCard}
+        onPointerDown={prepareCard}
+        onFocus={prepareCard}
+        onClick={show}
+      >
         My Ability Card
       </button>
       <dialog
@@ -101,7 +120,13 @@ export function AbilityTrigger() {
         <button type="button" aria-label="Close" className="ability-close" onClick={() => close()}>
           <span aria-hidden="true">×</span> Close
         </button>
-        {open && <Collectible flipAction={flip} projects={() => close(true)} />}
+        {open && (Collectible ? (
+          <Collectible flipAction={flip} projects={() => close(true)} />
+        ) : (
+          <p className="ability-loading" role="status">
+            {failed ? 'Couldn’t load the card. Close and try again.' : 'Loading the card…'}
+          </p>
+        ))}
       </dialog>
     </>
   );

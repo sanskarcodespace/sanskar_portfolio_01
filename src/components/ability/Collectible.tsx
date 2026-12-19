@@ -1,5 +1,5 @@
-import Image from 'next/image';
-import { type RefObject } from 'react';
+import { memo, type RefObject } from 'react';
+import { cardPortrait } from './portrait';
 import { profile } from '@/lib/profile';
 import { useRotation } from './useRotation';
 import './collectible.css';
@@ -11,7 +11,7 @@ const skills = [
   ['Database', 'PostgreSQL'],
 ];
 
-function Dust() {
+const Dust = memo(function Dust() {
   return (
     <div className="embers" aria-hidden="true">
       {Array.from({ length: 103 }, (_, i) => {
@@ -35,19 +35,18 @@ function Dust() {
       })}
     </div>
   );
-}
+});
 
 function Front() {
   return (
     <>
       <h2 className="card-name parchment">Sanskar Sharma</h2>
       <div className="card-portrait">
-        <Image
-          src="/ability/portrait.webp"
+        <img
+          {...cardPortrait}
           alt="Sanskar Sharma"
           width={756}
           height={486}
-          unoptimized
           loading="eager"
           draggable={false}
         />

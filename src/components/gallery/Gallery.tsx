@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { gsap } from 'gsap';
+import { animate, cubicInOut } from '@/lib/motion';
 import { useRouter } from 'next/navigation';
 import {
   useEffect,
@@ -62,7 +62,6 @@ export function Gallery() {
     const b = links.current[current]!.getBoundingClientRect();
     const x = compact() ? innerWidth * 0.444 + b.width * 0.22 : b.left + b.width * 0.72;
     const y = b.top + b.height * 0.54;
-    const outside = { x: 0, y: 0, scale: 1 };
     const forward = phase === 'entering';
     // On return the room is being mounted from scratch. Start the camera
     // closer to the threshold so that a new layer has a bounded pixel budget.
@@ -72,38 +71,27 @@ export function Gallery() {
       scale: forward ? Math.min(10, Math.max(4.5, (innerWidth / b.width) * 1.15)) : 3.15,
     };
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    let transition: gsap.core.Timeline;
-    const ctx = gsap.context(() => {
-      gsap.set(scene, { transformOrigin: x - r.x + 'px ' + (y - r.y) + 'px', force3D: true });
-      if (!forward) gsap.set(scene, { ...outside, opacity: 0.001 });
-      transition = gsap.timeline({ onComplete: complete });
-      transition.fromTo(
-        scene,
-        forward ? outside : inside,
-        {
-          ...(forward ? inside : outside),
-          duration: forward ? 0.97 : 0.76,
-          ease: forward ? 'power2.inOut' : 'power2.out',
-          immediateRender: forward,
-          force3D: true,
-        },
-        forward ? 0.7 : 0.08,
-      );
-      transition.fromTo(
-        scene,
-        { opacity: forward ? 1 : 0 },
-        {
-          opacity: forward ? 0 : 1,
-          duration: forward ? 0.23 : 0.26,
-          ease: 'sine.inOut',
-          immediateRender: forward,
-        },
-        forward ? 1.44 : 0.08,
-      );
-    }, room);
+    const delay = forward ? 700 : 80;
+    const travel = forward ? 970 : 760;
+    const fadeAt = forward ? 1440 : 80;
+    const fadeDuration = forward ? 230 : 260;
+    const style = scene.style;
+    style.transformOrigin = x - r.x + 'px ' + (y - r.y) + 'px';
+    if (!forward) style.opacity = '0.001';
+    const transition = animate(delay + travel, (elapsed) => {
+      if (elapsed < delay) return;
+      const t = (elapsed - delay) / travel;
+      const amount = forward ? cubicInOut(t) : (1 - t) ** 3;
+      const scale = 1 + (inside.scale - 1) * amount;
+      style.transform = `translate3d(${inside.x * amount}px, ${inside.y * amount}px, 0) scale(${scale})`;
+      if (elapsed < fadeAt) return;
+      const fraction = Math.min(1, (elapsed - fadeAt) / fadeDuration);
+      const opacity = (1 - Math.cos(Math.PI * fraction)) / 2;
+      style.opacity = String(forward ? 1 - opacity : opacity);
+    }, complete);
     // Finish the actual camera movement before routing, even on a slow
     // frame. Never replay the old camera coordinates after a rotation.
-    const finish = () => transition.progress(1);
+    const finish = transition.finish;
     const cancel = () => {
       destination.current = null;
       restoring.current = false;
@@ -116,7 +104,10 @@ export function Gallery() {
       motion.removeEventListener('change', finish);
       window.removeEventListener('resize', finish);
       window.removeEventListener('popstate', cancel);
-      ctx.revert();
+      transition.pause();
+      style.removeProperty('transform');
+      style.removeProperty('transform-origin');
+      style.removeProperty('opacity');
     };
   }, [phase, current]);
 
@@ -210,7 +201,9 @@ export function Gallery() {
           prepare.disconnect();
         }
       },
-      { rootMargin: '240px' },
+      // The heading enters before the doors. Fetch the textures as it
+      // approaches, without competing with the initial portrait download.
+      { rootMargin: '0px 0px 10% 0px' },
     );
     const reveal = new IntersectionObserver(
       ([entry]) => {
@@ -221,7 +214,7 @@ export function Gallery() {
       },
       { threshold: 0.12 },
     );
-    prepare.observe(root);
+    prepare.observe(root.querySelector('.exhibit')!);
     reveal.observe(root);
     return () => {
       window.removeEventListener('resize', resetSwipe);
@@ -369,6 +362,7 @@ export function Gallery() {
                 </div>
                 <span>Swipe or tap to preview</span>
                 <Link
+                  prefetch={false}
                   href={'/projects/' + chosen.slug}
                   aria-label={'Enter ' + chosen.name}
                   onNavigate={(e) => {
@@ -396,6 +390,7 @@ export function Gallery() {
                     data-open={current === i && active}
                   >
                     <Link
+                      prefetch={false}
                       href={'/projects/' + p.slug}
                       className="door-link"
                       ref={(el) => {
