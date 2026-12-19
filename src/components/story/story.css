@@ -22,7 +22,7 @@
   --warm: var(--story-glow);
   --cool: rgb(105 153 220/0.39);
   --live: #659855;
-  --bronze: #91632b;
+  --bronze: #774710;
   --rule: rgb(var(--tone)/0.15);
   --small: max(0.8rem, 11px);
   isolation: isolate;
@@ -175,7 +175,7 @@
     monospace;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  color: rgb(var(--tone) / 0.78);
+  color: rgb(var(--tone) / 0.85);
 }
 .clock-date {
   overflow: hidden;
@@ -253,7 +253,7 @@
   transition: opacity 0.46s var(--ease);
 }
 .story[data-started] .chapter:not([aria-current]):not(:focus-within) {
-  opacity: 0.56;
+  opacity: 0.8;
 }
 .chapter .story-date {
   font-size: max(0.75rem, 11px);

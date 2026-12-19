@@ -322,7 +322,7 @@ h1 span:not(.sr-only) {
   margin-bottom: -0.06em;
 }
 .muted {
-  color: rgb(var(--tone) / 0.5);
+  color: rgb(var(--tone) / 0.54);
 }
 .actions {
   gap: 0.75rem;
@@ -468,6 +468,7 @@ h1 span:not(.sr-only) {
 .status a {
   display: inline-flex;
   gap: 0.5rem;
+  min-height: 24px;
   align-items: center;
 }
 .status a span {
@@ -872,5 +873,64 @@ body:has(.ability-room[open]) {
   .ability-close {
     top: max(12px, env(safe-area-inset-top));
     right: 15px;
+  }
+}
+
+.missing {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: var(--section-gap);
+  min-height: 100svh;
+  padding-block: 3rem;
+}
+.missing h1 {
+  font-size: var(--headline);
+  line-height: 1.05;
+  letter-spacing: -0.06em;
+  font-weight: 600;
+}
+.missing div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paper-line .motion-control,
+  .ability-room .card-controls .motion-control {
+    display: none;
+  }
+}
+
+/* A primary pill's foreground matches the paper behind the button. */
+.pill.primary:focus-visible,
+.skip:focus-visible {
+  outline-color: var(--ink);
+}
+.ability:focus-visible,
+.handle:focus-visible {
+  outline: 2px solid #faf8f5;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 5px #1a1818;
+}
+.menu-tail > * {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+/* At high zoom keep the pull inside the header, clear of focused links. */
+@media (max-height: 300px) and (max-width: 760px) {
+  .pull {
+    --cord-size: 2.5rem;
+  }
+  .handle {
+    width: 44px;
+    height: 44px;
+    bottom: -22px;
+    left: 10px;
+  }
+  .nav-layout .clock {
+    margin-right: 2rem;
   }
 }

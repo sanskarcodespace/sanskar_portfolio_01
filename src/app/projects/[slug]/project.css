@@ -832,7 +832,7 @@ html:has(.viewer[open]) {
     box-shadow: none;
     transition: top var(--shift);
   }
-  .stuck ~ .back-work {
+  .stuck ~ nav .back-work {
     top: 2.1rem;
   }
 }

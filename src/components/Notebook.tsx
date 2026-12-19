@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { animate, cubicInOut } from '@/lib/motion';
+import { MotionControl } from './MotionControl';
 import { phrases, timing } from '@/lib/profile';
 
 function Sheet({ index }: { index: number }) {
@@ -10,6 +11,7 @@ function Sheet({ index }: { index: number }) {
     <>
       <span className="sheet-text">{phrases[index]}</span>
       <span className="folio">
+        {' '}
         0{index + 1} / 0{phrases.length}
       </span>
     </>
@@ -49,6 +51,7 @@ export function Notebook() {
   const leaf = useRef<HTMLSpanElement>(null);
   const shade = useRef<HTMLSpanElement>(null);
   const [index, setIndex] = useState(0);
+  const pause = useRef<(value: boolean) => void>(() => {});
   const manual = useRef<() => void>(() => {});
   useEffect(() => {
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -56,11 +59,12 @@ export function Notebook() {
     let timer = 0;
     let visible = false;
     let first = true;
+    let paused = false;
     const backgrounded = () =>
       !visible || document.hidden || !!document.querySelector('dialog[open]');
     const schedule = () => {
       window.clearTimeout(timer);
-      if (!motion.matches && !backgrounded()) {
+      if (!paused && !motion.matches && !backgrounded()) {
         const wait =
           first && document.documentElement.dataset.intro ? timing.enter + timing.handoff : 0;
         timer = window.setTimeout(next, (timing.reading + wait) * 1000);
@@ -117,7 +121,9 @@ export function Notebook() {
             );
           }
           if (shade.current)
-            shade.current.style.opacity = String(0.18 * (1 - cubicInOut(Math.min(1, progress * 2.1))));
+            shade.current.style.opacity = String(
+              0.18 * (1 - cubicInOut(Math.min(1, progress * 2.1))),
+            );
         },
         () => {
           sequence = undefined;
@@ -128,6 +134,11 @@ export function Notebook() {
           schedule();
         },
       );
+    };
+    pause.current = (value) => {
+      paused = value;
+      if (paused) sequence?.finish();
+      schedule();
     };
     manual.current = () => {
       if (leaf.current) next();
@@ -166,7 +177,7 @@ export function Notebook() {
       <button
         type="button"
         className="notebook"
-        aria-label={phrases[index] + '. Next page'}
+        aria-label={phrases[index] + ' 0' + (index + 1) + ' / 0' + phrases.length + '. Next page'}
         title="Turn the page"
         onClick={() => manual.current()}
       >
@@ -185,6 +196,7 @@ export function Notebook() {
           <Coils />
         </span>
       </button>
+      <MotionControl label="automatic page turns" change={(value) => pause.current(value)} />
     </span>
   );
 }

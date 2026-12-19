@@ -174,7 +174,23 @@ export type Answers = Record<string, string>;
 export function validate(field: Field, value: string) {
   const text = value.trim();
   if (!text) return field.optional ? '' : field.label + ' is required.';
-  if (field.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text))
+  if (
+    /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(value) ||
+    (field.type !== 'textarea' && /[\r\n\t]/.test(value))
+  )
+    return 'Remove control characters from this field.';
+  if (
+    field.type === 'email' &&
+    (text.length > 254 ||
+      !/^[^\s@<>(),;:"]+@[^\s@<>(),;:"]+\.[^\s@<>(),;:"]+$/.test(text) ||
+      text.startsWith('.') ||
+      text.includes('..') ||
+      text.includes('.@') ||
+      text
+        .split('@')[1]
+        .split('.')
+        .some((part) => !/^[\p{L}\p{N}-]+$/u.test(part) || /^-|-$/.test(part)))
+  )
     return 'Enter an email address like name@example.com.';
   if (
     field.type === 'tel' &&
@@ -185,6 +201,9 @@ export function validate(field: Field, value: string) {
     try {
       const site = new URL(text.includes('://') ? text : 'https://' + text);
       if (
+        /[\s\\]/.test(text) ||
+        site.username ||
+        site.password ||
         !['http:', 'https:'].includes(site.protocol) ||
         !site.hostname.includes('.') ||
         site.hostname.endsWith('.')
@@ -222,12 +241,13 @@ export function makeDraft(category: Category, answers: Answers, services: string
     pairs.map(([label, value]) => label + ': ' + value).join('\n');
   const body = ['Hi Sanskar,', intro, lines(rows), lines(fields), 'Best,\n' + answers.name.trim()]
     .filter(Boolean)
-    .join('\n\n');
+    .join('\n\n')
+    .toWellFormed();
   const href =
     profile.email +
     '?subject=' +
     encodeURIComponent(subject) +
     '&body=' +
-    encodeURIComponent(body.replace(/\r?\n/g, '\r\n'));
+    encodeURIComponent(body.replace(/\r\n?|\n/g, '\r\n'));
   return { subject, body, href };
 }

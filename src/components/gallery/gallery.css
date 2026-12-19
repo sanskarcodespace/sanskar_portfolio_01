@@ -469,7 +469,7 @@
     margin-left: -0.45rem;
   }
   .rail-controls button {
-    width: 1.5rem;
+    width: max(24px, 1.5rem);
     height: 44px;
     display: grid;
     place-items: center;
@@ -480,7 +480,7 @@
     height: 0.42rem;
     border-radius: 9px;
     background: currentColor;
-    opacity: 0.22;
+    opacity: 0.53;
     transition: width 0.35s var(--ease);
   }
   .rail-controls button[aria-pressed='true']::after {

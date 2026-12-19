@@ -13,15 +13,15 @@ npm run dev -- --port 3020
 
 Open [the local website](http://127.0.0.1:3020/). Webpack Fast Refresh reloads edits. In a workspace with restricted file watchers, prefix the development command with `WATCHPACK_POLLING=1000`. The server binds to the loopback interface. The page requests that search engines skip indexing during development.
 
-For a production check, run `npm run build` and `npm run typecheck`. Use `npm start -- --port 3021` to inspect the built site locally.
+For a production check, run `npm run build` and `npm run typecheck`. Use `npm start -- --port 3022` to inspect the built site locally.
 
 ## Interactions
 
 - Reload the root path to replay the introduction. Its counter waits briefly for the font and image to be ready. Deep links and reduced motion skip the introduction.
-- The notebook advances through three leaves. Click it or focus it and press Enter or Space to turn a page. Reduced motion gives direct page changes and disables automatic turns.
+- The notebook advances through three leaves. Click it or focus it and press Enter or Space to turn a page. Hover over the notebook or focus it to reveal the pause and resume control. This control also appears on touchscreens. Reduced motion gives direct page changes and disables automatic turns.
 - Pull the wooden handle downward at least 17 CSS pixels, tap it, or use Enter or Space. The preference is stored on this origin under `sanskar-theme`. Reduced motion suppresses the spring.
 - The clock uses Asia/Kolkata. Compact screens show the time, with the date available in the clock title. The mobile menu closes on Escape or selection.
-- My Ability Card opens a full-screen dialog. Move the pointer to tilt the card, drag to turn it or double-click to flip. On a phone, tap to flip. The Flip button and F key work on either side.
+- My Ability Card opens a full-screen dialog. Move the pointer to tilt the card, drag to turn it or double-click to flip. On a phone, tap to flip. The Flip button and F key work on either side. The pause control stops ambient animation while keeping manual flips available.
 - The reverse links to GitHub, LinkedIn and the downloadable résumé. View Projects closes the dialog and focuses the doors. Escape and Close restore the previous scroll position and return focus to My Ability Card.
 - The card uses CSS 3D transforms and a damped spring. The component and artwork load on demand. Reduced motion disables the moving lights, particles, tilt and automatic movement and makes flips immediate.
 - See my work and Scroll to explore point to the doors. My Story opens the timeline after the doors. Contact jumps to the footer. Hire me opens the guided enquiry form.
@@ -36,7 +36,7 @@ Open [the room](http://127.0.0.1:3020/#work) or use the header to select a speci
 | Client Work | [Halima Fitness Club](http://127.0.0.1:3020/projects/halima-fitness-club) | [GitHub](https://github.com/sanskarcodespace/Halima-fitness-club-2) |
 | Static Sites | [Sanskar Studio](http://127.0.0.1:3020/projects/sanskar-studio) | [GitHub](https://github.com/sanskarcodespace/digital-agency) |
 
-The three case studies are statically generated. Back to Work and browser Back restore the selected door and the scroll offset within the room. A direct visit has a fallback link to the corresponding door. Reduced motion skips the camera move and opening delay. The pull cord is available in the room and on each project page.
+The three case studies render on the server with a fresh script nonce per document. Back to Work and browser Back restore the selected door and the scroll offset within the room. A direct visit has a fallback link to the corresponding door. Reduced motion skips the camera move and opening delay. The pull cord is available in the room and on each project page.
 
 ## Case studies
 
@@ -75,3 +75,16 @@ Next validates each step. Back and Edit answers preserve entries while the dialo
 - `public/Sanskar-Sharma-Resume.pdf` is the supplied document, served as an attachment. The hero uses `public/sanskar.webp`. The original colour photograph stays local and is excluded from Git.
 
 The visual study used [Rishi Thakor’s live portfolio](https://therishithakor.com/). The implementation and SVG details are original. Reference screenshots are confined to the separate local comparison folder.
+
+## Search previews and security
+
+No domain or secrets are required. With both settings absent, the server returns local canonical links, noindex and nofollow directives, and a robots file that disallows all crawling. The four local URLs in the sitemap are available for verification. Never submit a preview sitemap to a search engine.
+
+| Server environment variable | Purpose |
+| --- | --- |
+| `SITE_URL` | Optional final HTTPS origin, with no path, credentials, query or fragment. This sets canonical, social, sitemap and structured data URLs. |
+| `SITE_INDEXABLE` | Defaults to off. Only the literal `true` on a production server with the configured host allows indexing. Keep this unset on every preview. |
+
+Development, loopback, mismatched hosts and Vercel previews stay closed to indexing. Set the two variables only in the intended hosting environment. Restart the server after changes. Check the canonical URLs, robots file, sitemap, structured data, and response headers there before requesting indexing. A robots directive is not access control.
+
+The request proxy sets a new Content Security Policy nonce for each HTML document, including the initial theme script and Next runtime. Preserve the original Host header and never cache nonce-bearing HTML at a shared proxy. Styles support inline values for animation. Development alone enables script evaluation and the local refresh socket. Configure TLS and HSTS at the eventual HTTPS host. There is no analytics client or form submission endpoint. The enquiry stays in memory until the visitor copies it or opens their own mail client.

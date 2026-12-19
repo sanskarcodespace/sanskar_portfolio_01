@@ -407,7 +407,7 @@ export function Gallery() {
                       }}
                       onPointerMove={(e) => {
                         if (e.pointerType !== 'mouse' || compact() || phase !== 'idle') return;
-                        const hint = e.currentTarget.querySelector<HTMLElement>('.enter-hint')!;
+                        const hint = e.currentTarget.nextElementSibling as HTMLElement;
                         const b = e.currentTarget.getBoundingClientRect();
                         hint.style.setProperty(
                           '--pointer-x',
@@ -451,11 +451,11 @@ export function Gallery() {
                       }}
                     >
                       <Door project={p} />
-                      <span aria-hidden="true" className="enter-hint">
-                        <span>Click to enter</span>
-                        <span>Tap to enter</span>
-                      </span>
                     </Link>
+                    <span aria-hidden="true" className="enter-hint">
+                      <span>Click to enter</span>
+                      <span>Tap to enter</span>
+                    </span>
                   </div>
                 ))}
               </div>

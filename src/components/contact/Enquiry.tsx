@@ -161,12 +161,7 @@ export function Enquiry({
     >
       <div className="enquiry-head">
         <div className="enquiry-kicker">Hire Me</div>
-        <button
-          type="button"
-          className="enquiry-close"
-          aria-label="Close enquiry"
-          onClick={close}
-        >
+        <button type="button" className="enquiry-close" aria-label="Close enquiry" onClick={close}>
           ×
         </button>
         <p className="enquiry-title">
@@ -184,8 +179,7 @@ export function Enquiry({
           <i>
             <span
               style={{
-                transform:
-                  'scaleX(' + (review ? 1 : !category ? 1 / 6 : (index + 1) / total) + ')',
+                transform: 'scaleX(' + (review ? 1 : !category ? 1 / 6 : (index + 1) / total) + ')',
               }}
             />
           </i>
@@ -231,6 +225,7 @@ export function Enquiry({
                 const attrs = {
                   id: 'enquiry-' + field.id,
                   name: field.id,
+                  autoComplete: inputPurpose[field.id],
                   placeholder: field.placeholder,
                   required: !field.optional,
                   'aria-invalid': !!errors[field.id],
@@ -289,3 +284,12 @@ export function Enquiry({
     </form>
   );
 }
+
+const inputPurpose: Record<string, string> = {
+  name: 'name',
+  email: 'email',
+  company: 'organization',
+  business: 'organization',
+  phone: 'tel',
+  website: 'url',
+};

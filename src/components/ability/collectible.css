@@ -690,3 +690,20 @@ body:has(.ability-room[open][data-dealt][data-closing='false']) :is(.stuck, .abi
     min-height: min(44px, 15cqi);
   }
 }
+
+.card-controls .motion-control {
+  min-width: 44px;
+  padding: 0;
+}
+@media (max-width: 460px) {
+  .card-help {
+    max-width: 42vw;
+    text-align: center;
+    text-wrap: balance;
+  }
+}
+@media (orientation: landscape) and (min-width: 530px) and (max-height: 575px) {
+  .card-controls .motion-control {
+    translate: 0 56px;
+  }
+}

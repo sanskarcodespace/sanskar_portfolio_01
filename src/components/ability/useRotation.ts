@@ -16,6 +16,7 @@ type Gesture = {
 
 // Keep per-frame motion outside React. Only a change of face needs a render.
 export function useRotation(flipAction: RefObject<() => void>) {
+  const pause = useRef<(value: boolean) => void>(() => {});
   const pivot = useRef<HTMLDivElement>(null);
   const [back, setBack] = useState(false);
 
@@ -47,6 +48,7 @@ export function useRotation(flipAction: RefObject<() => void>) {
       last = 0,
       previousTap = -Infinity,
       hover = false;
+    let paused = false;
     let suppressClick = false;
     let pointer: { x: number; y: number } | null = null;
     const spring = (axis: typeof yaw, goal: number, dt: number, k: number, d: number) => {
@@ -123,7 +125,7 @@ export function useRotation(flipAction: RefObject<() => void>) {
       raf = requestAnimationFrame(step);
     }
     function wake() {
-      if (!raf && !document.hidden && !reduced.matches) {
+      if (!raf && !document.hidden && !reduced.matches && (!paused || drag)) {
         last = performance.now();
         raf = requestAnimationFrame(step);
       }
@@ -131,13 +133,19 @@ export function useRotation(flipAction: RefObject<() => void>) {
     function play() {
       cancelAnimationFrame(raf);
       raf = 0;
-      room.toggleAttribute('data-paused', document.hidden);
-      if (reduced.matches) {
+      room.toggleAttribute('data-paused', document.hidden || paused);
+      if (paused || reduced.matches) {
         yaw.angle = face;
         pitch.angle = yaw.v = pitch.v = 0;
         draw();
       } else wake();
     }
+    pause.current = (value) => {
+      paused = value;
+      pointer = null;
+      hover = false;
+      play();
+    };
     const settle = (target: number) => {
       face = target;
       const showBack = Math.abs(face / 180) % 2 === 1;
@@ -147,7 +155,7 @@ export function useRotation(flipAction: RefObject<() => void>) {
           ?.focus({ preventScroll: true });
       }
       setBack(showBack);
-      if (reduced.matches) play();
+      if (paused || reduced.matches) play();
       else wake();
     };
     function flip() {
@@ -163,7 +171,6 @@ export function useRotation(flipAction: RefObject<() => void>) {
       if (!e.isPrimary || e.button !== 0 || hitsLink(e)) return;
       suppressClick = false;
       pointer = null;
-      wake();
       area.setPointerCapture(e.pointerId);
       drag = {
         id: e.pointerId,
@@ -177,6 +184,7 @@ export function useRotation(flipAction: RefObject<() => void>) {
         moved: false,
       };
       yaw.v = 0;
+      wake();
     }
     function move(e: PointerEvent) {
       if (drag) {
@@ -197,7 +205,7 @@ export function useRotation(flipAction: RefObject<() => void>) {
         }
         return;
       }
-      if (e.pointerType !== 'mouse' || reduced.matches || compact.matches) return;
+      if (e.pointerType !== 'mouse' || paused || reduced.matches || compact.matches) return;
       pointer = { x: e.clientX, y: e.clientY };
       wake();
     }
@@ -273,5 +281,5 @@ export function useRotation(flipAction: RefObject<() => void>) {
       flipAction.current = () => {};
     };
   }, [flipAction]);
-  return { pivot, back };
+  return { pivot, back, pause };
 }

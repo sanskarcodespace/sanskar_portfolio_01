@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import localFont from 'next/font/local';
 import { bootstrap } from '@/lib/intro';
 import { EnquiryProvider } from '@/components/contact/EnquiryProvider';
@@ -10,13 +10,8 @@ const onest = localFont({
   variable: '--onest',
   preload: true,
 });
-export const metadata: Metadata = {
-  title: 'Sanskar Sharma | Full-stack Developer',
-  description:
-    'Full-stack apps, client websites and AI workflows by Sanskar Sharma in Faridabad, India.',
-  robots: { index: false, follow: false },
-};
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const nonce = (await headers()).get('x-nonce') ?? undefined;
   return (
     <html
       lang="en"
@@ -25,7 +20,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: bootstrap }} />
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: bootstrap }} />
       </head>
       <body>
         <EnquiryProvider>{children}</EnquiryProvider>

@@ -202,7 +202,7 @@ body:has(.enquiry[open]) {
 .enquiry-option small {
   margin-left: auto;
   font-size: 12px;
-  opacity: 0.6;
+  opacity: 0.72;
   font-variant-numeric: tabular-nums;
 }
 .enquiry-option input {
@@ -214,7 +214,7 @@ body:has(.enquiry[open]) {
   aspect-ratio: 1;
   flex: none;
   border-radius: 50%;
-  border: 1px solid rgb(var(--tone) / 0.44);
+  border: 1px solid rgb(var(--tone) / 0.53);
   color: var(--ink);
   cursor: pointer;
   transition: border-color 0.18s;
@@ -280,7 +280,7 @@ body:has(.enquiry[open]) {
   display: block;
   width: 100%;
   background: var(--base);
-  border: 1px solid var(--rule);
+  border: 1px solid rgb(var(--tone) / 0.53);
   border-radius: 0.8rem;
   min-height: 44px;
   padding: 0.68rem 0.85rem;
@@ -496,4 +496,12 @@ body:has(.enquiry[open]) {
   .enquiry-option input {
     appearance: auto;
   }
+}
+
+.enquiry-fields :is(input, textarea):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+.enquiry-fields :is(input, textarea)::placeholder {
+  color: rgb(var(--tone) / 0.7);
 }

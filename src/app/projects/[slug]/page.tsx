@@ -1,3 +1,4 @@
+import { pageMetadata, PortfolioData } from '@/lib/metadata';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { projects } from '@/lib/projects';
@@ -12,16 +13,13 @@ import { HireButton } from '@/components/contact/EnquiryProvider';
 import './project.css';
 
 type Props = { params: Promise<{ slug: string }> };
-export function generateStaticParams() {
-  return projects.map(({ slug }) => ({ slug }));
-}
 async function projectFor(params: Props['params']) {
   const { slug } = await params;
   return projects.find((p) => p.slug === slug) ?? notFound();
 }
 export async function generateMetadata({ params }: Props) {
   const project = await projectFor(params);
-  return { title: project.name + ' · Sanskar Sharma', description: studies[project.slug].intro };
+  return pageMetadata(project);
 }
 
 export default async function ProjectPage({ params }: Props) {
@@ -40,8 +38,13 @@ export default async function ProjectPage({ params }: Props) {
         Skip to case study
       </a>
       <Header project={slug} />
-      <ThemeCord />
-      <BackToWork slug={slug} />
+      <PortfolioData project={project} />
+      <aside aria-label="Appearance">
+        <ThemeCord />
+      </aside>
+      <nav aria-label="Project return">
+        <BackToWork slug={slug} />
+      </nav>
       <main id="case" className="frame">
         <Screens slides={slides}>
           <div className="project-copy">

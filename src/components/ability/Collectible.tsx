@@ -1,5 +1,6 @@
 import { memo, type RefObject } from 'react';
 import { cardPortrait } from './portrait';
+import { MotionControl } from '../MotionControl';
 import { profile } from '@/lib/profile';
 import { useRotation } from './useRotation';
 import './collectible.css';
@@ -129,7 +130,7 @@ export default function Collectible({
   flipAction: RefObject<() => void>;
   projects: () => void;
 }) {
-  const { pivot, back } = useRotation(flipAction);
+  const { pivot, back, pause } = useRotation(flipAction);
   return (
     <>
       <Dust />
@@ -157,6 +158,7 @@ export default function Collectible({
         <button type="button" onClick={() => flipAction.current()} aria-keyshortcuts="F">
           Flip
         </button>
+        <MotionControl label="automatic card motion" change={(value) => pause.current(value)} />
         <span role="status" className="sr-only">
           {back ? 'Back of ability card' : 'Front of ability card'}
         </span>

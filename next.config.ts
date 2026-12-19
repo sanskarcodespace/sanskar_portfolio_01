@@ -8,6 +8,15 @@ const config: NextConfig = {
   async headers() {
     return [
       {
+        source: '/:path*',
+        headers: [
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'no-referrer' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()' },
+        ],
+      },
+      {
         // Public image names are stable, so keep their freshness window bounded.
         // Next handles immutable, fingerprinted chunks and fonts separately.
         source: '/:path*.:ext(webp|svg)',
