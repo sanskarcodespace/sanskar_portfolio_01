@@ -28,34 +28,33 @@ export const studies: Record<Project['slug'], Study> = {
     role: 'Full-stack developer',
     category: 'Featured project',
     headline: 'From a photo to a food log',
-    intro:
-      'I built a nutrition journal where clients check what’s on their plate and coaches can follow along.',
+    intro: 'I built a shared food journal so clients can log meals and coaches can review them.',
     problem:
-      'A photograph can suggest what’s in a bowl. It can’t tell a coach how much rice someone ate or how it was prepared.',
+      'A photo of rice doesn’t tell a coach how much someone ate or whether they weighed it before or after cooking.',
     solution:
-      'I separated recognition from logging. A client picks the matching food, checks the portion and saves it. Both sides can then work from the same record.',
+      'I separated photo suggestions from saved entries. The client chooses a food, enters a portion and checks the nutrition estimate before saving the meal.',
     walkthrough: 'Follow one meal',
-    note: 'Local demo with sample accounts and a test photo suggestion.',
+    note: 'Local screenshots use sample accounts and a simulated photo suggestion. This walkthrough does not analyse photos.',
     details: [
       [
         'The meal composer',
-        'I built a single Next.js form in TypeScript for photos, library searches and nutrition labels. Changing the food or quantity clears the confirmation so an old estimate can’t slip through.',
+        'I combined photo suggestions, food searches and manual entry in one Next.js form. Changing the food or portion requires a fresh confirmation.',
       ],
       [
         'Food data and photo processing',
-        'Sharp processes uploads. Gemini suggests food names, then the client can search USDA FoodData Central or Open Food Facts. I normalise the two formats and leave missing optional nutrients unknown. Manual entry stays available if a lookup fails.',
+        'Sharp processes uploaded images. When configured, Gemini suggests food names. I normalised results from USDA FoodData Central and Open Food Facts so missing nutrient values stay unknown. Clients can also enter label values by hand.',
       ],
       [
         'Prisma and PostgreSQL',
-        'The server looks up the selected food again and scales its nutrients to the confirmed amount. Each MealLog owns its FoodItem rows. I keep the source ID and portion alongside the values, so a saved meal has a traceable origin.',
+        'For catalogue entries, the server fetches the food again and scales its nutrients to the confirmed portion. Prisma stores each item with its meal, source ID and portion in PostgreSQL.',
       ],
       [
         'Two views of one journal',
-        'The client dashboard totals meals and water for the day. A coach–client connection links the coach’s targets to that client. The coach can open a client’s food history without asking them to send a second log.',
+        'Clients see their daily nutrition and water intake. A linked coach can review the same food history and set targets for each client.',
       ],
     ],
     outcome:
-      'Clients can review a meal before it counts toward their day. Their coach can open the same food history and compare it with the targets they set.',
+      'Clients log each meal once. Their coach can compare the journal with nutrition targets without asking for a separate food diary.',
     cover: {
       file: 'journal',
       label: 'Food journal',
@@ -73,8 +72,7 @@ export const studies: Record<Project['slug'], Study> = {
         file: 'photo',
         label: 'Photo',
         alt: 'FitSnap photo entry with a bowl of rice and a suggested food',
-        caption:
-          'Start with a photo of rice. The suggestion gives the search a starting point. Nothing has been saved yet.',
+        caption: 'The sample photo suggests rice as a search term. The journal is still unchanged.',
       },
       {
         file: 'food',
@@ -116,13 +114,13 @@ export const studies: Record<Project['slug'], Study> = {
     category: 'Client delivery',
     headline: 'Choosing a coaching programme',
     intro:
-      'I built Halima Fitness Club’s website to help visitors compare online coaching options and ask about a suitable time on WhatsApp.',
+      'I built a website for Halima Fitness Club where visitors can find a coaching programme and request a consultation on WhatsApp.',
     problem:
-      'A visitor may know they want evening classes but have no idea which programme to ask for. The coach needs that context before the first conversation.',
+      'Someone looking for evening classes may know their schedule before they know which programme to choose.',
     solution:
-      'I organised the programmes around visitors’ goals and connected the consultation form to WhatsApp. The draft carries their preferred time and the reason they’re getting in touch.',
+      'I grouped programmes by goal and built a form that carries the visitor’s goal and preferred time into a WhatsApp draft.',
     walkthrough: 'From interest to enquiry',
-    note: 'Archived client work. Hosting is paused. This preview never opens WhatsApp or sends a message.',
+    note: 'Archived client site. This sample uses a fictional enquiry and never opens WhatsApp or sends a message.',
     details: [
       [
         'Finding the right programme',
@@ -130,7 +128,7 @@ export const studies: Record<Project['slug'], Study> = {
       ],
       [
         'From desktop to phone',
-        'The programme directory fits five columns across a wide screen. I reduced that to three, then two, then a single column below 600 pixels so the descriptions and consultation links stay together on a phone.',
+        'The directory adapts from five columns on wide screens to one below 600 pixels. Each description stays next to its consultation link.',
       ],
       [
         'Preparing a WhatsApp message',
@@ -138,11 +136,11 @@ export const studies: Record<Project['slug'], Study> = {
       ],
       [
         'Search and hosting',
-        'I configured page titles, canonical URLs and a sitemap for halimafitness.in. A Vercel rewrite serves the app for direct programme links while leaving assets, robots.txt and the sitemap available at their own paths. Hosting is currently paused.',
+        'I configured page titles, canonical URLs and a sitemap for halimafitness.in. A Vercel rewrite handles direct programme links while preserving the paths to images, scripts, robots.txt and the sitemap.',
       ],
     ],
     outcome:
-      'I delivered a responsive site with an index of ten coaching programmes, individual programme pages and a consultation form that prepares the first WhatsApp message.',
+      'I delivered ten programme pages and a consultation form. Visitors can start a conversation with the coach without retyping their details.',
     cover: {
       file: 'halima',
       label: 'Homepage',
@@ -172,11 +170,11 @@ export const studies: Record<Project['slug'], Study> = {
     intro:
       'I wrote a Python generator for my studio website so I could update a service once and reuse it across the site.',
     problem:
-      'A restaurant owner might start with their industry. Someone who already needs a website starts with a service. Both paths need current information and a way to get in touch.',
+      'Visitors might look for restaurant marketing or go straight to web design. Both routes need consistent service details.',
     solution:
-      'I put services and industries in a shared Python file. The build script turns those records into linked pages with the same navigation, page structure and enquiry form.',
+      'I defined services and industries in one Python file. A build script creates linked pages with shared navigation and enquiry forms.',
     walkthrough: 'Inside the page generator',
-    note: 'Screens captured from the HTML generated by running build.py locally.',
+    note: 'These screenshots show the local output of build.py. Switching tabs illustrates the build without running Python in your browser.',
     details: [
       [
         'Content and templates',
@@ -188,11 +186,11 @@ export const studies: Record<Project['slug'], Study> = {
       ],
       [
         'Static pages and enquiries',
-        'The output is HTML, CSS and JavaScript. A service query parameter can preselect the enquiry topic. After validation, JavaScript prepares an email and shows a copyable draft in case the visitor has no email app configured.',
+        'A service link can preselect the enquiry topic. JavaScript checks the form and prepares an email. Visitors can copy the draft if they don’t have a mail app set up.',
       ],
     ],
     outcome:
-      'The build produces eleven linked HTML pages. Four describe services, four focus on industries and three cover the homepage, the studio and contact. The published files need no Python server.',
+      'One build generates eleven pages. Four cover services and four cover industries. The home, about and contact pages complete the site. The files run on static hosting without a Python server.',
     cover: {
       file: 'studio',
       label: 'Homepage',

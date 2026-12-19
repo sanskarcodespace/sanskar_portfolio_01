@@ -47,8 +47,8 @@ export function Contact() {
               Have something in mind?<span>Let’s build it together.</span>
             </h2>
             <p className="contact-copy">
-              I’m open to internships, full-time opportunities and freelance projects. Whether
-              you’re hiring or have an idea to build, I’d love to hear from you.
+              I’m open to internships, full-time roles and freelance projects. Tell me about your
+              team, the role or what you’d like to build.
             </p>
             <div className="contact-actions">
               <HireButton className="pill primary">
@@ -106,7 +106,8 @@ export function Contact() {
               <p>Available for opportunities</p>
               <p>{profile.city}</p>
               <time dateTime={now?.toISOString()}>
-                Local time {now ? timeFormat.format(now).replace(/\s/g, '').toLowerCase() : '—'}&nbsp;IST
+                Local time {now ? timeFormat.format(now).replace(/\s/g, '').toLowerCase() : '—'}
+                &nbsp;IST
               </time>
             </div>
           </div>

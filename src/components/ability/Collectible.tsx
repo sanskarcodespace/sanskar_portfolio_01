@@ -6,8 +6,8 @@ import { useRotation } from './useRotation';
 import './collectible.css';
 
 const skills = [
-  ['Full Stack Development', 'FitSnap'],
-  ['Client Development', 'Halima Fitness'],
+  ['Full-stack development', 'FitSnap'],
+  ['Client websites', 'Halima Fitness'],
   ['Automation', 'n8n & Webhooks'],
   ['Database', 'PostgreSQL'],
 ];
@@ -38,7 +38,7 @@ const Dust = memo(function Dust() {
   );
 });
 
-function Front() {
+const Front = memo(function Front() {
   return (
     <>
       <h2 className="card-name parchment">Sanskar Sharma</h2>
@@ -53,7 +53,7 @@ function Front() {
         />
         <span className="card-rays" aria-hidden="true" />
       </div>
-      <p className="card-role parchment">Full Stack Developer</p>
+      <p className="card-role parchment">Full-stack Developer</p>
       <dl className="card-skills parchment">
         {skills.map(([skill, proof]) => (
           <div key={skill}>
@@ -79,9 +79,9 @@ function Front() {
       <div aria-hidden="true" className="filigree" />
     </>
   );
-}
+});
 
-function Reverse({ projects }: { projects: () => void }) {
+const Reverse = memo(function Reverse({ projects }: { projects: () => void }) {
   return (
     <>
       <div className="seal" aria-hidden="true">
@@ -90,8 +90,8 @@ function Reverse({ projects }: { projects: () => void }) {
       </div>
       <h2>Sanskar Sharma</h2>
       <p className="card-bio">
-        I built FitSnap to help people log meals from photos. For Halima Fitness Club, I connected
-        coaching enquiries to WhatsApp.
+        I built FitSnap’s photo-based food journal and a WhatsApp enquiry form for Halima Fitness
+        Club. I also prototype CRM workflows.
       </p>
       <h3>Technical toolkit</h3>
       <p className="card-kit">
@@ -121,7 +121,7 @@ function Reverse({ projects }: { projects: () => void }) {
       </nav>
     </>
   );
-}
+});
 
 export default function Collectible({
   flipAction,

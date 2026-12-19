@@ -18,9 +18,9 @@ export const chapters: Chapter[] = [
     organisation: 'PixiePlot Private Limited',
     kind: 'current',
     points: [
-      'I help build an AI platform for personalised children’s stories.',
-      'I develop dashboard and sign-in interfaces and contribute to the REST APIs behind them.',
-      'I test story and video generation, flag bugs and refine the interface.',
+      'I work on an AI platform that creates personalised stories for children.',
+      'I build dashboard and sign-in screens and contribute to the REST APIs they use.',
+      'I test story and video generation, report bugs and refine the interface.',
     ],
   },
   {
@@ -31,9 +31,9 @@ export const chapters: Chapter[] = [
     kind: 'current',
     project: 'halima-fitness-club',
     points: [
-      'I build responsive sites for businesses and handle technical SEO, deployment and domain setup.',
-      'I delivered Halima Fitness Club’s site with WhatsApp enquiries.',
-      'I also prototype WhatsApp follow-ups and CRM workflows using APIs.',
+      'I build responsive websites and handle domain setup, deployment and technical SEO.',
+      'For Halima Fitness Club, I connected a coaching programme directory to a WhatsApp enquiry form.',
+      'I also build prototypes for WhatsApp follow-ups and CRM automation.',
     ],
   },
   {
@@ -42,7 +42,7 @@ export const chapters: Chapter[] = [
     title: 'Quantum Computing Research Project',
     organisation: 'Quantum-Based Medical Image Classification',
     points: [
-      'I used Python and NumPy to extract spatial and spectral features from medical images for this academic project.',
+      'I used Python and NumPy to extract spatial and spectral features from medical images.',
       'I encoded the features in Qiskit circuits and ran them on IBM Quantum hardware.',
       'I tested hybrid quantum-classical optimisation and compared classification performance.',
     ],
@@ -50,21 +50,21 @@ export const chapters: Chapter[] = [
   {
     year: 2026,
     date: 'March 2026',
-    title: 'First Position',
+    title: 'First place',
     organisation: 'Innovation in Action — Incubation Success Dialogue',
     kind: 'award',
     points: [
-      'I took first place at MRIIF’s innovation and entrepreneurship event on turning practical ideas into startups.',
+      'I won first place at MRIIF’s entrepreneurship event, where participants explored how to turn ideas into startups.',
     ],
   },
   {
     year: 2025,
     date: '2025 – 2029 (Expected)',
-    title: 'Bachelor of Technology',
+    title: 'Bachelor of Technology (B.Tech)',
     organisation: 'Computer Science and Engineering',
     points: [
       'I study at Manav Rachna International Institute of Research and Studies in Faridabad, India.',
-      'I apply data structures, object-oriented programming and database design in my software projects, internship and freelance work.',
+      'I apply what I learn about data structures, object-oriented programming and databases in my internship and freelance projects.',
     ],
   },
 ];

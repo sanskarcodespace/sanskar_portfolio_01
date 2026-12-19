@@ -3,7 +3,7 @@ export const projects = [
     slug: 'fitsnap',
     label: 'Web Apps',
     name: 'FitSnap',
-    summary: 'Full-stack fitness and nutrition platform.',
+    summary: 'Nutrition journal for clients and coaches.',
     highlights: [
       'Photo-assisted meal logging',
       'Calorie and nutrient tracking',
@@ -12,7 +12,7 @@ export const projects = [
       'Responsive app layouts',
     ],
     intro:
-      'Log a meal from a photo, check the portions and review the day’s nutrition. Coaches can follow each client’s food history and adjust their targets.',
+      'FitSnap helps clients log meals from photos, confirm portions and track nutrition. Coaches can review food history and set individual targets.',
     stack: ['Next.js', 'TypeScript', 'Prisma', 'PostgreSQL'],
     github: 'https://github.com/sanskarcodespace/FitSnap',
     live: 'https://fit-snap-two.vercel.app/',
@@ -21,7 +21,7 @@ export const projects = [
     slug: 'halima-fitness-club',
     label: 'Client Work',
     name: 'Halima Fitness Club',
-    summary: 'A freelance fitness website.',
+    summary: 'Online coaching website with WhatsApp enquiries.',
     highlights: [
       'Fitness programme finder',
       'WhatsApp consultation enquiries',
@@ -30,7 +30,7 @@ export const projects = [
       'Search metadata and sitemap',
     ],
     intro:
-      'I built this site for Halima Fitness Club so visitors can compare coaching programmes, find one that fits their goals and start a consultation on WhatsApp.',
+      'I built Halima Fitness Club’s website so visitors can compare ten coaching programmes and prepare a WhatsApp enquiry with their goals and preferred time.',
     stack: ['React', 'TypeScript', 'Vite'],
     github: 'https://github.com/sanskarcodespace/Halima-fitness-club-2',
   },
@@ -38,7 +38,7 @@ export const projects = [
     slug: 'sanskar-studio',
     label: 'Static Sites',
     name: 'Sanskar Studio',
-    summary: 'A business website built with Python templates.',
+    summary: 'A business website generated with Python.',
     highlights: [
       'Automated page generation',
       'Reusable page templates',
@@ -47,7 +47,7 @@ export const projects = [
       'Responsive layouts',
     ],
     intro:
-      'I wrote a Python generator that turns shared layouts and service copy into static pages. Visitors can browse by industry and reach the studio by phone or email.',
+      'I built Sanskar Studio’s website with a Python generator that turns shared templates into eleven linked pages for services, industries and enquiries.',
     stack: ['Python', 'HTML', 'CSS', 'JavaScript'],
     github: 'https://github.com/sanskarcodespace/digital-agency',
   },

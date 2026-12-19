@@ -47,7 +47,7 @@ const hiring: Choice[] = [
   {
     id: 'arrangement',
     label: 'Working arrangement',
-    question: 'What is the working arrangement?',
+    question: 'Where would I work?',
     options: ['Remote', 'On-site', 'Hybrid', 'Flexible'],
   },
   {
@@ -80,7 +80,7 @@ const freelance: Choice[] = [
     id: 'budget',
     label: 'Estimated budget',
     question: 'What is your estimated budget?',
-    hint: 'These ranges help me understand your budget. We’ll agree on pricing after discussing the scope.',
+    hint: 'An estimate is fine. We’ll agree on pricing once we’ve discussed the scope.',
     options: [
       'Under ₹5,000',
       '₹5,000 – ₹15,000',
@@ -98,7 +98,7 @@ const freelance: Choice[] = [
   },
   {
     id: 'client',
-    label: 'Project for',
+    label: 'Client type',
     question: 'Who is this project for?',
     options: ['Established business', 'Startup', 'Agency', 'Personal project', 'Other'],
   },

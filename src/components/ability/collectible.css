@@ -227,9 +227,8 @@ body:has(.ability-room[open][data-dealt][data-closing='false']) :is(.stuck, .abi
       #fff4ab99 74%,
       transparent 79%
     );
-  transform: translate3d(calc(var(--glint, 0%) * 0.43), calc(var(--rise, 0%) * 0.42), 0);
   mix-blend-mode: screen;
-  opacity: var(--luster, 0.3);
+  opacity: 0.3;
 }
 .filigree {
   background: url(/ability/plates.svg) center / 100% 100% no-repeat;
@@ -312,7 +311,6 @@ body:has(.ability-room[open][data-dealt][data-closing='false']) :is(.stuck, .abi
       #de0d664f 83%,
       transparent 88%
     );
-  transform: translate3d(calc(var(--glint, 0%) * 0.25), calc(var(--rise, 0%) * 0.18), 0);
 }
 .card-role {
   top: 52.64%;
@@ -488,7 +486,7 @@ body:has(.ability-room[open][data-dealt][data-closing='false']) :is(.stuck, .abi
     0 24px 52px #000a;
 }
 .card-back .card-sheen {
-  opacity: calc(var(--luster, 0.3) * 0.65);
+  opacity: 0.195;
 }
 .seal {
   width: 47cqi;

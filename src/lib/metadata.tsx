@@ -13,7 +13,7 @@ export async function pageMetadata(project?: Project): Promise<Metadata> {
   const title = project ? project.name + ' · ' + profile.name : profile.name + ' | ' + profile.role;
   const description = project
     ? project.intro
-    : 'Explore Sanskar Sharma’s full-stack apps, freelance websites and AI workflows, including FitSnap, Halima Fitness Club and Sanskar Studio.';
+    : 'Sanskar Sharma is a full-stack developer in Faridabad, India. Explore his work at PixiePlot, freelance websites, AI workflows and automation projects.';
   const url = origin + pathFor(project);
   const image = project
     ? { url: origin + cover(project), alt: studies[project.slug].cover.alt }

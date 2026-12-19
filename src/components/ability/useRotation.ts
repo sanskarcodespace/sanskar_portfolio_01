@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type RefObject } from 'react';
 
 const clamp = (n: number, bound: number) => Math.max(-bound, Math.min(bound, n));
 const radians = Math.PI / 180;
+const translate = (x: number, y: number) =>
+  'translate3d(' + x.toFixed(3) + '%,' + y.toFixed(3) + '%,0)';
 type Gesture = {
   id: number;
   x: number;
@@ -25,8 +27,8 @@ export function useRotation(flipAction: RefObject<() => void>) {
     // The fixed hit area stays interactive even when the plane is edge-on.
     const area = el.closest<HTMLElement>('.ability-space')!;
     const room = el.closest('dialog')!;
-    // Keep the moving light on the four painted surfaces. Inheriting a
-    // custom property from the pivot restyled every card child each frame.
+    // Write compositor properties to the lit surfaces only. The gold, grain
+    // and portrait stay static while the light moves over them.
     const sheen = Array.from(el.querySelectorAll<HTMLElement>('.card-sheen'));
     const edge = el.querySelector<HTMLElement>('.card-core')!;
     const arrival = el.parentElement!;
@@ -64,23 +66,21 @@ export function useRotation(flipAction: RefObject<() => void>) {
       const signed = front ? light : -light;
       edge.toggleAttribute('data-covered', Math.abs(light) < 0.32 && Math.abs(x) < 14);
       el.style.transform = 'rotateX(' + x.toFixed(3) + 'deg) rotateY(' + y.toFixed(3) + 'deg)';
-      const glint = clamp(signed * 158, 112).toFixed(1) + '%';
-      const lift = clamp(rise * 170, 70).toFixed(1) + '%';
-      const luster = (0.27 + Math.min(0.33, Math.abs(light) * 0.85)).toFixed(3);
-      // The opposite face is backface-culled. Refresh both only near edge-on.
+      // Preserve the original one-decimal light path without cascading custom
+      // properties through the two faces on every frame.
+      const glint = Number(clamp(signed * 158, 112).toFixed(1));
+      const lift = Number(clamp(rise * 170, 70).toFixed(1));
+      const luster = Number((0.27 + Math.min(0.33, Math.abs(light) * 0.85)).toFixed(3));
+      const reflection = translate(glint * 0.43, lift * 0.42);
       const edgeOn = Math.abs(light) > 0.97;
-      const illuminate = (layer: HTMLElement) => {
-        layer.style.setProperty('--glint', glint);
-        layer.style.setProperty('--rise', lift);
-      };
       if (front || edgeOn) {
-        illuminate(sheen[0]);
-        sheen[0].style.setProperty('--luster', luster);
-        illuminate(rays);
+        sheen[0].style.transform = reflection;
+        sheen[0].style.opacity = String(luster);
+        rays.style.transform = translate(glint * 0.25, lift * 0.18);
       }
       if (!front || edgeOn) {
-        illuminate(sheen[1]);
-        sheen[1].style.setProperty('--luster', luster);
+        sheen[1].style.transform = reflection;
+        sheen[1].style.opacity = String(luster * 0.65);
       }
       lamp.style.transform = 'translate3d(' + (signed * 14).toFixed(1) + '%,0,0)';
     };
@@ -107,12 +107,11 @@ export function useRotation(flipAction: RefObject<() => void>) {
       const steps = Math.ceil(elapsed * 90),
         dt = elapsed / steps;
       const idle = !hover && !drag;
+      const destination = face + (idle ? Math.sin(now * 0.00078) * 4.7 : tiltY);
+      const pitchTarget = idle ? Math.cos(now * 0.00097) * 2.6 : tiltX;
       for (let i = 0; i < steps; i++) {
-        if (!drag) {
-          const destination = face + (idle ? Math.sin(now * 0.00078) * 4.7 : tiltY);
-          spring(yaw, destination, dt, 112, 17.6);
-        }
-        spring(pitch, idle ? Math.cos(now * 0.00097) * 2.6 : tiltX, dt, 125, 18);
+        if (!drag) spring(yaw, destination, dt, 112, 17.6);
+        spring(pitch, pitchTarget, dt, 125, 18);
       }
       draw();
       if (
