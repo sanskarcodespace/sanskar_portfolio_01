@@ -26,6 +26,7 @@ const config: NextConfig = {
         source: '/Sanskar-Sharma-Resume.pdf',
         headers: [
           { key: 'Content-Disposition', value: 'attachment; filename="Sanskar-Sharma-Resume.pdf"' },
+          { key: 'Cache-Control', value: 'private, no-store' },
         ],
       },
     ];

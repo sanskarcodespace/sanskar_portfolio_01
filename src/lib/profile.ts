@@ -7,7 +7,8 @@ export const profile = {
   github: 'https://github.com/sanskarcodespace',
   linkedin: 'https://www.linkedin.com/in/sanskarsharma/',
   email: 'mailto:sanskarsharma0310@gmail.com',
-  resume: '/Sanskar-Sharma-Resume.pdf',
+  // Use the PDF's SHA-256 prefix to bypass cached copies after a replacement.
+  resume: '/Sanskar-Sharma-Resume.pdf?v=7c746af90e31',
   city: 'Faridabad, India',
   zone: 'Asia/Kolkata',
 };
