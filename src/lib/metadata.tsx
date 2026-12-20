@@ -45,7 +45,7 @@ export async function PortfolioData({ project }: { project?: Project }) {
     name: profile.name,
     jobTitle: profile.role,
     url: origin + '/',
-    image: origin + '/sanskar.webp',
+    image: origin + '/hero-suit.webp',
     sameAs: [profile.github, profile.linkedin],
   };
   const works = (project ? [project] : projects).map((work) => ({
