@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { navigation, profile } from '@/lib/profile';
 import { focusNavigation, useReadingPosition } from './useReadingPosition';
@@ -38,7 +38,7 @@ function Clock() {
       className="clock chip flex items-center"
     >
       <span>Local time</span>
-      <b>{time}</b>
+      <b key={time}>{time}</b>
       <i aria-hidden="true">•</i>
       <span className="date">{date}</span>
     </time>
@@ -63,6 +63,11 @@ export function Header({ project }: { project?: string } = {}) {
   useEffect(() => {
     const story = document.getElementById('story');
     const contact = document.getElementById('contact');
+    const gallery = document.getElementById('work');
+    const currentDoor = () => {
+      const link = gallery?.querySelector<HTMLAnchorElement>('.door-bay[data-open="true"] .door-link');
+      return link ? '#door-' + link.pathname.split('/').pop() : '';
+    };
     const read = () => {
       setScrolled(window.scrollY > 24);
       if (story && contact) {
@@ -71,14 +76,21 @@ export function Header({ project }: { project?: string } = {}) {
             ? '#contact'
             : story.getBoundingClientRect().top <= innerHeight * 0.35
               ? '#story'
-              : '',
+              : gallery && gallery.getBoundingClientRect().top <= innerHeight * 0.35
+                ? currentDoor()
+                : '#home',
         );
       }
     };
+    const changes = new MutationObserver(read);
+    gallery?.querySelectorAll('.door-bay').forEach((door) => {
+      changes.observe(door, { attributeFilter: ['data-open'] });
+    });
     read();
     window.addEventListener('scroll', read, { passive: true });
     window.addEventListener('resize', read);
     return () => {
+      changes.disconnect();
       window.removeEventListener('scroll', read);
       window.removeEventListener('resize', read);
     };
@@ -135,6 +147,7 @@ export function Header({ project }: { project?: string } = {}) {
             {navigation.map((n, i) => (
               <NavLink
                 key={n.label}
+                style={{ '--order': i } as CSSProperties}
                 href={destination(n.href)}
                 aria-current={current(n.href)}
                 onClick={close}

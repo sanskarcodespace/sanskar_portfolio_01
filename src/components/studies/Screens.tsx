@@ -222,7 +222,7 @@ export function Screens({ slides, children }: { slides: Slide[]; children: React
           <button type="button" aria-label="Previous screenshot" onClick={() => move(-1)}>
             ←
           </button>
-          <p>{slide.caption}</p>
+          <p key={slide.file}>{slide.caption}</p>
           <button type="button" aria-label="Next screenshot" onClick={() => move(1)}>
             →
           </button>

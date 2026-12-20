@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef, useState } from 'react';
 import { preload } from 'react-dom';
+import { ColourPortrait } from './ColourPortrait';
 import { cardPortrait } from './portrait';
 import { showAnchoredDialog } from '../useReadingPosition';
 
@@ -27,7 +28,13 @@ export function AbilityTrigger() {
   function show() {
     if (dialog.current?.open) return;
     toWork.current = false;
-    showAnchoredDialog(dialog.current!, trigger.current);
+    const room = dialog.current!;
+    const portrait = trigger.current!.closest('.portrait')!.getBoundingClientRect();
+    // Deal from the visible photograph, keeping the chip as the restoration anchor.
+    room.style.setProperty('--deal-x', portrait.left + portrait.width / 2 - innerWidth / 2 + 'px');
+    room.style.setProperty('--deal-y', portrait.top + portrait.height / 2 - innerHeight / 2 + 'px');
+    trigger.current?.focus({ preventScroll: true });
+    showAnchoredDialog(room, trigger.current);
     setOpen(true);
     setFailed(false);
     if (!Collectible) {
@@ -86,6 +93,7 @@ export function AbilityTrigger() {
 
   return (
     <>
+      <ColourPortrait open={show} />
       <button
         className="ability"
         ref={trigger}

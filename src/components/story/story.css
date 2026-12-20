@@ -368,12 +368,21 @@
   }
   .digit-window:nth-child(2) .digit-reel {
     animation-delay: 0.065s;
+    transition-duration: 0.84s;
   }
   .digit-window:nth-child(3) .digit-reel {
     animation-delay: 0.13s;
+    transition-duration: 0.78s;
   }
   .digit-window:nth-child(4) .digit-reel {
     animation-delay: 0.195s;
+    transition: transform 0.72s cubic-bezier(0.54, 0, 0.22, 1.045);
+  }
+  .chapter :is(h3, .chapter-org, ul) {
+    transition: transform 0.46s var(--ease);
+  }
+  .story[data-started] .chapter:not([aria-current]):not(:focus-within) :is(h3, .chapter-org, ul) {
+    transform: translateY(0.25rem);
   }
   .story[data-started] :is(.story-label, h2, .clock-date span, .story-meter span:first-of-type),
   .chapter[data-seen] :is(h3, .chapter-org, ul) {

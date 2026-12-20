@@ -52,7 +52,8 @@ export const bootstrap = `(function () {
     if (value < 100) return requestAnimationFrame(tick);
     root.dataset.intro = 'leaving';
     clearTimeout(deadline);
-    setTimeout(cleanup, lift + 660);
+    // The status strip starts at 900ms and runs for 800ms.
+    setTimeout(cleanup, Math.max(lift + 660, 1700));
   }
   requestAnimationFrame(tick);
 })();`;

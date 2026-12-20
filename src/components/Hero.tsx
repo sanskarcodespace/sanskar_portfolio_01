@@ -47,18 +47,6 @@ export function Hero() {
           </div>
         </div>
         <figure className="portrait" data-arrive>
-          <img
-            id="portrait"
-            src="/sanskar.webp"
-            width={798}
-            height={1029}
-            alt="Sanskar Sharma"
-            srcSet="/sanskar-400.webp 400w, /sanskar-560.webp 560w, /sanskar-704.webp 704w, /sanskar-752.webp 752w, /sanskar.webp 798w"
-            sizes="(max-width: 760px) min(93.05vw, 23.5rem), (max-width: 1100px) and (orientation: portrait) 52.1vw, (max-width: 1440px) 38vw, min(30vw, 44rem)"
-            fetchPriority="high"
-            decoding="async"
-            draggable={false}
-          />
           <AbilityTrigger />
         </figure>
       </div>

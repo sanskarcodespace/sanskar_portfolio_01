@@ -77,6 +77,7 @@ button {
 .wide-nav a {
   position: relative;
   white-space: nowrap;
+  transition: translate 420ms var(--ease), color 240ms;
 }
 .wide-nav a::after,
 .download::after {
@@ -91,8 +92,8 @@ button {
   transform-origin: left;
   transition: transform 0.4s var(--ease);
 }
-.wide-nav a:hover::after,
-.download:hover::after {
+.wide-nav a:is(:hover, :focus-visible, [aria-current])::after,
+.download:is(:hover, :focus-visible)::after {
   transform: none;
 }
 .chip {
@@ -135,8 +136,7 @@ button {
   font-weight: 500;
   gap: 0.5rem;
 }
-.menu[open] {
-  display: block;
+.menu {
   position: fixed;
   inset: 0;
   width: 100%;
@@ -145,10 +145,11 @@ button {
   max-height: none;
   background: #1a1818;
   color: #ece8e5;
-  animation: rise 0.38s var(--ease);
 }
-.menu::backdrop {
-  background: #1a1818;
+.menu[open] {
+  display: block;
+  opacity: 1;
+  pointer-events: auto;
 }
 body:has(.menu[open]) {
   overflow: hidden;
@@ -219,11 +220,40 @@ body:has(.menu[open]) {
     padding-top: 0.65rem;
   }
 }
-@keyframes rise {
-  from {
-    transform: translateY(-8%);
-    opacity: 0;
+/* Discrete display and overlay transitions let a closed dialog fade out
+   without delaying native focus return, navigation or the enquiry dialog. */
+.menu {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease-out, display 220ms allow-discrete, overlay 220ms allow-discrete;
+}
+.menu[open] {
+  transition-duration: 450ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.menu::backdrop {
+  background: transparent;
+}
+.menu nav a {
+  transition: color 220ms, translate var(--shift);
+}
+@starting-style {
+  .menu[open] { opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .menu[open] nav a {
+    animation: menu-link 500ms ease-out calc(80ms + var(--order) * 45ms) backwards;
   }
+  .menu[open] .menu-tail {
+    animation: menu-link 500ms ease-out 310ms backwards;
+  }
+  .clock b { animation: minute-in 360ms var(--ease); }
+}
+@keyframes menu-link {
+  from { opacity: 0; transform: translateY(0.6em); }
+}
+@keyframes minute-in {
+  from { opacity: 0.4; transform: translateY(0.28em); }
 }
 
 /* The portrait and text share one shell, above a separate status strip. */
@@ -408,6 +438,7 @@ h1 span:not(.sr-only) {
   color: rgb(var(--tone) / 0.78);
   margin-left: 0.65rem;
   padding-block: 0.8rem;
+  transition: translate var(--shift), color 240ms;
 }
 .download::after {
   bottom: 0.6rem;
@@ -450,10 +481,11 @@ h1 span:not(.sr-only) {
     transform var(--shift),
     background-color 0.25s;
 }
-.ability:hover {
+.ability:is(:hover, :focus-visible) {
   transform: translateY(-3px);
   background: rgb(26 24 24/0.94);
 }
+.ability:active { transform: scale(0.97); }
 .status {
   position: relative;
   min-height: var(--status-h);
@@ -517,9 +549,10 @@ h1 span:not(.sr-only) {
 body:has(.wide-nav [aria-current][href='#contact']) .handle svg {
   filter: drop-shadow(0 0 0.8px #ffe7b8) drop-shadow(0 1px 6px #eeb57035);
 }
-.handle:hover svg {
+.handle:is(:hover, :focus-visible) svg {
   scale: 1.05;
 }
+.handle:active svg { scale: 0.97; }
 @media (min-width: 1000px) and (max-width: 1100px) {
   h1,
   .paper-line {
@@ -933,4 +966,63 @@ body:has(.ability-room[open]) {
   .nav-layout .clock {
     margin-right: 2rem;
   }
+}
+
+.portrait-open {
+  display: block;
+  position: relative;
+  width: 100%;
+  overflow: clip;
+  touch-action: pan-y pinch-zoom;
+  -webkit-touch-callout: none;
+}
+.portrait-open img {
+  display: block;
+}
+.colour-spot {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  mask-image: radial-gradient(circle closest-side, black 19%, #000e 31%, #0007 46%, #0002 57%, transparent 68%);
+  transition: opacity 480ms ease-out;
+}
+.colour-spot[data-lit='true'] {
+  opacity: 1;
+  transition: opacity 170ms ease-out;
+}
+.colour-spot[data-lit='rest'] {
+  opacity: 0.78;
+  transition: opacity 520ms ease-out;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .wide-nav a:hover, .download:hover {
+    translate: 0 -2px;
+    color: var(--ink);
+  }
+  .actions .pill:hover:not(:active) {
+    transform: scale(1.04);
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .menu nav a:hover { translate: 0.28rem; }
+  .menu-trigger:hover, .menu .chip:hover { scale: 1.04; }
+}
+.menu-trigger, .menu .chip {
+  transition: scale var(--shift), color 200ms, background var(--theme-time), border-color var(--theme-time);
+}
+.menu-trigger:active, .menu .chip:active { scale: 0.96; }
+@media (prefers-reduced-motion: no-preference) {
+  .actions .pill:focus-visible { transform: scale(1.04); }
+  .wide-nav a:focus-visible, .download:focus-visible { translate: 0 -2px; }
+  .hero .eyebrow::before { animation: availability 1.7s ease-out 1.2s 2; }
+  .status a span { animation: explore 1.4s var(--ease) 1.7s 2; }
+}
+@keyframes availability {
+  0% { box-shadow: 0 0 0 0 rgb(var(--tone) / 0.26); }
+  70%, 100% { box-shadow: 0 0 0 0.45rem rgb(var(--tone) / 0); }
+}
+@keyframes explore {
+  0%, 100% { transform: translateY(0); }
+  40% { transform: translateY(0.25em); }
 }

@@ -129,7 +129,7 @@
     color 0.23s,
     translate var(--shift);
 }
-.footer-columns a:hover {
+.footer-columns a:is(:hover, :focus-visible) {
   color: #fff;
   translate: 0.3rem;
 }
@@ -144,6 +144,7 @@
   line-height: 1.55;
 }
 .footer-end a {
+  transition: color 0.2s;
   display: flex;
   align-items: center;
   gap: 0.45em;
@@ -157,7 +158,7 @@
   font-size: 1.3em;
   transition: translate 0.4s var(--ease);
 }
-.footer-end a:hover span {
+.footer-end a:is(:hover, :focus-visible) span {
   translate: 0 -0.26em;
 }
 .menu-hire {
@@ -170,6 +171,17 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .contact-actions .pill:is(:hover, :focus-visible):not(:active) {
+    transform: translateY(-2px);
+  }
+  .contact-visible .contact-status::before {
+    animation: availability 1.7s ease-out 0.45s 2;
+  }
+  .contact-visible .footer-columns,
+  .contact-visible .footer-end {
+    animation: contact-arrive 0.65s var(--ease) 0.24s backwards;
+  }
+  .contact-visible .footer-end { animation-delay: 0.3s; }
   .contact-visible .contact-lead > * {
     animation: contact-arrive 0.72s var(--ease) backwards;
   }

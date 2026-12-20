@@ -302,7 +302,8 @@
 }
 @media (min-width: 761px) {
   .gallery[data-active='true'][data-phase='idle'] .door-bay[data-selected='false'] .door-link {
-    opacity: 0.034;
+    opacity: 0.03;
+    filter: grayscale(1);
   }
   .gallery[data-active='true'] .door-bay[data-selected='false']::before,
   .gallery[data-active='true'] .door-bay[data-selected='false']::after {

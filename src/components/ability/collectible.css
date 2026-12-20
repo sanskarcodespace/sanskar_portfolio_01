@@ -112,7 +112,7 @@ body:has(.ability-room[open][data-dealt][data-closing='false']) :is(.stuck, .abi
 }
 @keyframes deal {
   0% {
-    transform: translate3d(0, 10%, -520px) rotateX(-18deg) rotateY(-54deg) rotateZ(-4deg);
+    transform: translate3d(var(--deal-x, 0px), var(--deal-y, 10%), -520px) rotateX(-18deg) rotateY(-54deg) rotateZ(-4deg);
   }
   75% {
     transform: translate3d(0, -0.6%, 7px) rotateX(1deg) rotateY(2deg);

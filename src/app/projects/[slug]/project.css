@@ -430,6 +430,7 @@
 }
 .walk-tabs button {
   position: relative;
+  transition: color 0.24s, border-color 0.24s;
   color: rgb(var(--tone) / 0.68);
   border-bottom: 2px solid transparent;
   bottom: -1px;
@@ -721,14 +722,20 @@ html:has(.viewer[open]) {
   animation: case-arrival 0.32s var(--ease);
 }
 .viewer button {
+  transition: background-color 0.2s, transform var(--shift);
   border-radius: 60px;
   padding: 0.55rem 1rem;
   min-height: 44px;
   border: 1px solid #ffffff47;
   font-size: max(1rem, 15px);
 }
-.viewer button:hover {
+.viewer button:is(:hover, :focus-visible) {
   background: #ffffff24;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .viewer button:is(:hover, :focus-visible) { transform: translateY(-2px); }
+  .viewer button:active { transform: scale(0.96); }
+  .viewer-controls p { animation: fade-slide 0.32s var(--ease); }
 }
 .viewer-toolbar,
 .viewer-controls {

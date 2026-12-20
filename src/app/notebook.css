@@ -32,6 +32,11 @@
   transform-style: preserve-3d;
   transform: rotateX(10deg) rotateY(-9deg);
 }
+@media (prefers-reduced-motion: no-preference) {
+  .notebook-pose { transition: translate var(--shift); }
+  .notebook:is(:hover, :focus-visible) .notebook-pose { translate: 0 -0.035em; }
+  .notebook:active .notebook-pose { translate: 0 0.02em; }
+}
 .backboard {
   position: absolute;
   inset: 0.28em -0.14em -0.4em 0.2em;
