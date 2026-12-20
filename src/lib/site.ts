@@ -1,32 +1,39 @@
 // Server-side only. A preview may point at the future canonical origin without
 // granting permission to index the preview host itself.
-function publicOrigin() {
-  if (!process.env.SITE_URL) return;
+function publicOrigin(value?: string) {
+  if (!value || !/^https:\/\/[^/?#\\\s@]+\/?$/i.test(value)) return;
   try {
-    const url = new URL(process.env.SITE_URL);
+    const url = new URL(value);
     if (
-      url.protocol === 'https:' &&
-      url.href === url.origin + '/' &&
-      !url.username &&
-      !url.password &&
+      !url.port &&
+      url.hostname.length <= 253 &&
       url.hostname.includes('.') &&
-      !/^(?:[\d.]+|.*\.(?:localhost|local|test|invalid|example))$/.test(url.hostname)
+      url.hostname.split('.').every((label) => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label)) &&
+      !/^(?:[\d.]+|.*\.(?:localhost|local|test|invalid|example|internal))$/.test(url.hostname)
     )
       return url;
   } catch {
-    // Invalid configuration falls back to a non-indexable local preview.
+    // An invalid origin cannot unlock indexing.
   }
 }
 
 export function siteFor(host: string | null) {
-  const configured = publicOrigin();
+  const configured = publicOrigin(process.env.SITE_URL);
   const local = host?.match(/^(localhost|127\.0\.0\.1|\[::1\])(?::(\d{1,5}))?$/i);
-  const fallback = local && Number(local[2] || 80) <= 65535 ? local[0] : '127.0.0.1';
+  // A deployment URL is useful for preview cards, but never grants indexing.
+  // Never construct a public origin from visitor-controlled request headers.
+  const deployment = process.env.VERCEL_URL
+    ? publicOrigin('https://' + process.env.VERCEL_URL)
+    : undefined;
+  const fallback =
+    local && Number(local[2] || 80) <= 65535
+      ? 'http://' + local[0]
+      : deployment?.origin ?? 'http://127.0.0.1';
   const indexable =
     !!configured &&
     configured.host === host?.toLowerCase() &&
     process.env.NODE_ENV === 'production' &&
-    (!process.env.VERCEL_ENV || process.env.VERCEL_ENV === 'production') &&
+    process.env.VERCEL_ENV === 'production' &&
     process.env.SITE_INDEXABLE === 'true';
-  return { origin: configured?.origin ?? 'http://' + fallback, indexable };
+  return { origin: configured?.origin ?? fallback, indexable };
 }

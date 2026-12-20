@@ -4,7 +4,7 @@ The homepage, ability card, interactive doors, project case studies, professiona
 
 ## Local preview
 
-Use Node.js 20.9 or later. From this folder run
+Use Node.js 26.x and npm to match the Vercel build. From this folder run
 
 ```sh
 npm ci
@@ -13,7 +13,7 @@ npm run dev -- --port 3020
 
 Open [the local website](http://127.0.0.1:3020/). Webpack Fast Refresh reloads edits. In a workspace with restricted file watchers, prefix the development command with `WATCHPACK_POLLING=1000`. The server binds to the loopback interface. The page requests that search engines skip indexing during development.
 
-For a production check, run `npm run build` and `npm run typecheck`. Use `npm start -- --port 3022` to inspect the built site locally.
+For a production check, run `npm run build` and `npm run typecheck` in a clean checkout. Use `npm start -- --port 3023` on an available local port. Keep each running production preview in its own checkout so that a rebuild cannot replace its chunks. See the [Vercel launch checklist](DEPLOYMENT.md) before importing this repository or deploying.
 
 ## Interactions
 
@@ -78,13 +78,13 @@ The visual study used [Rishi Thakor’s live portfolio](https://therishithakor.c
 
 ## Search previews and security
 
-No domain or secrets are required. With both settings absent, the server returns local canonical links, noindex and nofollow directives, and a robots file that disallows all crawling. The four local URLs in the sitemap are available for verification. Never submit a preview sitemap to a search engine.
+No domain or secrets are required to build. Without a configured domain, local URLs refer to the current loopback port. On Vercel, its generated deployment URL can supply preview metadata. The site defaults to noindex and nofollow, with crawling disallowed. The sitemap contains the homepage and three projects. Never submit a preview sitemap to a search engine.
 
 | Server environment variable | Purpose |
 | --- | --- |
 | `SITE_URL` | Optional final HTTPS origin, with no path, credentials, query or fragment. This sets canonical, social, sitemap and structured data URLs. |
-| `SITE_INDEXABLE` | Defaults to off. Only the literal `true` on a production server with the configured host allows indexing. Keep this unset on every preview. |
+| `SITE_INDEXABLE` | Defaults to off. Only the literal `true` on a production build with `VERCEL_ENV=production` and the exact configured host allows indexing. Leave it unset during preparation and on previews. |
 
-Development, loopback, mismatched hosts and Vercel previews stay closed to indexing. Set the two variables only in the intended hosting environment. Restart the server after changes. Check the canonical URLs, robots file, sitemap, structured data, and response headers there before requesting indexing. A robots directive is not access control.
+Development, loopback, mismatched hosts and Vercel previews stay closed to indexing. Use Vercel's system-provided environment markers. Create a new deployment after changing hosted variables. Check the canonical URLs, robots file, sitemap, structured data and response headers there before requesting indexing. Use deployment protection to restrict access to previews.
 
 The request proxy sets a new Content Security Policy nonce for each HTML document, including the initial theme script and Next runtime. Preserve the original Host header and never cache nonce-bearing HTML at a shared proxy. Styles support inline values for animation. Development alone enables script evaluation and the local refresh socket. Configure TLS and HSTS at the eventual HTTPS host. There is no analytics client or form submission endpoint. The enquiry stays in memory until the visitor copies it or opens their own mail client.

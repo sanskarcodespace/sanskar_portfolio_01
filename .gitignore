@@ -6,10 +6,37 @@ next-env.d.ts
 .DS_Store
 
 # Keep source photographs, local configuration and build output off GitHub.
-assets/sanskar-original.png
+/assets/
 .vercel/
 out/
 coverage/
 *.log
 *.pem
 *.key
+.npmrc
+*.p12
+*.pfx
+*.env
+credentials*.json
+secrets*.json
+
+# Local QA, archives and private documents. Only the approved PDF is public.
+backups/
+private-backups/
+private/
+reports/
+test-results/
+playwright-report/
+recordings/
+*.mov
+*.mp4
+*.webm
+*.zip
+*.tar
+*.tgz
+*.tar.gz
+*.doc
+*.docx
+*.pages
+*.pdf
+!/public/Sanskar-Sharma-Resume.pdf
