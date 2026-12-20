@@ -71,8 +71,8 @@ Next validates each step. Back and Edit answers preserve entries while the dialo
 - `src/app/projects/[slug]` renders each study using the narrative, steps, image descriptions and engineering notes in `src/lib/studies.ts`. The gallery and interactive walkthroughs live in `src/components/studies`.
 - `src/app/tokens.css` sets colours, spacing, easing and the responsive grid. Desktop sizing uses 90 units through 1440px and 120 units above that, with a slower scale beyond 1920px. The portrait also responds to available height.
 - `src/components` contains the opening, navigation, notebook, portrait composition and cord.
-- `src/components/ability` contains the dialog trigger, card content, materials and pointer motion. `public/ability` holds the ornamental SVGs and the colour portrait crop.
-- `public/Sanskar-Sharma-Resume.pdf` is the supplied document, served as an attachment. The hero uses responsive transparent `public/hero-suit*.webp` images. Both interaction states share one file. The ability card keeps its own portrait. Original photos stay local.
+- `src/components/ability` contains the dialog trigger, card content, materials and pointer motion. `public/ability` holds the ornamental SVGs and lighting texture.
+- `public/Sanskar-Sharma-Resume.pdf` is the supplied document, served as an attachment. The hero uses responsive transparent `public/hero-suit*.webp` images. Both interaction states share one file. The ability card uses the same full-colour image with a closer crop. Original photos stay local.
 
 The visual study used [Rishi Thakor’s live portfolio](https://therishithakor.com/). The implementation and SVG details are original. Reference screenshots are confined to the separate local comparison folder.
 

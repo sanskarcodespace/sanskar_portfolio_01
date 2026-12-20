@@ -265,13 +265,22 @@ body:has(.ability-room[open][data-dealt][data-closing='false']) :is(.stuck, .abi
   right: 8.1%;
   top: 14.19%;
   height: 36.97%;
+  background:
+    radial-gradient(ellipse 8% 10% at 77% 52%, #ffd284 12%, #edaa5680 60%, transparent),
+    radial-gradient(ellipse 14% 20% at 73% 4%, #ffe1a0 8%, #e3a45566 67%, transparent),
+    radial-gradient(ellipse 33% 100% at 63% 52%, #cf995a, transparent),
+    linear-gradient(93deg, #a8aaa8, #3a3740 12%, #433b3e 42%, #ac835b 75%, #37333c 87%);
   overflow: hidden;
   clip-path: polygon(0 0, 100% 0, 100% 93%, 95% 100%, 5% 100%, 0 93%);
 }
 .card-portrait img {
-  width: 100%;
+  /* Leave headroom for the curls below the gold border. */
+  width: 96%;
   height: 100%;
+  margin-inline: auto;
+  padding-top: 2%;
   object-fit: cover;
+  object-position: center top;
   pointer-events: none;
 }
 .card-portrait::before {

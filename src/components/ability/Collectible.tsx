@@ -1,5 +1,5 @@
 import { memo, type RefObject } from 'react';
-import { cardPortrait } from './portrait';
+import { portrait } from './portrait';
 import { MotionControl } from '../MotionControl';
 import { profile } from '@/lib/profile';
 import { useRotation } from './useRotation';
@@ -43,14 +43,7 @@ const Front = memo(function Front() {
     <>
       <h2 className="card-name parchment">Sanskar Sharma</h2>
       <div className="card-portrait">
-        <img
-          {...cardPortrait}
-          alt="Sanskar Sharma"
-          width={756}
-          height={486}
-          loading="eager"
-          draggable={false}
-        />
+        <img {...portrait} alt="Sanskar Sharma in a charcoal suit and tie" />
         <span className="card-rays" aria-hidden="true" />
       </div>
       <p className="card-role parchment">Full-stack Developer</p>

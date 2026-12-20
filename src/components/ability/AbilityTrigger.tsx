@@ -1,18 +1,11 @@
 'use client';
 
 import { useLayoutEffect, useRef, useState } from 'react';
-import { preload } from 'react-dom';
 import { ColourPortrait } from './ColourPortrait';
-import { cardPortrait } from './portrait';
 import { showAnchoredDialog } from '../useReadingPosition';
 
 function prepareCard() {
   void import('./Collectible').catch(() => {});
-  preload(cardPortrait.src, {
-    as: 'image',
-    imageSrcSet: cardPortrait.srcSet,
-    imageSizes: cardPortrait.sizes,
-  });
 }
 
 export function AbilityTrigger() {
