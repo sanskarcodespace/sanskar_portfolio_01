@@ -1,0 +1,25 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "sanskar-portfolio-01",
+  "experimental": { "stack": { "enabled": true } },
+  "api": { "enabled": true, "schemas": ["public"], "max_rows": 1000 },
+  "db": { "major_version": 17, "seed": { "enabled": false } },
+  "realtime": { "enabled": false },
+  "studio": { "enabled": false },
+  "analytics": { "enabled": false },
+  "edge_runtime": { "enabled": false },
+  "local_smtp": { "enabled": true },
+  "storage": { "enabled": true, "file_size_limit": "8MiB", "s3_protocol": {"enabled":false}, "vector":{"enabled":false} },
+  "auth": {
+    "enabled": true,
+    "site_url": "http://127.0.0.1:3020",
+    "additional_redirect_urls": ["http://127.0.0.1:3020/admin/login","http://127.0.0.1:3027/admin/login"],
+    "jwt_expiry": 3600,
+    "enable_signup": false,
+    "enable_anonymous_sign_ins": false,
+    "minimum_password_length": 12,
+    "email": {"enabled":true,"enable_confirmations":true,"otp_expiry":900,"max_frequency":"60s"},
+    "sms": {"enabled": false},
+    "mfa": {"totp":{"enroll_enabled":true,"verify_enabled":true}}
+  }
+}

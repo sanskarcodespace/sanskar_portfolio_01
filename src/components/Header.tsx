@@ -44,9 +44,13 @@ function Clock() {
     </time>
   );
 }
-export function Header({ project }: { project?: string } = {}) {
+export function Header({ project, journal }: { project?: string; journal?: boolean } = {}) {
+  const links = journal
+    ? [...navigation.slice(0, -1), { label: 'Articles', href: '#articles' }, ...navigation.slice(-1)]
+    : navigation;
   useReadingPosition(project);
   function destination(href: string) {
+    if (href === '#articles') return '/#articles';
     if (!project || !href.startsWith('#')) return href;
     return href.startsWith('#door-') ? '/projects/' + href.slice(6) : '/' + href;
   }
@@ -56,11 +60,13 @@ export function Header({ project }: { project?: string } = {}) {
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('');
   function current(href: string) {
+    if (project === 'articles' && href === '#articles') return 'page';
     if (project && href === '#door-' + project) return 'page';
     if (activeSection === href) return 'location';
     return undefined;
   }
   useEffect(() => {
+    const articles = document.getElementById('articles');
     const story = document.getElementById('story');
     const contact = document.getElementById('contact');
     const gallery = document.getElementById('work');
@@ -72,9 +78,12 @@ export function Header({ project }: { project?: string } = {}) {
       setScrolled(window.scrollY > 24);
       if (story && contact) {
         setActiveSection(
-          contact.getBoundingClientRect().top < innerHeight
+          contact.getBoundingClientRect().top <= innerHeight * 0.35 ||
+          Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight
             ? '#contact'
-            : story.getBoundingClientRect().top <= innerHeight * 0.35
+            : articles && articles.getBoundingClientRect().top <= innerHeight * 0.35
+              ? '#articles'
+              : story.getBoundingClientRect().top <= innerHeight * 0.35
               ? '#story'
               : gallery && gallery.getBoundingClientRect().top <= innerHeight * 0.35
                 ? currentDoor()
@@ -111,7 +120,7 @@ export function Header({ project }: { project?: string } = {}) {
     <header className={'masthead fixed inset-x-0 top-0 ' + (scrolled ? 'stuck' : '')} data-arrive>
       <div className="frame nav-layout flex items-center justify-between">
         <nav aria-label="Primary" className="wide-nav">
-          {navigation.map((n) => (
+          {links.map((n) => (
             <NavLink href={destination(n.href)} key={n.label} aria-current={current(n.href)}>
               {n.label}
             </NavLink>
@@ -144,7 +153,7 @@ export function Header({ project }: { project?: string } = {}) {
             </button>
           </div>
           <nav aria-label="Mobile">
-            {navigation.map((n, i) => (
+            {links.map((n, i) => (
               <NavLink
                 key={n.label}
                 style={{ '--order': i } as CSSProperties}

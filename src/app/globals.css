@@ -2,6 +2,7 @@
 @import './tokens.css';
 @import './notebook.css';
 @import './opening.css';
+@import '../components/ask/launcher.css';
 
 html {
   scroll-behavior: smooth;
@@ -774,7 +775,9 @@ body:has(.wide-nav [aria-current][href='#contact']) .handle svg {
     animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-delay: 0s !important;
-    transition-duration: 0.01ms !important;
+    /* A nonzero duration turns the default 'all' into a transition on
+       layout itself, so resize observers can measure intermediate sizes. */
+    transition-duration: 0s !important;
     scroll-behavior: auto !important;
   }
 }

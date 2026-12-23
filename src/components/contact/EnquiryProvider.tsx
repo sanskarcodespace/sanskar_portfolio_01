@@ -43,7 +43,9 @@ function EnquiryDialog({ project, dismiss }: { project: boolean; dismiss: () => 
       opener.current = null;
       dialog.close();
     }
-    showAnchoredDialog(dialog, opener.current);
+    // The assistant launcher is fixed to the viewport. Preserve the reading
+    // position of the page under it when the device rotates during an enquiry.
+    showAnchoredDialog(dialog, opener.current?.closest('.ask-dock') ? null : opener.current);
     fit();
     let current = true;
     void import('./Enquiry').then(
@@ -120,6 +122,10 @@ function EnquiryDialog({ project, dismiss }: { project: boolean; dismiss: () => 
 }
 
 const Open = createContext<(project: boolean) => void>(() => {});
+
+export function useHire() {
+  return useContext(Open);
+}
 
 export function EnquiryProvider({ children }: { children: ReactNode }) {
   const [entry, setEntry] = useState<'all' | 'project' | null>(null);

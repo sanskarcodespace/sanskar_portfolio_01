@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { projects } from '@/lib/projects';
 import { studies } from '@/lib/studies';
+import { localJournal } from '@/lib/journal/source';
 import { Header } from '@/components/Header';
 import { Door } from '@/components/gallery/Door';
 import { BackToWork } from '@/components/gallery/BackToWork';
@@ -37,7 +38,7 @@ export default async function ProjectPage({ params }: Props) {
       <a href="#case" className="skip">
         Skip to case study
       </a>
-      <Header project={slug} />
+      <Header project={slug} journal={await localJournal()} />
       <PortfolioData project={project} />
       <aside aria-label="Appearance">
         <ThemeCord />

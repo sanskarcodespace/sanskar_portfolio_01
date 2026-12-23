@@ -1,0 +1,134 @@
+.ask-dock {
+  position: fixed;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  right: max(24px, env(safe-area-inset-right));
+  z-index: 19;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100vw - 36px);
+  translate: 0 var(--lift, 0px);
+  pointer-events: none;
+}
+.ask-dock button {
+  pointer-events: auto;
+}
+.ask-launch {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 1px solid #d1b992a8;
+  background: #211d1b;
+  border-radius: 50%;
+  box-shadow:
+    inset 0 0 0 3px #211d1b,
+    inset 0 0 0 4px #c7a06759,
+    0 6px 18px #23130e30,
+    0 1px 3px #1d15124d;
+}
+.ask-launch i {
+  position: absolute;
+  top: 1px;
+  right: 0;
+  width: 13px;
+  height: 13px;
+  background: #ecc68e;
+  clip-path: polygon(50% 0, 63% 36%, 100% 50%, 63% 64%, 50% 100%, 37% 64%, 0 50%, 37% 36%);
+}
+.ask-launch .ask-resume {
+  clip-path: none;
+  border-radius: 50%;
+  border: 2px solid #231c17;
+}
+.ask-launch:focus-visible {
+  outline: 3px solid #ab7535;
+  outline-offset: 4px;
+}
+.ask-hint {
+  display: flex;
+  align-items: center;
+  border-radius: 20px;
+  background: #fffaf3;
+  color: #241e1b;
+  box-shadow: 0 6px 28px #211a1721;
+  border: 1px solid #b4a3955e;
+  padding: 3px 5px 3px 14px;
+  font-size: 14px;
+  line-height: 1.35;
+  pointer-events: auto;
+}
+.ask-hint button:first-child {
+  text-align: left;
+  min-height: 40px;
+  font-weight: 500;
+}
+.ask-hint button + button {
+  min-width: 40px;
+  height: 40px;
+  font-size: 22px;
+  margin-left: 3px;
+}
+[data-theme='dark'] .ask-hint {
+  background: #302b27;
+  color: #fff7ef;
+}
+html[data-intro] .ask-dock,
+.ask-dock[data-blocked] {
+  visibility: hidden;
+}
+/* Native modal dialogs make the page inert. Keep the launcher focusable
+   during the close event so the browser can restore keyboard focus. */
+body:has(dialog:modal) .ask-dock,
+.ask-dock[data-open='true'] {
+  opacity: 0;
+}
+@media (max-width: 760px) {
+  .ask-dock {
+    right: max(15px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    gap: 8px;
+  }
+  .ask-launch {
+    width: 50px;
+    height: 50px;
+  }
+  .ask-hint {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ask-launch {
+    transition: transform 0.36s var(--ease);
+    transform: translate(var(--mx, 0px), var(--my, 0px));
+  }
+  .ask-launch:hover {
+    scale: 1.045;
+  }
+  .ask-launch:active {
+    scale: 0.96;
+  }
+  .ask-launch svg {
+    animation: ask-breathe 2.35s ease-in-out 2;
+  }
+  .ask-launch[aria-busy='true'] svg {
+    animation: ask-breathe 0.7s ease-in-out infinite;
+  }
+  .ask-hint {
+    animation: ask-in 0.45s var(--ease);
+  }
+  @keyframes ask-breathe {
+    50% {
+      scale: 0.89;
+      opacity: 0.76;
+    }
+  }
+  @keyframes ask-in {
+    from {
+      opacity: 0;
+      translate: 10px 4px;
+    }
+  }
+}

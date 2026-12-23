@@ -1,0 +1,736 @@
+/* Public sign-in uses decorative artwork only. */
+.pa-login {
+  display: grid;
+  grid-template-columns: 51% 49%;
+  min-height: 100svh;
+  background: var(--s-paper);
+}
+.pa-art {
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  --gold: #dfbd86;
+  color: #fffaf0;
+  padding: clamp(34px, 4vw, 80px) clamp(38px, 5.2vw, 105px);
+  background:
+    radial-gradient(ellipse 65% 61% at 77% 68%, #384d40 0%, transparent 90%),
+    radial-gradient(ellipse 70% 50% at 20% 10%, #252c29, transparent), #151b1a;
+}
+.pa-art:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url(/doors/limewash.webp) center/500px;
+  mix-blend-mode: soft-light;
+  opacity: 0.26;
+  pointer-events: none;
+}
+.pa-art .s-brand {
+  z-index: 3;
+  gap: 14px;
+  align-self: start;
+}
+.pa-art .s-brand-name {
+  font-size: 19px;
+}
+.pa-art .s-brand-name > span {
+  color: #d2d4cb;
+}
+.pa-art .s-brand img {
+  width: 46px;
+  height: 46px;
+  border: 1px solid #f3d29d55;
+  border-radius: 13px;
+  box-shadow: 0 4px 20px #070e0b30;
+  animation: pa-monogram 1s cubic-bezier(0.22, 0.7, 0.14, 1) both;
+}
+@keyframes pa-monogram {
+  from {
+    opacity: 0;
+    transform: rotateY(80deg) scale(0.82);
+  }
+}
+.pa-orbits {
+  position: absolute;
+  inset: 3% -18% 1% 22%;
+  pointer-events: none;
+  z-index: -1;
+  animation: pa-orbit 29s ease-in-out infinite alternate;
+}
+.pa-orbits i {
+  position: absolute;
+  inset: 3% 13%;
+  border: 1px solid #ead4a31f;
+  border-radius: 50%;
+}
+.pa-orbits i:is(:first-child, :last-child):after,
+.pa-orbits i:nth-child(7):before {
+  content: '';
+  position: absolute;
+  top: 20%;
+  left: 9.8%;
+  width: 6px;
+  height: 6px;
+  background: #efcc92;
+  border-radius: 50%;
+  box-shadow: 0 0 14px #efcc9290;
+}
+.pa-orbits i:last-child:after {
+  top: 80%;
+  left: 89.5%;
+}
+.pa-orbits i:nth-child(7):before {
+  left: 89.7%;
+}
+@keyframes pa-orbit {
+  from {
+    transform: rotate(18deg);
+  }
+  to {
+    transform: rotate(43deg);
+  }
+}
+.pa-slogan {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+  margin: clamp(48px, 10vh, 130px) 0 auto;
+  letter-spacing: -0.025em;
+}
+.pa-slogan p {
+  font-size: clamp(68px, min(7.35vw, 12vh), 145px);
+  font-weight: 560;
+  letter-spacing: -0.081em;
+  line-height: 0.96;
+  color: #faf6ed;
+}
+.pa-slogan em {
+  font:
+    italic 1.12em/0.98 Georgia,
+    serif;
+  color: var(--gold);
+  letter-spacing: -0.068em;
+}
+.pa-slogan > span {
+  display: block;
+  max-width: 15em;
+  margin-top: 30px;
+  line-height: 1.55;
+  font-size: clamp(15px, 1.17vw, 21px);
+  color: #dddcd4;
+  text-wrap: balance;
+}
+.pa-sign {
+  width: clamp(105px, 10vw, 184px);
+  color: var(--gold);
+  margin-top: clamp(86px, 16vh, 240px);
+  z-index: 1;
+  transform: rotate(-7deg);
+}
+.pa-sign path {
+  stroke-dasharray: 1;
+  animation: pa-ink 2.4s ease-out both;
+}
+@keyframes pa-ink {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.pa-covers {
+  position: absolute;
+  right: 6.4%;
+  bottom: 12%;
+  width: 35%;
+  max-width: 340px;
+  aspect-ratio: 0.735;
+  perspective: 1300px;
+  transform: translate(var(--mx, 0), var(--my, 0));
+  transition: transform 0.7s ease-out;
+  pointer-events: none;
+  isolation: isolate;
+}
+.pa-float {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: rotateZ(10deg) rotateY(-14deg);
+  animation: pa-sail 7s ease-in-out infinite alternate;
+}
+.pa-float:nth-child(1) {
+  transform: translate(-4%, -44%) rotateZ(23deg) rotateY(-17deg) scale(0.92);
+  animation-delay: -3s;
+}
+.pa-float:nth-child(2) {
+  transform: translate(-35%, 13%) rotateZ(-16deg) rotateY(12deg) scale(0.88);
+  animation-delay: -5s;
+}
+@keyframes pa-sail {
+  from {
+    translate: 0 -2.4%;
+  }
+  to {
+    translate: 0 2.4%;
+  }
+}
+.pa-litho {
+  position: absolute;
+  inset: 0;
+  border-radius: 3.7% 1% 1% 3.7%;
+  background: #164534;
+  color: #fff4dd;
+  container-type: inline-size;
+  box-shadow:
+    inset 0 0 1px #fff8,
+    1px 2px #dacdaf,
+    2px 4px #8a785f,
+    3px 6px #eee4d2,
+    4px 8px #102a20,
+    7px 22px 34px #030c0ba8;
+  overflow: hidden;
+}
+.pa-litho:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #0006, transparent 1%, #fff3 2%, #0002 4%, #fff2 5%, transparent 9%),
+    linear-gradient(120deg, #ffffff22, transparent 60%),
+    url(/doors/limewash.webp) center/cover;
+  background-blend-mode: overlay;
+  mix-blend-mode: soft-light;
+  opacity: 0.65;
+}
+.pa-float:first-child .pa-litho {
+  background: #162c4a;
+}
+.pa-float:nth-child(2) .pa-litho {
+  background: #b54722;
+}
+.pa-litho header,
+.pa-litho footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 4cqw;
+  letter-spacing: 0.05em;
+  margin: 7cqw 7cqw 0 9cqw;
+  padding-bottom: 3cqw;
+  border-bottom: 1px solid #ffffed9c;
+}
+.pa-litho header span {
+  font-size: 6cqw;
+  letter-spacing: -0.07em;
+  line-height: 1;
+}
+.pa-litho footer {
+  position: absolute;
+  bottom: 6cqw;
+  left: 0;
+  right: 0;
+  padding: 3cqw 0 0;
+  border-top: 1px solid #ffffed8c;
+  border-bottom: 0;
+}
+.pa-litho footer i {
+  width: 19cqw;
+  height: 6cqw;
+  background: repeating-linear-gradient(90deg, #fffbdd 0 2%, transparent 2% 6%);
+}
+.pa-litho b {
+  display: block;
+  letter-spacing: -0.08em;
+  font:
+    italic 28cqw/1 Georgia,
+    serif;
+  margin: 5cqw 0 0 7cqw;
+  color: #fff5dc;
+}
+.pa-litho em {
+  color: #efbd81;
+}
+.pa-print {
+  position: absolute;
+  top: 41%;
+  width: 100%;
+  height: 42%;
+}
+.pa-print img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.pa-float:last-child .pa-print {
+  background: repeating-radial-gradient(ellipse, #e0efb642 0 0.45%, transparent 0.6% 7%);
+  transform: rotate(-7deg);
+  width: 120%;
+  left: -10%;
+  border-radius: 50%;
+}
+.pa-float:last-child img {
+  position: absolute;
+  width: 57%;
+  height: auto;
+  left: 15%;
+  top: 9%;
+  border: 1cqw solid #252623;
+  border-radius: 2cqw;
+  box-shadow: 1cqw 3cqw 3cqw #0006;
+}
+.pa-float:last-child img + img {
+  width: 19%;
+  left: 64%;
+  top: 12%;
+  transform: rotate(14deg);
+}
+.pa-right {
+  display: grid;
+  position: relative;
+  align-content: center;
+  justify-items: center;
+  min-width: 0;
+  padding: 100px 40px;
+  background: var(--s-paper);
+  transition:
+    background 0.35s,
+    color 0.35s;
+}
+.pa-toggle {
+  position: absolute;
+  right: clamp(22px, 3vw, 62px);
+  top: clamp(20px, 3vw, 48px);
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--s-rule);
+  background: var(--s-bg);
+}
+.pa-form {
+  max-width: 412px;
+  width: 100%;
+  animation: pa-arrive 0.45s cubic-bezier(0.24, 0.8, 0.2, 1) both;
+}
+@keyframes pa-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+.pa-owner {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 32px;
+}
+.pa-owner img {
+  width: 47px;
+  height: 47px;
+  object-fit: cover;
+  object-position: 50% 5%;
+  border-radius: 50%;
+  background: #e5ded1;
+  border: 2px solid var(--s-paper);
+  box-shadow: 0 0 0 1px var(--s-strong);
+}
+.pa-owner span {
+  font-size: 12px;
+  color: var(--s-muted);
+  display: block;
+}
+.pa-form h1 {
+  font-size: clamp(33px, 3.1vw, 49px);
+  margin-bottom: 11px;
+  letter-spacing: -0.064em;
+  line-height: 1.1;
+}
+.pa-form h1:focus {
+  outline: 0;
+}
+.pa-form > p {
+  font-size: 15px;
+  line-height: 1.6;
+  letter-spacing: -0.016em;
+}
+.pa-controls {
+  display: grid;
+  gap: 21px;
+  margin-top: 32px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.pa-field label {
+  font-weight: 540;
+  font-size: 14px;
+  display: block;
+  margin-bottom: 9px;
+}
+.pa-field > div {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  background: var(--s-bg);
+  color: var(--s-muted);
+  border: 1px solid var(--s-strong);
+  border-radius: 13px;
+  padding: 0 10px 0 16px;
+  min-height: 54px;
+  transition:
+    border-color 0.24s,
+    box-shadow 0.24s;
+}
+.pa-field > div:focus-within {
+  color: var(--s-green);
+  border-color: var(--s-green);
+  box-shadow: 0 0 0 4px var(--s-sub);
+}
+.portfolio-admin.pa-login .pa-field input:not([type='checkbox']) {
+  background: none;
+  outline: none;
+  box-shadow: none;
+  border: 0;
+  padding: 0;
+  flex: 1;
+  font-size: 15px;
+}
+.pa-field .s-icon {
+  border-radius: 50%;
+}
+.pa-field small {
+  margin-top: 8px;
+}
+.pa-text,
+.pa-back,
+.pa-match {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  justify-self: center;
+  font-size: 14px;
+  font-weight: 560;
+  color: var(--s-green);
+}
+.pa-text:hover,
+.pa-back:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.pa-forgot {
+  margin-top: -10px;
+  justify-self: end;
+  font-size: 13px;
+}
+.pa-form .s-solid {
+  min-height: 53px;
+  width: 100%;
+  border-radius: 13px;
+  gap: 12px;
+  font-size: 15px;
+  box-shadow:
+    0 4px 8px #1435251c,
+    inset 0 1px 0 #ffffff20;
+}
+.pa-form > a {
+  margin-top: 24px;
+}
+.pa-first {
+  text-align: center;
+  padding-top: 23px;
+  border-top: 1px solid var(--s-rule);
+  margin-top: 7px;
+  color: var(--s-muted);
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.pa-first .lucide {
+  width: 16px;
+}
+.pa-private {
+  position: absolute;
+  bottom: 34px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--s-muted);
+  font-size: 12px;
+}
+.pa-private i {
+  height: 3px;
+  width: 3px;
+  background: currentColor;
+  border-radius: 50%;
+}
+.pa-private svg.lucide {
+  width: 15px;
+}
+.pa-back {
+  margin-bottom: 34px;
+  color: var(--s-muted);
+}
+.pa-steps,
+.pa-meter > div {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 15px;
+}
+.pa-steps li,
+.pa-meter i {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--s-rule);
+  transition: background 0.25s;
+}
+.pa-steps [data-active='true'],
+.pa-meter [data-lit='true'] {
+  background: var(--s-green);
+}
+.pa-meter {
+  margin-top: -6px;
+}
+.pa-meter > div {
+  margin-bottom: 7px;
+}
+.pa-meter[data-score='1'] [data-lit='true'] {
+  background: #c96444;
+}
+.pa-meter[data-score='2'] [data-lit='true'] {
+  background: #c4994b;
+}
+.pa-kicker {
+  display: block;
+  color: var(--s-green);
+  font-size: 12px;
+  font-weight: 620;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+.pa-match {
+  justify-self: start;
+  margin-top: -8px;
+  color: var(--s-error);
+}
+.pa-match[data-matched='true'] {
+  color: var(--s-green);
+}
+.pa-prompt {
+  background: var(--s-sub);
+  color: var(--s-green);
+  border-radius: 10px;
+  padding: 13px;
+  text-align: center;
+}
+.pa-done {
+  display: grid;
+  place-items: center;
+  background: var(--s-sub);
+  color: var(--s-green);
+  border-radius: 50%;
+  width: 64px;
+  height: 64px;
+  margin-bottom: 24px;
+  animation: pa-ok 0.5s cubic-bezier(0.2, 1.7, 0.4, 1) both;
+}
+.pa-done svg.lucide {
+  width: 32px;
+  height: 32px;
+}
+@keyframes pa-ok {
+  from {
+    transform: scale(0.5);
+    opacity: 0;
+  }
+}
+.pa-spin {
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  width: 17px;
+  height: 17px;
+  animation: pa-spin 1s linear infinite;
+}
+@keyframes pa-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@media (min-width: 951px) and (max-aspect-ratio: 3/2) {
+  .pa-covers {
+    bottom: 9%;
+    right: 9%;
+    width: 41%;
+  }
+  .pa-slogan {
+    margin-top: 7vh;
+  }
+  .pa-art {
+    min-height: 840px;
+  }
+}
+@media (min-width: 951px) and (min-aspect-ratio: 3/2) {
+  .pa-covers {
+    width: min(32%, 28vh);
+    bottom: 14%;
+  }
+  .pa-slogan > span {
+    max-width: 13em;
+  }
+}
+@media (max-width: 950px) {
+  .pa-login {
+    grid-template-columns: 40% 60%;
+  }
+  .pa-art {
+    padding: 36px 25px;
+  }
+  .pa-slogan p {
+    font-size: clamp(54px, 7vw, 72px);
+  }
+  .pa-slogan {
+    margin-top: 12vh;
+  }
+  .pa-covers {
+    width: 50%;
+    right: 17%;
+    bottom: 18%;
+  }
+  .pa-slogan > span {
+    max-width: 12em;
+  }
+  .pa-sign {
+    margin-top: 290px;
+  }
+  .pa-right {
+    padding-inline: 32px;
+  }
+}
+@media (max-width: 720px) {
+  .pa-login {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  .pa-art {
+    min-height: 143px;
+    padding: 18px 23px;
+    justify-content: center;
+  }
+  .pa-art .s-brand {
+    gap: 10px;
+  }
+  .pa-art .s-brand-name {
+    font-size: 17px;
+  }
+  .pa-art .s-brand img {
+    height: 36px;
+    width: 36px;
+  }
+  .pa-slogan {
+    margin: 15px 0 0;
+  }
+  .pa-slogan p {
+    font-size: 23px;
+    line-height: 0.97;
+    letter-spacing: -0.045em;
+  }
+  .pa-slogan > span,
+  .pa-sign,
+  .pa-owner,
+  .pa-private {
+    display: none;
+  }
+  .pa-covers {
+    width: 19%;
+    max-width: 90px;
+    bottom: 10%;
+    right: 16%;
+  }
+  .pa-right {
+    padding: 35px 24px 42px;
+    align-content: start;
+  }
+  .pa-toggle {
+    top: 12px;
+    right: 18px;
+    z-index: 2;
+    width: 37px;
+    min-height: 37px;
+    height: 37px;
+  }
+  .pa-form h1 {
+    font-size: clamp(28px, 7vw, 34px);
+    max-width: 85%;
+  }
+  .pa-form > p {
+    font-size: 14px;
+  }
+  .pa-login .pa-field input {
+    font-size: 16px !important;
+  }
+  .pa-controls {
+    gap: 18px;
+    margin-top: 25px;
+  }
+  .pa-field > div {
+    min-height: 50px;
+  }
+  .pa-back {
+    margin-bottom: 25px;
+  }
+  .pa-first {
+    font-size: 13px;
+  }
+  .pa-first button {
+    font-size: 13px;
+  }
+}
+@media (max-width: 370px) {
+  .pa-right {
+    padding: 24px 17px;
+  }
+  .pa-form h1 {
+    font-size: 26px;
+  }
+  .pa-art {
+    min-height: 122px;
+    padding: 13px 18px;
+  }
+  .pa-toggle {
+    right: 14px;
+    top: 10px;
+  }
+  .pa-slogan {
+    margin-top: 10px;
+  }
+  .pa-slogan p {
+    font-size: 19px;
+  }
+}
+@media (max-height: 520px) {
+  .pa-login {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+  .pa-right {
+    padding-block: 35px;
+  }
+  .pa-private,
+  .pa-covers,
+  .pa-owner,
+  .pa-sign,
+  .pa-slogan {
+    display: none;
+  }
+  .pa-art {
+    padding: 12px 24px;
+    min-height: 64px;
+  }
+  .pa-toggle {
+    top: 12px;
+    right: 18px;
+  }
+}

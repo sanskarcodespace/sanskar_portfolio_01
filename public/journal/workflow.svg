@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 330" fill="none"><defs>
+<pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#fff5dd" opacity=".42"/></pattern>
+<g id="port"><circle r="7" stroke="#281d18" stroke-width="3" fill="#fff1d2"/></g></defs>
+<path fill="url(#dots)" d="M0 0H500V330H0z"/>
+<g stroke="#271b17" stroke-width="4">
+<path d="M-5 172H88M88 163V72Q88 44 115 44H286Q312 44 312 70V96M147 172H197M299 172H418V232M382 172V65Q382 38 416 38H505M243 202V261Q243 283 216 283H-5M108 172V250Q108 283 138 283M326 172V272Q326 299 351 299H409M441 259H505"/>
+<path d="M26 193H60V167M300 190H359Q368 190 368 201V318M153 3V113" stroke-dasharray="4 8" stroke-width="2.6" stroke="#ffecc7"/>
+<g transform="translate(250 171) rotate(-10)"><rect x="-52" y="-48" width="116" height="116" rx="24" fill="#2b1c1b"/><rect x="-60" y="-60" width="116" height="116" rx="24" fill="#ffdd9d"/>
+<path d="M-26-3h19L7-23h21M-7-3 7 19h21" stroke-width="6" stroke-linejoin="round"/>
+<g fill="#fff4dc"><circle cx="-28" cy="-3" r="9"/><circle cx="28" cy="-23" r="9"/><circle cx="28" cy="19" r="9"/></g></g>
+<g transform="rotate(-7 96 154)"><path fill="#251a18" d="M31 138q0-23 24-23h86q23 0 23 23v51q0 20-23 20H85l-33 21 2-22q-23 0-23-23Z"/><path fill="#fff1d2" d="M23 127q0-23 24-23h86q23 0 23 23v51q0 20-23 20H77l-33 21 2-22q-23 0-23-23Z"/><path stroke-linecap="round" stroke-width="12" d="M62 151h1m26 0h1m26 0h1"/></g>
+<g transform="rotate(7 400 95)"><rect x="352" y="60" width="93" height="85" rx="10" fill="#271b17"/><rect x="346" y="52" width="93" height="85" rx="10" fill="#fff1d2"/><path d="M361 77h62m-62 17h62m-62 17h38" stroke-width="6"/></g>
+<g transform="rotate(8 414 257)"><path d="M367 234q0-15 15-15h69q15 0 15 15v40q0 15-15 15l3 18-28-18h-44q-15 0-15-15Z" fill="#21191a"/><path d="M360 226q0-15 15-15h69q15 0 15 15v40q0 15-15 15l3 18-28-18h-44q-15 0-15-15Z" fill="#ffe1a2"/><path d="m389 246 14 13 25-28" stroke-width="7"/></g>
+</g>
+<use href="#port" x="88" y="77"/><use href="#port" x="326" y="172"/><use href="#port" x="108" y="250"/><use href="#port" x="243" y="248"/><use href="#port" x="214" y="44"/><use href="#port" x="382" y="172"/>
+<path fill="#ffdfab" stroke="#291b15" stroke-width="3" d="M284 259q2 25 26 26-24 3-26 26-2-22-26-26 24-2 26-26Z"/></svg>

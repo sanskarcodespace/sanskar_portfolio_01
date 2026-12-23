@@ -1,6 +1,10 @@
+import { Launcher } from '@/components/ask/Launcher';
+import { providerEnabled } from '@/lib/ask/access';
+import { owner } from '@/lib/portfolio-admin/server';
+import { PrivateSession } from '@/components/journal/PrivateSession';
 import { headers } from 'next/headers';
 import localFont from 'next/font/local';
-import { bootstrap } from '@/lib/intro';
+import { PageBootstrap } from '@/components/PageBootstrap';
 import { EnquiryProvider } from '@/components/contact/EnquiryProvider';
 import './globals.css';
 const onest = localFont({
@@ -12,6 +16,7 @@ const onest = localFont({
 });
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const nonce = (await headers()).get('x-nonce') ?? undefined;
+  const account=await owner();
   return (
     <html
       lang="en"
@@ -19,11 +24,13 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       className={onest.variable}
       suppressHydrationWarning
     >
-      <head>
-        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: bootstrap }} />
-      </head>
       <body>
-        <EnquiryProvider>{children}</EnquiryProvider>
+        <PageBootstrap nonce={nonce} />
+        {account&&<PrivateSession expires={account.expires}/>}
+        <EnquiryProvider>
+          {children}
+          <Launcher live={providerEnabled()} />
+        </EnquiryProvider>
       </body>
     </html>
   );

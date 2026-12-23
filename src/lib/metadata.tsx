@@ -21,7 +21,14 @@ export async function pageMetadata(project?: Project): Promise<Metadata> {
   return {
     title,
     description,
-    alternates: { canonical: url },
+    verification:
+      !project && /^[A-Za-z0-9_-]+$/.test(process.env.GOOGLE_SITE_VERIFICATION || '')
+        ? { google: process.env.GOOGLE_SITE_VERIFICATION }
+        : undefined,
+    alternates: {
+      canonical: url,
+      ...(!project && { types: { 'application/rss+xml': origin + '/rss.xml' } }),
+    },
     robots: { index: indexable, follow: indexable },
     openGraph: {
       title,
@@ -35,19 +42,23 @@ export async function pageMetadata(project?: Project): Promise<Metadata> {
   };
 }
 
-export async function PortfolioData({ project }: { project?: Project }) {
-  const request = await headers();
-  const { origin } = siteFor(request.get('host'));
-  const creator = origin + '/#sanskar';
-  const person = {
+export function personFor(origin: string) {
+  return {
     '@type': 'Person',
-    '@id': creator,
+    '@id': origin + '/#sanskar',
     name: profile.name,
     jobTitle: profile.role,
     url: origin + '/',
     image: origin + '/hero-suit.webp',
     sameAs: [profile.github, profile.linkedin],
   };
+}
+
+export async function PortfolioData({ project }: { project?: Project }) {
+  const request = await headers();
+  const { origin } = siteFor(request.get('host'));
+  const creator = origin + '/#sanskar';
+  const person = personFor(origin);
   const works = (project ? [project] : projects).map((work) => ({
     '@type': 'CreativeWork',
     '@id': origin + pathFor(work) + '#work',

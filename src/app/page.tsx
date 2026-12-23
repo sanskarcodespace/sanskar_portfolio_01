@@ -5,11 +5,14 @@ import { Hero } from '@/components/Hero';
 import { Opening } from '@/components/Opening';
 import { ThemeCord } from '@/components/ThemeCord';
 import { Gallery } from '@/components/gallery/Gallery';
+import { listArticles } from '@/lib/journal/source';
+import { Journal } from '@/components/journal/Journal';
 import { Story } from '@/components/story/Story';
 
 export const generateMetadata = () => pageMetadata();
 
-export default function Home() {
+export default async function Home() {
+  const articles = await listArticles();
   return (
     <>
       <a className="skip" href="#main">
@@ -17,7 +20,7 @@ export default function Home() {
       </a>
       <PortfolioData />
       <Opening />
-      <Header />
+      <Header journal={articles.length > 0} />
       <aside aria-label="Appearance">
         <ThemeCord />
       </aside>
@@ -25,8 +28,9 @@ export default function Home() {
         <Hero />
         <Gallery />
         <Story />
+        {articles.length > 0 && <Journal articles={articles} />}
       </main>
-      <Contact />
+      <Contact journal={articles.length > 0} />
     </>
   );
 }

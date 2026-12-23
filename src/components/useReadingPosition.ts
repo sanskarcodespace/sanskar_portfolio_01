@@ -97,7 +97,7 @@ function measure(landmarks: HTMLElement[]) {
   const stops = [0];
   for (const element of landmarks) {
     const top = documentTop(element);
-    const position = element.matches('#work, #story, #contact, .study-stack')
+    const position = element.matches('#work, #story, #articles, #contact, .study-stack')
       ? top
       : top + (element.offsetHeight - innerHeight) / 2;
     // Two landmarks can share a position when their content fits in one viewport.
@@ -132,9 +132,11 @@ export function useReadingPosition(project?: string) {
   useLayoutEffect(() => {
     const landmarks = Array.from(
       document.querySelectorAll<HTMLElement>(
-        project
+        project === 'articles'
+          ? '.journal-feature, .journal-tools, .journal-rack, #contact, .contact-actions'
+          : project
           ? '.study-stack, .study-story, .walkthrough, .study-build, .outcome'
-          : '#work, #story, .chapter, .story-note, #contact, .contact-actions',
+          : '#work, #story, .chapter, .story-note, #articles, .journal-rack, #contact, .contact-actions',
       ),
     );
     let width = innerWidth;

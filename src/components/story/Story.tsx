@@ -200,6 +200,7 @@ export function Story() {
               {chapters.map((item, i) => (
                 <li
                   className="chapter"
+                  id={item.title === 'Quantum Computing Research Project' ? 'quantum-research' : undefined}
                   key={item.title}
                   aria-current={i === active ? 'step' : undefined}
                   data-kind={item.kind}

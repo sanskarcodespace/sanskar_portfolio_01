@@ -24,7 +24,13 @@ export function proxy(request: NextRequest) {
   headers.set('x-nonce', nonce);
   const response = NextResponse.next({ request: { headers } });
   response.headers.set('Content-Security-Policy', policy);
-  if (!indexable || request.nextUrl.pathname.endsWith('.pdf')) {
+  const path = request.nextUrl.pathname;
+  const admin = path === '/admin' || path.startsWith('/admin/') || path.startsWith('/api/admin');
+  if (admin || path.startsWith('/articles') || path==='/' || path.startsWith('/projects/')) {
+    response.headers.set('Cache-Control','private, no-store, max-age=0');
+    response.headers.set('Vary','Cookie');
+  }
+  if (admin || !indexable || request.nextUrl.pathname.endsWith('.pdf')) {
     response.headers.set('X-Robots-Tag', 'noindex, nofollow');
   }
   return response;

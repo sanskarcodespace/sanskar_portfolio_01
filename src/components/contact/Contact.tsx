@@ -14,7 +14,8 @@ const timeFormat = new Intl.DateTimeFormat('en-IN', {
 });
 const yearFormat = new Intl.DateTimeFormat('en-IN', { timeZone: profile.zone, year: 'numeric' });
 
-export function Contact() {
+export function Contact({ catalogue, journal }: { catalogue?: boolean; journal?: boolean } = {}) {
+  const home = catalogue ? '/' : '';
   const root = useRef<HTMLElement>(null);
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
@@ -68,7 +69,7 @@ export function Contact() {
                   </svg>
                 </span>
               </HireButton>
-              <a className="pill secondary" href="#work">
+              <a className="pill secondary" href={home + "#work"}>
                 See My Work
               </a>
             </div>
@@ -77,15 +78,16 @@ export function Contact() {
             <nav aria-label="Work">
               <h3>Work</h3>
               {projects.map((item) => (
-                <a key={item.slug} href={'#door-' + item.slug}>
+                <a key={item.slug} href={home + '#door-' + item.slug}>
                   {item.label}
                 </a>
               ))}
             </nav>
             <nav aria-label="Footer navigation">
               <h3>Navigation</h3>
-              <a href="#home">Home</a>
-              <a href="#story">My Story</a>
+              <a href={home + "#home"}>Home</a>
+              <a href={home + '#story'}>My Story</a>
+              {journal && <a href="/#articles">Articles</a>}
               <a href="#contact">Contact</a>
               <a href={profile.resume} download>
                 Download Resume
@@ -116,7 +118,7 @@ export function Contact() {
               © {now && yearFormat.format(now)} {profile.name}.{' '}
               <span>Designed and built by {profile.name}.</span>
             </p>
-            <a href="#home">
+            <a href={catalogue ? "#main" : "#home"}>
               Back to Top <span aria-hidden="true">↑</span>
             </a>
           </div>

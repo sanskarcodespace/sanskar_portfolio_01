@@ -40,3 +40,12 @@ recordings/
 *.pages
 *.pdf
 !/public/Sanskar-Sharma-Resume.pdf
+
+supabase/.temp/
+supabase/.branches/
+/src/lib/journal/originals.ts
+/src/lib/journal/cards/
+*.dump
+*.sql.gz
+supabase/seed.sql
+supabase/backups/

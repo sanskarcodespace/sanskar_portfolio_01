@@ -1,0 +1,658 @@
+.portfolio-admin {
+  --s-bg: #faf9f6;
+  --s-paper: #fffefa;
+  --s-ink: #222621;
+  --s-muted: #65675f;
+  --s-soft: #f2f1eb;
+  --s-nav: #f4f3ee;
+  --s-rule: #e5e3dc;
+  --s-strong: #d8d8ce;
+  --s-green: #235240;
+  --s-sub: #e6eee6;
+  --s-on: #fff;
+  --s-shadow: 0 1px 2px #26241f06, 0 4px 12px #40331903;
+  --s-error: #a6352a;
+  --s-gap: 20px;
+  --s-pad: 24px;
+  color-scheme: light;
+  color: var(--s-ink);
+  font:
+    400 14px/1.48 var(--onest),
+    system-ui,
+    sans-serif;
+  background: var(--s-bg);
+  letter-spacing: -0.012em;
+  min-height: 100dvh;
+  overflow-wrap: anywhere;
+}
+.portfolio-admin[data-mode='dark'] {
+  --s-bg: #171916;
+  --s-nav: #1b1d1a;
+  --s-rule: #363a33;
+  --s-strong: #4c5048;
+  --s-paper: #21241f;
+  --s-ink: #f4f3eb;
+  --s-muted: #bbbbb2;
+  --s-green: #b4dcbd;
+  --s-sub: #2b4133;
+  --s-on: #173528;
+  --s-soft: #2b2e28;
+  --s-error: #ffb2a5;
+  color-scheme: dark;
+}
+.portfolio-admin :is(button, a, input, select, textarea) {
+  transition:
+    background-color 0.17s,
+    color 0.17s,
+    box-shadow 0.17s,
+    transform 0.17s;
+}
+.portfolio-admin :focus-visible {
+  outline: 2px solid var(--s-green);
+  outline-offset: 2px;
+}
+.portfolio-admin :is(h1, h2, b, strong) {
+  font-weight: 590;
+  color: var(--s-ink);
+}
+.portfolio-admin h1 {
+  font-size: clamp(30px, 2.8vw, 42px);
+  line-height: 1.14;
+  letter-spacing: -0.06em;
+  margin: 0;
+}
+.portfolio-admin h2 {
+  font-size: 18px;
+  letter-spacing: -0.04em;
+  line-height: 1.28;
+}
+.portfolio-admin :is(p, small, time) {
+  color: var(--s-muted);
+}
+.portfolio-admin small {
+  font-size: 12px;
+  display: block;
+  margin-top: 3px;
+}
+.portfolio-admin p[role='alert'] {
+  color: var(--s-error);
+  background: color-mix(in srgb, var(--s-error) 7%, transparent);
+  padding: 10px;
+  border-radius: 9px;
+}
+.portfolio-admin :disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.portfolio-admin svg.lucide {
+  width: 18px;
+  height: 18px;
+  stroke-width: 1.7;
+  flex-shrink: 0;
+}
+.s-between,
+.s-row,
+.s-icon,
+.s-btn,
+.s-brand,
+.s-user,
+.s-connected,
+.s-link,
+.s-crumb,
+.s-tools,
+.s-views,
+.s-actions :is(a, button),
+.s-mark,
+.s-profile,
+.s-seal,
+.s-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.s-between {
+  justify-content: space-between;
+  gap: 16px;
+}
+.s-icon,
+.s-mark,
+.s-seal,
+.s-profile {
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 9px;
+}
+.s-icon {
+  color: var(--s-muted);
+}
+.s-icon:hover,
+.s-actions :is(a, button):hover,
+.s-recent:hover {
+  background: var(--s-soft);
+  color: var(--s-ink);
+}
+.s-btn {
+  justify-content: center;
+  font-size: 14px;
+  padding: 0 16px;
+  border-radius: 10px;
+  min-height: 42px;
+  background: var(--s-paper);
+  border: 1px solid var(--s-strong);
+  font-weight: 550;
+  box-shadow: var(--s-shadow);
+  white-space: nowrap;
+  flex: none;
+}
+.s-btn:hover {
+  background: var(--s-soft);
+}
+.s-btn.s-solid {
+  background: var(--s-green);
+  border-color: transparent;
+  color: var(--s-on);
+  box-shadow:
+    0 2px 3px #12291910,
+    inset 0 -1px 2px #0001;
+}
+.s-btn.s-solid:hover {
+  background: color-mix(in srgb, var(--s-green) 87%, var(--s-on));
+  transform: translateY(-1px);
+}
+.s-btn:active {
+  transform: scale(0.98);
+}
+.s-link {
+  color: var(--s-green);
+  font-weight: 550;
+  font-size: 13px;
+  gap: 6px;
+  white-space: nowrap;
+}
+.s-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.s-link svg.lucide {
+  width: 15px;
+}
+.s-box {
+  padding: var(--s-pad);
+  background: var(--s-paper);
+  border: 1px solid var(--s-rule);
+  border-radius: 18px;
+  box-shadow: var(--s-shadow);
+  min-width: 0;
+}
+.s-brand {
+  font-size: 19px;
+  font-weight: 610;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+  gap: 11px;
+}
+.s-brand-name {
+  font-size: 17px;
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+}
+.s-brand-name > span {
+  display: block;
+  color: var(--s-muted);
+  font-size: 13px;
+  letter-spacing: -0.015em;
+  font-weight: 500;
+  margin-top: 3px;
+}
+.s-brand img {
+  width: 35px;
+  height: 35px;
+  flex: none;
+}
+.s-login {
+  display: grid;
+  place-items: center;
+  padding: 30px 16px;
+  background: #f5f3ee;
+}
+.s-mark {
+  color: var(--s-green);
+  background: var(--s-sub);
+}
+.s-password,
+.s-search {
+  position: relative;
+  display: block;
+}
+.s-password .s-icon,
+.s-search svg {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  right: 5px;
+}
+.s-lead p {
+  margin-top: 8px;
+  font-size: 15px;
+}
+.s-stack,
+.s-overview,
+.s-stats,
+.s-grid,
+.s-prefs,
+.s-fields,
+.s-pair {
+  display: grid;
+  gap: var(--s-gap);
+  align-items: start;
+  min-width: 0;
+}
+.s-stack,
+.s-fields {
+  grid-template-columns: minmax(0, 1fr);
+}
+.s-activity .s-mark {
+  background: var(--s-soft);
+  color: var(--s-muted);
+}
+.s-overview,
+.s-prefs {
+  grid-template-columns: minmax(0, 1.85fr) minmax(310px, 1fr);
+}
+.portfolio-admin .issue-button {
+  --book-width: 100%;
+  pointer-events: none;
+}
+.portfolio-admin .issue-cover :is(b, small) {
+  color: inherit;
+  font-size: 4cqw;
+  line-height: 1.1;
+}
+.portfolio-admin .issue-top {
+  font-size: 3.7cqw;
+}
+.portfolio-admin .issue-bottom small {
+  font-size: 3.7cqw;
+}
+.portfolio-admin .issue-cover {
+  letter-spacing: normal;
+}
+.portfolio-admin .issue-cover small {
+  margin: 0;
+}
+.s-status {
+  justify-self: start;
+  background: var(--s-soft);
+  color: var(--s-muted);
+  padding: 4px 10px;
+  font-size: 12px;
+  line-height: 1.4;
+  text-transform: capitalize;
+  font-weight: 510;
+  border-radius: 30px;
+  gap: 6px;
+}
+.s-status:before {
+  content: '';
+  background: currentColor;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.s-status[data-state='draft'] {
+  background: #f9f0dd;
+  color: #815414;
+}
+[data-mode='dark'] .s-status[data-state='draft'] {
+  background: #3c311e;
+  color: #f1ca85;
+}
+.s-status[data-state='published'] {
+  color: var(--s-green);
+  background: var(--s-sub);
+}
+.portfolio-admin time {
+  font-size: 12px;
+}
+.s-actions :is(a, button) {
+  text-align: left;
+  padding: 12px 6px;
+  border-radius: 8px;
+  width: 100%;
+  font-weight: 495;
+  gap: 12px;
+}
+.s-actions svg {
+  color: var(--s-green);
+}
+.s-actions svg:nth-of-type(2) {
+  margin-left: auto;
+  color: var(--s-muted);
+  width: 16px;
+}
+.s-actions :is(h2, p) {
+  margin-bottom: 12px;
+}
+.s-activity {
+  display: grid;
+  gap: 19px;
+  margin-top: 22px;
+}
+.s-activity li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  font-size: 13px;
+  color: var(--s-muted);
+}
+.s-activity .s-mark {
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+}
+.s-activity .s-mark svg {
+  width: 16px;
+}
+.s-activity small {
+  font-size: 11.5px;
+}
+.s-tools {
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 22px 0;
+}
+.s-search {
+  flex: 1;
+  min-width: 160px;
+}
+.s-search svg.lucide {
+  left: 13px;
+  right: auto;
+  color: var(--s-muted);
+}
+.portfolio-admin :is(input, select, textarea):not([type='checkbox']) {
+  box-sizing: border-box;
+  font-size: 14px;
+  font-weight: 405;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  background-color: var(--s-paper);
+  border: 1px solid var(--s-strong);
+  border-radius: 10px;
+  padding: 10px 12px;
+  line-height: 1.4;
+  color: var(--s-ink);
+}
+.portfolio-admin select {
+  cursor: pointer;
+}
+.portfolio-admin .s-tools select:not([type]) {
+  width: auto;
+  max-width: 210px;
+}
+.portfolio-admin .s-search input[type='search'] {
+  padding-left: 39px;
+}
+.portfolio-admin input::placeholder {
+  color: var(--s-muted);
+}
+.portfolio-admin textarea {
+  resize: vertical;
+  min-height: 86px;
+}
+.portfolio-admin input[type='checkbox'] {
+  appearance: auto;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--s-green);
+  flex: none;
+}
+.s-views {
+  padding: 3px;
+  border: 1px solid var(--s-strong);
+  border-radius: 11px;
+  background: var(--s-paper);
+  gap: 2px;
+}
+.s-views [aria-pressed='true'] {
+  background: var(--s-sub);
+  color: var(--s-green);
+}
+.s-drop {
+  display: grid;
+  place-items: center;
+  gap: 6px;
+  padding: 32px 12px;
+  width: 100%;
+  border-radius: 16px;
+  border: 1px dashed var(--s-strong);
+  background: var(--s-paper);
+}
+.s-drop:hover,
+.s-drop[data-over='true'] {
+  background: var(--s-sub);
+  border-color: var(--s-green);
+}
+.s-drop svg.lucide {
+  width: 28px;
+  height: 28px;
+  color: var(--s-green);
+  margin-bottom: 5px;
+}
+.s-media {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+}
+.s-asset {
+  text-align: left;
+  display: grid;
+  gap: 8px;
+  align-items: center;
+  padding: 14px;
+}
+.s-asset img,
+.s-preview,
+.s-thumb {
+  border-radius: 10px;
+  object-fit: contain;
+  width: 100%;
+  height: 160px;
+  background: var(--s-soft);
+}
+.s-asset img[src$='svg'] {
+  background: #324355;
+}
+.s-asset img[src*='workflow'] {
+  background: #a34328;
+}
+.s-asset span {
+  margin-top: 6px;
+}
+.s-list .s-asset {
+  grid-template-columns: 86px 1fr auto;
+  width: 100%;
+  gap: 20px;
+}
+.s-list .s-asset img {
+  height: 60px;
+}
+.s-preview {
+  height: 220px;
+  margin-bottom: 16px;
+}
+.s-thumb {
+  height: 72px;
+  width: 92px;
+}
+.s-fields {
+  gap: 17px;
+}
+.s-fields label,
+.s-fields legend {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  font-weight: 540;
+  font-size: 13px;
+}
+.s-fields fieldset {
+  min-width: 0;
+}
+.s-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.s-fields label.s-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  min-height: 28px;
+}
+.s-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 9px;
+}
+body:has(.portfolio-admin dialog[open]) {
+  overflow: hidden;
+}
+.portfolio-admin dialog {
+  background: var(--s-paper);
+  color: var(--s-ink);
+  border-radius: 20px;
+  box-shadow: 0 24px 100px #0e0f0c30;
+  border: 1px solid var(--s-rule);
+  padding: 0 var(--s-pad) var(--s-pad);
+  width: min(460px, 94vw);
+  max-width: none;
+  max-height: 90dvh;
+  margin: auto;
+  overscroll-behavior: contain;
+}
+.portfolio-admin dialog::backdrop {
+  background: #12160f70;
+  backdrop-filter: blur(3px);
+}
+.portfolio-admin dialog.s-wide {
+  width: min(690px, 94vw);
+}
+.s-dialogtop,
+.s-footer {
+  background: var(--s-paper);
+  padding: 18px 0;
+  position: sticky;
+  z-index: 1;
+}
+.s-dialogtop {
+  top: 0;
+  border-bottom: 1px solid var(--s-rule);
+  margin-bottom: 18px;
+}
+.s-footer {
+  bottom: 0;
+  padding-bottom: 12px;
+  border-top: 1px solid var(--s-rule);
+  margin: 15px 0 -10px;
+}
+.s-footer .s-row {
+  justify-content: flex-end;
+}
+.s-footer p {
+  margin-bottom: 12px;
+}
+.portfolio-admin dialog :is(input, select, textarea) {
+  scroll-margin-block: 95px;
+}
+.portfolio-admin summary {
+  cursor: pointer;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--s-rule);
+}
+.portfolio-admin pre {
+  font: 12px/1.6 monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 10px;
+  background: var(--s-soft);
+}
+.portfolio-admin dialog.s-drawer {
+  margin: 0 auto 0 0;
+  max-height: 100dvh;
+  height: 100dvh;
+  width: min(320px, 91vw);
+  border-radius: 0;
+  padding: 0;
+  background: var(--s-nav);
+}
+.s-drawer .s-dialogtop {
+  background: var(--s-nav);
+  padding: 12px 20px;
+  margin: 0;
+}
+.s-drawer .s-side {
+  position: static;
+  height: auto;
+  min-height: calc(100% - 62px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .portfolio-admin dialog[open] {
+    animation: portfolio-admin-enter 0.2s ease-out;
+  }
+  .portfolio-admin dialog.s-drawer[open] {
+    animation: portfolio-admin-slide 0.24s ease-out;
+  }
+  @keyframes portfolio-admin-enter {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+  @keyframes portfolio-admin-slide {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+}
+
+@media (max-width: 360px) {
+  .s-btn {
+    padding-inline: 12px;
+  }
+  .portfolio-admin h1 {
+    font-size: 27px;
+  }
+}
+@media (max-height: 530px) {
+  .s-dialogtop,
+  .s-footer {
+    position: static;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-admin * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+.portfolio-admin dialog:not(.s-drawer) {
+  max-height: min(94dvh, calc(var(--available, 100dvh) * 0.94));
+}
+.portfolio-admin dialog[data-short] :is(.s-dialogtop, .s-footer) {
+  position: static;
+}
+.portfolio-admin dialog[data-short] :is(input, textarea, select) {
+  scroll-margin-block: 0;
+}
+@media (max-width: 700px) {
+  .portfolio-admin dialog[data-short] {
+    margin-block: 0;
+    top: 0;
+  }
+}

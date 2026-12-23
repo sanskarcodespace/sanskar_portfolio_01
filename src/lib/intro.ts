@@ -6,7 +6,14 @@ export const bootstrap = `(function () {
   const root = document.documentElement;
   try {
     if (localStorage.getItem('sanskar-theme') === 'dark') root.dataset.theme = 'dark';
+    if (location.pathname.startsWith('/articles/')) {
+      const size = localStorage.getItem('journal:size');
+      if (size === 'small' || size === 'large') root.dataset.readSize = size;
+    }
   } catch {}
+  const initial = document.currentScript?.dataset;
+  if (initial && root.dataset.theme) initial.theme = root.dataset.theme;
+  if (initial && root.dataset.readSize) initial.readSize = root.dataset.readSize;
   if (location.pathname !== '/' || history.state?.doorReturn || matchMedia('(prefers-reduced-motion: reduce)').matches || location.hash) return;
 
   const enter = ${timing.enter * 1000};
