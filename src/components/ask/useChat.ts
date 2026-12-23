@@ -1,3 +1,4 @@
+import { track } from '@/lib/analytics/events';
 import { useEffect, useRef, useState } from 'react';
 import {
   clean,
@@ -112,6 +113,14 @@ export function useChat(article?: string, preview = false) {
     const last = previous.filter((t) => !t.stopped).at(-1);
     const citation = last?.sources?.[0];
     const contextual = !!article || !!citation;
+    const start = performance.now();
+    if (!preview) track({ kind: 'question', first: previous.length === 0 });
+    function report(outcome: Mode | 'error' | 'cancelled', related = contextual) {
+      if (!preview) track({
+        kind: 'answer', outcome, related,
+        ms: Math.min(60000, Math.round(performance.now() - start)),
+      });
+    }
     const questions = previous
       .filter((t) => !t.stopped && (contextual || !t.sources))
       .slice(contextual ? -1 : -historyLimit)
@@ -190,9 +199,11 @@ export function useChat(article?: string, preview = false) {
         update();
       }
       if (!finished || !isTurn(turn)) throw new Error('interrupted');
+      report(turn.mode, contextual || !!turn.sources?.length);
       if (active.current === request && turn.mode === 'groq' && turn.answer.trim())
         setVerifiedAt(Date.now());
     } catch (e) {
+      report(request.signal.aborted ? 'cancelled' : 'error');
       if (active.current === request) {
         setVerifiedAt(0);
         const status = e instanceof Error ? e.message : '';

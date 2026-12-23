@@ -65,3 +65,9 @@ Before future changes, preserve the checkout including untracked source files pr
 No hosted project, Vercel change or payment is needed for this version. The [Supabase pricing page](https://supabase.com/pricing) lists two active Free projects, a 500 MB database, 1 GB file storage, 50,000 monthly active users, 5 GB egress and 5 GB cached egress. Free projects pause after a week of inactivity. Pro starts at US$25 per month. Check current terms again before choosing any service.
 
 A future hosted version would need explicit approval, an HTTPS-only trusted origin and separate server credentials, hardened recovery delivery, reviewed MFA enrolment, shared throttling, retention and backup policies, plus a separate publication and public asset review. This local build deliberately rejects non-loopback administration. The TOTP policy hook alone does not provide an enrolment or challenge interface. Leave require_mfa off until this exists.
+
+## Private analytics
+
+Open `/admin/analytics` as the owner. The test link requires a separate signed-out tab and explicit consent. Only local test traffic is enabled here. The browser uses a daily random ID and tab sessions. The server accepts fixed event fields and stores counters, with hashed receipts for deduplication. On ingestion, receipts older than yesterday and totals outside 180 IST dates are removed. The dashboard also enforces the 180-day window.
+
+For a new local database, apply the migrations, generate a fresh 32-byte random hex value privately and store it as `PORTFOLIO_ANALYTICS_TOKEN` in the ignored development environment. Provision only its SHA-256 digest (hash the hex text) in `journal_private.analytics_keys` with stream `test` through a trusted local database connection. Never use an admin or service key. Leave the production enable flag unset.

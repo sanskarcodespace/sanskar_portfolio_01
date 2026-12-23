@@ -1,5 +1,6 @@
 'use client';
 
+import { track } from '@/lib/analytics/events';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { ColourPortrait } from './ColourPortrait';
 import { showAnchoredDialog } from '../useReadingPosition';
@@ -28,6 +29,7 @@ export function AbilityTrigger() {
     room.style.setProperty('--deal-y', portrait.top + portrait.height / 2 - innerHeight / 2 + 'px');
     trigger.current?.focus({ preventScroll: true });
     showAnchoredDialog(room, trigger.current);
+    track({ kind: 'ability' });
     setOpen(true);
     setFailed(false);
     if (!Collectible) {

@@ -1,5 +1,6 @@
 'use client';
 
+import { track } from '@/lib/analytics/events';
 import { useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useHire } from '../contact/EnquiryProvider';
@@ -135,6 +136,7 @@ export function Launcher({ live }: { live: boolean }) {
     if (!document.querySelector('dialog[open]')) {
       setMinimized(false);
       setVisible(true);
+      track({ kind: 'assistant' });
     }
   }
 

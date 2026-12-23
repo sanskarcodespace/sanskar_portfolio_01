@@ -1,0 +1,39 @@
+.ss-opt,
+.ss-opt-out {
+  position: fixed;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  left: 14px;
+  z-index: 110;
+  background: #202b26;
+  color: #fffefa;
+  padding: 18px;
+  border-radius: 18px;
+  box-shadow: 0 4px 24px #0002;
+  font:
+    500 14px/1.5 var(--onest),
+    sans-serif;
+  max-width: min(365px, 100% - 28px);
+}
+.ss-opt p {
+  margin: 6px 0 14px;
+  color: #e2e9e4;
+}
+.ss-opt div {
+  display: flex;
+  gap: 10px;
+}
+.ss-opt button,
+.ss-opt-out {
+  border: 1px solid #86988c;
+  border-radius: 22px;
+  padding: 9px 14px;
+  cursor: pointer;
+}
+.ss-opt button {
+  flex: 1;
+  color: inherit;
+}
+.ss-opt-out {
+  padding: 6px 10px;
+  font-size: 12px;
+}

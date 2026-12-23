@@ -1,5 +1,6 @@
 'use client';
 
+import { track } from '@/lib/analytics/events';
 import Link from 'next/link';
 import { animate, cubicInOut } from '@/lib/motion';
 import { useRouter } from 'next/navigation';
@@ -227,6 +228,7 @@ export function Gallery() {
   function enter(i: number) {
     if (phase !== 'idle' || destination.current) return;
     const slug = projects[i].slug;
+    track({ kind: 'door', project: slug });
     const sectionTop = section.current!.getBoundingClientRect().top;
     setArrival('shown');
     const move = () => {

@@ -1,3 +1,5 @@
+import { Analytics } from '@/components/Analytics';
+import { stream } from '@/lib/analytics/server';
 import { Launcher } from '@/components/ask/Launcher';
 import { providerEnabled } from '@/lib/ask/access';
 import { owner } from '@/lib/portfolio-admin/server';
@@ -17,6 +19,7 @@ const onest = localFont({
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const nonce = (await headers()).get('x-nonce') ?? undefined;
   const account=await owner();
+  const analytics = !account && stream((await headers()).get('host'));
   return (
     <html
       lang="en"
@@ -26,6 +29,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     >
       <body>
         <PageBootstrap nonce={nonce} />
+        {analytics && <Analytics mode={analytics} />}
         {account&&<PrivateSession expires={account.expires}/>}
         <EnquiryProvider>
           {children}

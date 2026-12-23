@@ -1,4 +1,5 @@
 'use client';
+import dynamic from 'next/dynamic';
 import { useEffect, useState, useRef } from 'react';
 import {
   ArrowUpRight,
@@ -14,6 +15,7 @@ import {
   FolderOpen,
   Images,
   LayoutDashboard,
+  ChartNoAxesCombined,
   LogOut,
   Menu,
   Moon,
@@ -32,8 +34,11 @@ import { Welcome } from './Welcome';
 import { Overview, Articles, Categories, Library } from './Collections';
 import { Editor, Preferences } from './Editor';
 
+const AnalyticsDashboard = dynamic(() => import('./insights/AnalyticsDashboard'));
+
 const nav: Record<Screen, [string, LucideIcon]> = {
   dashboard: ['Overview', LayoutDashboard],
+  analytics: ['Analytics', ChartNoAxesCombined],
   articles: ['All Articles', Files],
   drafts: ['Drafts', FilePenLine],
   categories: ['Categories', FolderOpen],
@@ -42,6 +47,7 @@ const nav: Record<Screen, [string, LucideIcon]> = {
 };
 const descriptions: Record<Screen, string> = {
   dashboard: "Here's what's happening with your journal.",
+  analytics: 'Understand how visitors read, explore and get in touch.',
   articles: 'Browse every volume of your journal.',
   drafts: 'Pick up where you left off. Only you can see these drafts.',
   media: 'Manage journal artwork and private uploads.',
@@ -358,6 +364,7 @@ export function PortfolioAdmin({
       <nav aria-label="Portfolio admin navigation">
         <small>Workspace</small>
         {link('dashboard')}
+        {link('analytics')}
         <small>Content</small>
         {link('articles')}
         {link('drafts')}
@@ -501,7 +508,7 @@ export function PortfolioAdmin({
                   <h1>{label}</h1>
                   <p>{descriptions[screen]}</p>
                 </div>
-                {screen !== 'settings' && (
+                {screen !== 'settings' && screen !== 'analytics' && (
                   <button
                     className="s-btn s-solid"
                     onClick={() =>
@@ -523,6 +530,8 @@ export function PortfolioAdmin({
             {!panel && error && screen !== 'settings' && <p role="alert">{error}</p>}
             {screen === 'dashboard' ? (
               <Overview />
+            ) : screen === 'analytics' ? (
+              <AnalyticsDashboard />
             ) : screen === 'articles' || screen === 'drafts' ? (
               <Articles drafts={screen === 'drafts'} />
             ) : screen === 'categories' ? (

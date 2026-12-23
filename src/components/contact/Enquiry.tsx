@@ -1,5 +1,6 @@
 'use client';
 
+import { track } from '@/lib/analytics/events';
 import { useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { first, flows, validate, makeDraft, type Category, type Answers } from '@/lib/enquiry';
 import { profile } from '@/lib/profile';
@@ -10,6 +11,7 @@ function Review({ draft, edit }: { draft: ReturnType<typeof makeDraft>; edit: ()
   async function copy() {
     try {
       await navigator.clipboard.writeText(draft.body);
+      track({ kind: 'copy' });
       setNotice('Message copied. Paste it into your email app to send it.');
     } catch {
       if (!message.current) return;
@@ -109,12 +111,19 @@ export function Enquiry({
     setErrors({});
     setIndex(to);
   }
+  const started = useRef(false);
+  function begin() {
+    if (!started.current) track({ kind: 'enquiry' });
+    started.current = true;
+  }
   function change(id: string, value: string) {
+    begin();
     setAnswers((current) => ({ ...current, [id]: value }));
     if (errors[id]) setErrors((current) => ({ ...current, [id]: '' }));
   }
   function pick(value: string) {
     if (!choice) return;
+    begin();
     if (index === 0) setCategory(value as Category);
     else if (choice.multiple)
       setServices((current) =>
@@ -146,7 +155,10 @@ export function Enquiry({
         field?.focus({ preventScroll: true });
         field?.scrollIntoView({ block: 'center', behavior: 'instant' });
       });
-    } else go(index + 1);
+    } else {
+      if (index === last) track({ kind: 'draft' });
+      go(index + 1);
+    }
   }
 
   return (
@@ -266,7 +278,7 @@ export function Enquiry({
           <span>Nothing is sent here.</span>
         )}
         {review ? (
-          <a className="pill primary" href={review.href}>
+          <a className="pill primary" href={review.href} onClick={() => track({ kind: 'email' })}>
             Open email app{' '}
             <span className="disc" aria-hidden="true">
               ↗

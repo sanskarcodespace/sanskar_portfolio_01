@@ -1,5 +1,6 @@
 'use client';
 
+import { track } from '@/lib/analytics/events';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { AskSelection } from './AskSelection';
 import { ThemeCord } from '../ThemeCord';
@@ -82,6 +83,7 @@ function Share({ draft, canonical, title }: Pick<Props, 'draft' | 'canonical' | 
         onClick={async () => {
           try {
             await navigator.clipboard.writeText(url);
+            if (!draft) track({ kind: 'share' });
             setMessage('✓ Link copied');
           } catch {
             setManual(true);
@@ -102,7 +104,7 @@ function Share({ draft, canonical, title }: Pick<Props, 'draft' | 'canonical' | 
             {name}
           </button>
         ) : (
-          <a href={href} key={name} target="_blank" rel="noreferrer">
+          <a data-share="" onClick={() => track({ kind: 'share' })} href={href} key={name} target="_blank" rel="noreferrer">
             {name} ↗
           </a>
         ),
@@ -113,6 +115,7 @@ function Share({ draft, canonical, title }: Pick<Props, 'draft' | 'canonical' | 
           onClick={async () => {
             try {
               await navigator.share({ title, url });
+              track({ kind: 'share' });
             } catch (e) {
               if ((e as Error).name !== 'AbortError')
                 setMessage('Sharing unavailable. Copy the link instead.');
@@ -179,6 +182,7 @@ function useProgress(slug: string) {
         else localStorage.removeItem(key);
       } catch {}
     };
+    let reachedEnd = false;
     function measure() {
       raf = 0;
       const h = header.getBoundingClientRect().bottom;
@@ -192,6 +196,10 @@ function useProgress(slug: string) {
         sections[0];
       const rect = current.getBoundingClientRect();
       setActive(current.id);
+      if (!reachedEnd && progress >= 0.999 && box.height > 0) {
+        track({ kind: 'complete' });
+        reachedEnd = true;
+      }
       bar.style.transform = 'scaleX(' + progress + ')';
       bar.setAttribute('aria-valuenow', String(Math.round(100 * progress)));
       header.toggleAttribute('data-read', scrollY > innerHeight * 0.6);
@@ -435,6 +443,7 @@ export function Reading({
               setMenu(null);
               try {
                 const added = toggleBookmark(slug);
+                if (added) track({ kind: 'bookmark' });
                 setSaved(added);
                 setNotice(added ? 'Saved in this browser on this device.' : 'Bookmark removed.');
               } catch {

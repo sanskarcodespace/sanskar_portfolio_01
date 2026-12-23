@@ -1,5 +1,6 @@
 'use client';
 
+import { track } from '@/lib/analytics/events';
 import { createContext, useContext, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { focusNavigation, showAnchoredDialog } from '../useReadingPosition';
 // Keep the small sheet stylesheet with the shell. A late stylesheet can
@@ -130,7 +131,10 @@ export function useHire() {
 export function EnquiryProvider({ children }: { children: ReactNode }) {
   const [entry, setEntry] = useState<'all' | 'project' | null>(null);
   return (
-    <Open.Provider value={(project) => setEntry(project ? 'project' : 'all')}>
+    <Open.Provider value={(project) => {
+      track({ kind: 'hire' });
+      setEntry(project ? 'project' : 'all');
+    }}>
       {children}
       {entry && <EnquiryDialog project={entry === 'project'} dismiss={() => setEntry(null)} />}
     </Open.Provider>
