@@ -1,0 +1,358 @@
+.si {
+  --si-gold: #c38b42;
+  --si-blue: #7e9ab0;
+  container: si/inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-gap);
+  font-size: 14px;
+}
+.si .s-box {
+  padding: clamp(18px, 2cqw, 26px);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.si :is(h2, h3, p, small) {
+  margin: 0;
+}
+.si h2 {
+  font-size: 18px;
+  letter-spacing: -0.03em;
+}
+.si h3 {
+  font-size: 18px;
+  line-height: 1.4;
+  font-weight: 560;
+  letter-spacing: -0.025em;
+}
+.si small,
+.si p {
+  color: var(--s-muted);
+  line-height: 1.55;
+}
+.si small {
+  font-size: 12px;
+}
+.si a {
+  color: var(--s-green);
+  font-weight: 560;
+}
+.si a:hover {
+  text-decoration: underline;
+}
+.si-row,
+.si-tabs,
+.si-pills,
+.si-key,
+.si-search label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.si-row {
+  justify-content: space-between;
+}
+.si-tabs {
+  gap: 3px;
+  border: 1px solid var(--s-rule);
+  border-radius: 12px;
+  padding: 4px;
+  background: var(--s-paper);
+}
+.si-tabs button,
+.si-mix button:not(.si-dial) {
+  font-size: 13px;
+  color: var(--s-muted);
+  border-radius: 8px;
+  min-height: 36px;
+  padding: 6px 12px;
+  font-weight: 530;
+}
+.si :is(.si-tabs, .si-bars, .si-mix) button:is(:hover, [aria-pressed='true']) {
+  color: var(--s-green);
+  background-color: var(--s-sub);
+}
+.si-charts,
+.si-grid,
+.si-actions {
+  display: grid;
+  gap: var(--s-gap);
+  grid-template-columns: 1.15fr 1fr;
+}
+.si-charts > .s-box {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+.si-bars button {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 130px 1fr 24px;
+  text-align: left;
+  font-size: 13px;
+  align-items: center;
+  min-height: 33px;
+  border-radius: 6px;
+  padding-inline: 4px;
+}
+.si-bars b {
+  text-align: right;
+  font-weight: 560;
+}
+.si-bars i {
+  display: block;
+  background: var(--s-soft);
+  height: 9px;
+  border-radius: 3px;
+}
+.si-bars i i {
+  background: var(--sky);
+}
+.si-bars i i i {
+  background: var(--s-green);
+}
+.si-key {
+  gap: 16px;
+  color: var(--s-muted);
+  font-size: 12px;
+}
+.si-key span:before,
+.si-mix i {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  background: var(--s-green);
+  border-radius: 3px;
+  margin-right: 7px;
+}
+.si-key span + span:before {
+  background: var(--sky);
+}
+.si-mix {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.si-mix > div {
+  flex: 1;
+  min-width: 138px;
+}
+.si-mix button:not(.si-dial) {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  width: 100%;
+  padding-inline: 7px;
+}
+.si-mix b {
+  margin-left: auto;
+  color: var(--s-ink);
+}
+.si-mix button:nth-child(2) i {
+  background: var(--si-gold);
+}
+.si-mix button:nth-child(3) i {
+  background: var(--si-blue);
+}
+.si-dial {
+  width: clamp(134px, 15cqw, 172px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  flex: none;
+}
+.si-dial span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  background: var(--s-paper);
+  color: var(--s-muted);
+  font-size: 12px;
+  width: 77%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.si-dial strong {
+  font-size: 33px;
+  line-height: 1.1;
+  font-weight: 550;
+  color: var(--s-ink);
+  letter-spacing: -0.05em;
+}
+.si-search.s-box {
+  padding: 10px 18px;
+}
+.si-search input[type='search'] {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  padding: 0;
+  box-shadow: none;
+}
+.si-search label {
+  flex-wrap: nowrap;
+  color: var(--s-muted);
+}
+.si-search > div,
+.si-words,
+.si-actions .s-box,
+.si-idea,
+.si-connect,
+.si-report {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 11px;
+}
+.si-search > div {
+  padding-block: 12px;
+}
+.si-grid,
+.si-actions {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 295px), 1fr));
+}
+.si-idea .si-row,
+.si-idea details,
+.si-words,
+.si-report div {
+  width: 100%;
+}
+.si-idea details,
+.si-words button {
+  margin-top: auto;
+}
+.si-idea summary,
+.si-words button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  border-top: 1px solid var(--s-rule);
+  color: var(--s-green);
+  font-weight: 540;
+  font-size: 13px;
+}
+.si-idea details[open] summary svg {
+  transform: rotate(90deg);
+}
+.si-words button {
+  width: 100%;
+  padding-block: 7px;
+}
+.si-words button:hover {
+  text-decoration: underline;
+}
+.si-words {
+  gap: 7px;
+  padding: 8px 0 12px;
+}
+.si-pills {
+  gap: 5px;
+}
+.si-tag,
+.si-pills span {
+  background: var(--s-sub);
+  color: var(--s-green);
+  border-radius: 7px;
+  padding: 5px 8px;
+  font-size: 12px;
+}
+.si-tag[data-kind='Update'] {
+  background: var(--s-soft);
+  color: var(--s-muted);
+}
+.si-tag[data-kind='Trending'] {
+  background: var(--mist);
+  color: var(--s-ink);
+}
+.si .si-connect {
+  align-items: center;
+  padding: 60px 24px;
+  text-align: center;
+}
+.si-connect p {
+  max-width: 56ch;
+}
+.si-connect > svg {
+  width: 30px;
+  height: 30px;
+  color: var(--s-green);
+}
+.si-scroll {
+  overflow: auto;
+}
+.si table {
+  width: 100%;
+  font-size: 13px;
+  border-collapse: collapse;
+  text-align: right;
+}
+.si td,
+.si th {
+  border-bottom: 1px solid var(--s-rule);
+  padding: 12px 8px;
+  min-width: 90px;
+}
+.si :is(td, th):first-child {
+  min-width: 210px;
+  text-align: left;
+}
+@container si (max-width:760px) {
+  .si-charts {
+    grid-template-columns: 1fr;
+  }
+  .si-top .si-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+  .si-top .si-tabs button {
+    padding: 5px 3px;
+    font-size: 12px;
+  }
+  .si-top > .s-btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .si-bars button {
+    font-size: 12px;
+    grid-template-columns: 115px 1fr 23px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .si-bars i i {
+    animation: si-fill 0.42s ease-out;
+    transform-origin: left;
+  }
+  .si-grid,
+  .si-actions,
+  .si-connect {
+    animation: si-in 0.22s ease-out;
+  }
+  .si-dial {
+    transition: transform 0.22s;
+  }
+  .si-dial:hover {
+    transform: scale(1.035);
+  }
+}
+@keyframes si-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes si-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}

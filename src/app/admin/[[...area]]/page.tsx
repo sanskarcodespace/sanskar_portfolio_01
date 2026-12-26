@@ -9,7 +9,7 @@ export default async function AdminPage({ params }: { params: Promise<{ area?: s
   const screen = area[0] ?? 'dashboard';
   if (
     area.length > 1 ||
-    !['dashboard', 'analytics', 'automation', 'articles', 'drafts', 'categories', 'media', 'settings'].includes(screen)
+    !['dashboard', 'analytics', 'seo', 'automation', 'articles', 'drafts', 'categories', 'media', 'settings'].includes(screen)
   )
     notFound();
   const account = await owner();

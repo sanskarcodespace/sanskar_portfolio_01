@@ -346,6 +346,15 @@ export default function Automation() {
   }, []);
   useEffect(() => {
     select(location.hash.slice(1));
+    try {
+      const raw = sessionStorage.getItem('portfolio:seo-brief');
+      if (raw) {
+        sessionStorage.removeItem('portfolio:seo-brief');
+        const { topic, keyword } = JSON.parse(raw);
+        if (typeof topic === 'string' && typeof keyword === 'string')
+          update((v) => ({ ...v, topic: topic.slice(0, 104), keyword: keyword.slice(0, 80) }));
+      }
+    } catch {}
     void load();
   }, [load]);
   const active = state?.runs.find((r) => !r.finished_at && !expired(r));

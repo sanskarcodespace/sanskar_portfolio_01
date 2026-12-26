@@ -36,6 +36,10 @@ export type Idea = {
   secondary: string;
   url: string;
   live?: boolean;
+  source?: string;
+  kind?: 'Trending' | 'Update' | 'Evergreen';
+  published?: string;
+  by?: string;
 };
 export const seeds: Idea[] = [
   [
@@ -85,7 +89,7 @@ export const areas = [
   /web\b|browser|next\.?js|css|html|javascript|http|react\b|accessib|सुलभ/i,
   /\b(?:ai|llm|gpt|claude|agents?|inference|models?|groq)\b|machine learning|artificial intelligence|एआई/i,
   /automation|automate|n8n|workflow|webhook|ऑटोमेशन/i,
-  /freelanc|client|agency|handover|फ्रीलांस/i,
+  /freelanc|client work|client project|agency|handover|फ्रीलांस/i,
   /typescript|python|rust\b|programming|code\b|compiler|database|function|postgres|कोड/i,
   /quantum|qubit|क्वांटम/i,
 ];

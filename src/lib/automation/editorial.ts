@@ -17,6 +17,8 @@ import type { AdminData } from '@/lib/portfolio-admin/types';
 import { allRows } from '@/lib/portfolio-admin/data';
 import { areaOf, intent, terms, overlaps, norm, linksFor } from './planning';
 import type { Source } from './model';
+import { compareClaim, type Claim } from './evidence';
+import { relatedArticles } from './intelligence';
 
 export type Change = {
   field: 'body' | 'subtitle' | 'seo_title' | 'seo_description' | 'slug';
@@ -37,6 +39,9 @@ export type Quality = {
   references: Source[];
   eligible: { index: number; label: string }[];
   tips: string[];
+  claims: Claim[];
+  links: { href: string; label: string; context: string }[];
+  freshness: string;
 };
 export const digest = (s: string) => createHash('sha256').update(s).digest('hex');
 const split = (s: string) => s.split(/(?<=[.!?।])\s+/u).filter(Boolean);
@@ -124,16 +129,38 @@ export async function voice(db: DB, data: AdminData, library?: Snapshot[]) {
   );
 }
 function profileFrom(contents: Snapshot['content'][]) {
-  const prose = contents.flatMap((c) => inspectBody(c.rich || {}).prose).filter((p) => words(p).length > 3);
+  const prose = contents
+    .flatMap((c) =>
+      c.rich
+        ? inspectBody(c.rich).prose
+        : [
+            c.opening,
+            ...c.chapters.flatMap((ch) => ch.blocks.filter((b): b is string => typeof b === 'string')),
+          ],
+    )
+    .filter((p) => p && words(p).length > 3);
   const lines = prose.flatMap(split);
   if (!lines.length) return '';
   return (
-    'From approved writing only · ' +
+    'Approved writing · ' +
+    contents.length +
+    ' article' +
+    (contents.length === 1 ? '' : 's') +
+    ' · ' +
     Math.round(prose.map(words).flat().length / lines.length) +
     ' words per sentence, ' +
     (lines.length / prose.length).toFixed(1) +
     ' sentences per paragraph, ' +
-    (lines.some((s) => /you\b|आप|aap/i.test(s)) ? 'direct address' : 'neutral address') +
+    (lines.filter((s) => /\byou\b|आप|aap/i.test(s)).length >= lines.length * 0.1
+      ? 'direct address'
+      : 'neutral address') +
+    (lines.filter((l) => words(l).length <= 8).length >= lines.length * 0.25
+      ? ', frequent short sentences'
+      : ', mostly developed sentences') +
+    (lines.filter((l) => l.endsWith('?')).length >= lines.length * 0.1
+      ? ', questions used to guide the reader'
+      : '') +
+    (prose.some((p) => /for example|for instance|उदाहरण|misaal/i.test(p)) ? ', concrete examples' : '') +
     '.'
   );
 }
@@ -190,6 +217,7 @@ export async function inspect(
       sources,
       data.categories.map((c) => c.name),
       profile,
+      new Date().toISOString().slice(0, 10),
     ]),
   );
   const hit = cache.get(key);
@@ -236,6 +264,18 @@ export async function inspect(
     references: sources,
     eligible: [],
     tips: [],
+    claims: [],
+    links: [],
+    freshness: record
+      ? 'Last saved ' +
+        new Date(record.updated_at).toLocaleDateString('en-IN', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+          timeZone: 'Asia/Kolkata',
+        }) +
+        ' · Review dates, package versions and live links before publishing.'
+      : 'Check all version-specific references before release.',
   };
   const check = (name: string, rule: string) => {
     const issues: string[] = [];
@@ -370,20 +410,23 @@ export async function inspect(
         )
       )
         continue;
-      const quote = norm(s);
-      if (quote.length > 18 && known.some((k) => norm(k.extract).includes(quote))) continue;
-      const near = known.find((k) => terms(s).filter((x) => terms(k.extract).includes(x)).length >= 2);
+      const claim = {
+        where,
+        text: s.slice(0, 500),
+        citations: attached.slice(0, 8),
+        personal: firstPerson.test(s),
+      };
+      if (q.claims.length < 20) q.claims.push(claim);
+      const result = compareClaim(claim, known);
+      if (result.status === 'Matching sentence') continue;
       evidence(
         where +
           ' · ' +
-          (!attached.length
-            ? 'Missing citation'
-            : near
-              ? 'Related wording in ' + near.title + ' only. Confirm the meaning'
-              : 'No direct support in retrieved extracts') +
-          ' for “' +
+          (!attached.length && !claim.personal ? 'Missing citation. ' : '') +
+          result.guidance +
+          ' “' +
           s.slice(0, 78) +
-          '”.',
+          '”',
       );
     }
     if (
@@ -519,17 +562,42 @@ export async function inspect(
   const internal = [...new Set([...body.links, ...d.links.map((l) => l.href)])].filter(
     (u) => u.startsWith('/') || u.startsWith(origin + '/'),
   );
-  const related = other.find(
-    (a) => a.status === 'published' && terms(topic).some((w) => terms(a.title).includes(w)),
-  );
+  const editions = library
+    ? []
+    : await allRows<{ article_id: string; slug: string; header: Snapshot }>((i, j) =>
+        db
+          .from('journal_editions')
+          .select('article_id,slug,header')
+          .neq('article_id', id)
+          .order('article_id')
+          .range(i, j),
+      );
+  const live = editions.map((e) => ({ ...e.header, id: e.article_id, slug: e.slug }));
+  const related = relatedArticles([topic, ...body.headings.map((h) => h.text)].join(' '), live).slice(0, 3);
+  for (const { a, shared } of related) {
+    const href = '/articles/' + a.slug;
+    if (!internal.includes(href))
+      q.links.push({
+        label: a.title,
+        href,
+        context: 'Shared topic · ' + (shared.join(', ') || a.design?.focus || a.title),
+      });
+  }
+  for (const project of linksFor(topic + ' ' + body.headings.map((h) => h.text).join(' '))) {
+    if (!internal.includes(project.href))
+      q.links.push({
+        ...project,
+        context:
+          'Relevant project · ' +
+          (body.headings.find((h) => linksFor(h.text).some((p) => p.href === project.href))?.text || focus),
+      });
+  }
   if (!internal.length) links('Add a relevant case study or published reading link.');
   for (const u of internal) {
     const slug = new URL(u, origin).pathname.split('/articles/')[1];
-    if (slug && !other.some((a) => a.slug === slug && a.status === 'published'))
+    if (slug && !library && !live.some((a) => a.slug === slug))
       links('Check this private, self-referencing or missing link · ' + u);
   }
-  if (related) q.tips.push('Related article · /articles/' + related.slug);
-  for (const p of linksFor(topic)) if (!internal.includes(p.href)) q.tips.push('Related project · ' + p.href);
   if (category) q.tips.push('Reference to check · ' + category.url);
 
   if (cache.size >= 40) cache.delete(cache.keys().next().value!);

@@ -6,6 +6,14 @@ import type { Quality, Change } from '@/lib/automation/editorial';
 import type { Draft, Saved } from '@/lib/journal/document';
 import { plain } from '@/lib/journal/document';
 import { send } from '../client';
+import {
+  actionFor,
+  Perspective,
+  Evidence,
+  ShareReview,
+  type Preview,
+  type Verification,
+} from './EditorialTools';
 import './quality.css';
 
 type Props = {
@@ -33,6 +41,8 @@ export function QualityPanel({ record, draft, editorRef, waiting, update, histor
   const [which, select] = useState<number>(),
     [section, choose] = useState(0),
     [confirm, ask] = useState(false);
+  const [preview, share] = useState<Preview>(),
+    [evidence, verified] = useState<Verification>();
   const revision = record?.updated_at,
     id = record?.id;
   const abort = useRef<AbortController | null>(null);
@@ -40,18 +50,30 @@ export function QualityPanel({ record, draft, editorRef, waiting, update, histor
   const ready = !waiting && revision && report?.revision === revision && !busy;
   const paragraphs = q?.eligible ?? [];
   const index = paragraphs.find((x) => x.index === which)?.index ?? paragraphs[0]?.index;
-  async function review(action: 'inspect' | 'improve', target?: number) {
+  async function review(
+    action: 'inspect' | 'verify' | 'prepare' | 'improve',
+    target?: number,
+    selection?: number[],
+  ) {
     abort.current?.abort();
     const controller = new AbortController();
     abort.current = controller;
     lock(true);
+    if (action !== 'inspect') say('');
+    share(undefined);
     fail('');
     try {
       const res = await fetch('/api/admin/quality', {
         method: 'POST',
         signal: controller.signal,
         headers: { 'Content-Type': 'application/json', 'X-Portfolio-Admin': '1' },
-        body: JSON.stringify({ id, revision, action, index: target }),
+        body: JSON.stringify({
+          id,
+          revision,
+          action,
+          index: target,
+          ...(selection ? { paragraphs: selection, confirmation: preview?.confirmation, consent: true } : {}),
+        }),
       });
       const v = await res.json();
       if (controller.signal.aborted) return;
@@ -59,6 +81,18 @@ export function QualityPanel({ record, draft, editorRef, waiting, update, histor
       if (action === 'inspect') {
         set({ ...v, revision });
         return;
+      }
+      if (action === 'verify') {
+        verified(v);
+        return;
+      }
+      if (v.confirmation) {
+        share({ ...v, target });
+        return;
+      }
+      if (selection && preview) {
+        v.changes.push(...preview.cachedChanges);
+        v.remaining += preview.remaining;
       }
       show((prev) =>
         [...v.changes, ...prev.filter((x) => !v.changes.some((c: Change) => key(x) === key(c)))].slice(0, 60),
@@ -75,6 +109,8 @@ export function QualityPanel({ record, draft, editorRef, waiting, update, histor
     }
   }
   useEffect(() => {
+    if (waiting || report?.revision !== revision) verified(undefined);
+    if (waiting) share(undefined);
     if (!waiting && id) void review('inspect');
     return () => abort.current?.abort();
   }, [waiting, id, revision, retry]);
@@ -176,6 +212,9 @@ export function QualityPanel({ record, draft, editorRef, waiting, update, histor
                   <span>{c.issues.length || 'Clear'}</span>
                 </summary>
                 <small>{c.rule}</small>
+                <p>
+                  <b>Next step</b> · {actionFor(c.name)}
+                </p>
                 {c.issues.map((s, i) => (
                   <p key={i}>{s}</p>
                 ))}
@@ -183,14 +222,30 @@ export function QualityPanel({ record, draft, editorRef, waiting, update, histor
             ))}
           </div>
           <small>Editorial checks only. A clear result still needs your review.</small>
-          <div className="q-call">
-            <b>Your perspective</b>
-            <p>{q.question}</p>
-            <small>
-              {q.profile ||
-                'Style adapts after the first approved article. Until then, the editor follows your draft.'}
-            </small>
-          </div>
+          <small>
+            {q.profile || 'Style adapts after the first approved article. No private samples are shared.'}
+          </small>
+          <Perspective
+            q={q}
+            ready={!!ready}
+            insert={(lines) => {
+              const body = {
+                ...draft.body,
+                content: [
+                  ...(draft.body.content || []),
+                  {
+                    type: 'callout',
+                    attrs: { styleName: 'note' },
+                    content: lines.map((text) => ({ type: 'paragraph', content: [{ type: 'text', text }] })),
+                  },
+                ],
+              };
+              editorRef.current?.commands.setContent(body, { emitUpdate: false });
+              update({ body });
+            }}
+          />
+          <Evidence q={q} ready={!!ready} result={evidence} compare={() => review('verify')} />
+          <small>{q.freshness}</small>
           <details>
             <summary>
               Search intent & references <ArrowUpRight />
@@ -199,6 +254,21 @@ export function QualityPanel({ record, draft, editorRef, waiting, update, histor
               {q.intent} · {q.primary}
             </p>
             <small>Related phrases · {q.secondary.join(' · ') || 'Add descriptive headings.'}</small>
+            {q.links.map((link) => (
+              <div key={link.href} className="q-evidence">
+                <b>{link.label}</b>
+                <p>{link.context}</p>
+                <button
+                  className="s-btn"
+                  disabled={
+                    !ready || draft.links.length >= 20 || draft.links.some((l) => l.href === link.href)
+                  }
+                  onClick={() => update({ links: [...draft.links, { href: link.href, label: link.label }] })}
+                >
+                  Add reading link
+                </button>
+              </div>
+            ))}
             {q.tips.map((t) => (
               <p key={t}>{t}</p>
             ))}
@@ -215,12 +285,18 @@ export function QualityPanel({ record, draft, editorRef, waiting, update, histor
               Open SEO
             </button>
           </details>
-          {report?.enabled ? (
+          {preview && ready ? (
+            <ShareReview
+              preview={preview}
+              cancel={() => share(undefined)}
+              submit={(indices) => review('improve', preview.target, indices)}
+            />
+          ) : report?.enabled ? (
             <div className="q-edit">
               <button
                 className="s-btn s-solid"
                 disabled={!ready || index === undefined}
-                onClick={() => review('improve')}
+                onClick={() => review('prepare')}
               >
                 <Sparkles />
                 Improve Entire Article
@@ -243,17 +319,17 @@ export function QualityPanel({ record, draft, editorRef, waiting, update, histor
               <button
                 className="s-btn"
                 disabled={!ready || index === undefined}
-                onClick={() => review('improve', index)}
+                onClick={() => review('prepare', index)}
               >
                 Improve Selected Paragraph
               </button>
               <small>
-                Only eligible, changed plain paragraphs go to Groq. Personal claims, figures, formatted text
-                and citations stay local.
+                Local checks run first. Review the exact passages before sharing with Groq. Figures, marked
+                text and detected personal claims stay local.
               </small>
             </div>
           ) : (
-            <small>Local checks only. Groq editing is available on generated articles when configured.</small>
+            <small>Local checks only. Configure Groq to request edits.</small>
           )}
           {note && <p role="status">{note}</p>}
           <div className="s-between">

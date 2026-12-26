@@ -1,4 +1,5 @@
 'use client';
+import { kindOf, originOf } from '@/lib/automation/intelligence';
 import { useState } from 'react';
 import { CalendarDays, Compass, Settings2, ArrowDownRight } from 'lucide-react';
 import { intent, overlaps, istInput, seeds, type Controls, type Plan } from '@/lib/automation/planning';
@@ -237,17 +238,13 @@ export function Planner({
             </button>
             <small>
               {c.researched_at
-                ? 'Hacker News front page · ' +
-                  time(c.researched_at) +
-                  ' IST · ' +
-                  c.topics.length +
-                  ' matches'
+                ? 'Research snapshot · ' + time(c.researched_at) + ' IST · ' + c.topics.length + ' matches'
                 : 'Evergreen ideas available offline'}
             </small>
           </div>
           <small>
-            Front-page stories reflect community interest at the time checked. Use the links to verify
-            context. Keywords and intent are editorial suggestions.
+            Trending ideas come from community lists. Feed updates and evergreen ideas have separate labels.{' '}
+            <a href="/admin/seo">Explore keyword clusters ↗</a>
           </small>
           <div className="plan-grid">
             {[...c.topics, ...seeds].map((i) => {
@@ -258,7 +255,8 @@ export function Planner({
               return (
                 <article key={i.url}>
                   <small>
-                    {i.live ? 'Front page' : 'Evergreen'} · {i.area}
+                    {kindOf(i)} · {i.area} · {originOf(i)}
+                    {i.by ? ' · ' + i.by : ''}
                   </small>
                   <h3>{i.topic}</h3>
                   <p>

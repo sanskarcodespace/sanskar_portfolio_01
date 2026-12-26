@@ -65,7 +65,7 @@ export type AdminData = {
   settings: Settings;
   activity: EventRow[];
 };
-export type Screen = 'dashboard' | 'analytics' | 'automation' | 'articles' | 'drafts' | 'media' | 'categories' | 'settings';
+export type Screen = 'dashboard' | 'analytics' | 'seo' | 'automation' | 'articles' | 'drafts' | 'media' | 'categories' | 'settings';
 export function imagePath(asset?: Media) {
   return asset?.public_path || (asset ? '/api/admin/media/' + asset.id : '');
 }
