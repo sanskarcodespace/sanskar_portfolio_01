@@ -1,0 +1,269 @@
+.au,
+.au-stack,
+.au-form,
+.au-review,
+.au-queue,
+.au-log {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-gap);
+  min-width: 0;
+  align-content: start;
+}
+.au {
+  container: automation / inline-size;
+}
+.au
+  :is(.au-banner, .au-row, .au-queue button, .au-log article, .au-check, .au-status, summary, h2, .au-regen) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.au :is(.au-banner, .au-queue button, .au-log article, summary) {
+  justify-content: space-between;
+}
+.au-columns {
+  display: grid;
+  gap: var(--s-gap);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+}
+.au .s-box {
+  padding: clamp(16px, 2cqw, 26px);
+}
+.au .au-banner {
+  padding-block: 15px;
+}
+.au-banner .au-row {
+  gap: 12px;
+}
+.au-mark,
+.au-badge,
+.au-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--s-sub);
+  color: var(--s-green);
+}
+.au-mark {
+  width: 44px;
+  aspect-ratio: 1;
+  border-radius: 14px;
+}
+.au .au-mark svg {
+  width: 23px;
+  height: 23px;
+}
+.au h2,
+.au h3,
+.au p,
+.au small {
+  margin: 0;
+}
+.au .au-stack h2 {
+  font-size: 20px;
+}
+.au h3 {
+  font-size: 14px;
+  font-weight: 590;
+  letter-spacing: -0.02em;
+  margin-top: 12px;
+}
+.au .au-status {
+  padding: 10px 14px;
+  border-radius: 12px;
+  color: var(--s-green);
+}
+.au-status svg {
+  animation: au-turn 1.4s linear infinite;
+}
+@keyframes au-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .au-status svg {
+    animation: none;
+  }
+}
+.au-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.au label:not(.au-check) {
+  display: grid;
+  gap: 7px;
+  font-weight: 520;
+  font-size: 13px;
+  min-width: 0;
+}
+.au label.au-check {
+  gap: 8px;
+  cursor: pointer;
+}
+.au-check input {
+  accent-color: var(--s-green);
+  width: 17px;
+  height: 17px;
+}
+.au .au-form small {
+  margin-top: -10px;
+}
+.au .au-empty {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  text-align: center;
+  gap: 12px;
+  min-height: 244px;
+  background: linear-gradient(150deg, var(--s-sub), var(--s-paper) 96%);
+}
+.au-empty p {
+  max-width: 40ch;
+}
+.au-empty .au-mark {
+  background: var(--s-paper);
+  border: 1px solid var(--s-rule);
+}
+.au-badge {
+  border-radius: 20px;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 540;
+  padding: 5px 10px;
+}
+.au-badge[data-status='review'] {
+  background: #f5ead1;
+  color: #6c5120;
+}
+.au-badge:is([data-status='failed'], [data-status='rejected']),
+.au-warning {
+  background: color-mix(in srgb, var(--s-error) 8%, var(--s-paper));
+  color: var(--s-error);
+}
+.au-warning {
+  padding: 14px;
+  border-radius: 10px;
+}
+.au-warning .s-btn {
+  margin-top: 10px;
+}
+.au .au-queue {
+  gap: 8px;
+}
+.au-queue h2 {
+  margin-bottom: 8px;
+}
+.au-queue button {
+  border: 1px solid var(--s-rule);
+  text-align: left;
+  padding: 12px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.au-queue button[aria-pressed='true'] {
+  border-color: var(--s-green);
+  background: var(--s-sub);
+}
+.au-queue button span:first-child,
+.au-log article > div {
+  min-width: 120px;
+  flex: 1;
+}
+.au-log article {
+  padding-block: 13px;
+  border-top: 1px solid var(--s-rule);
+}
+.au-log article:last-child {
+  padding-bottom: 0;
+}
+.au-log > div {
+  max-height: 340px;
+  overflow-y: auto;
+}
+.au-log b {
+  font-size: 14px;
+}
+.au-review header h2 {
+  margin: 14px 0 6px;
+  font-size: clamp(23px, 2.4cqw, 31px);
+  line-height: 1.15;
+}
+.au-review-text {
+  background: var(--s-soft);
+  border-radius: 12px;
+  padding: 16px;
+  font-size: 13px;
+}
+.au-review-text h3:first-child {
+  margin-top: 0;
+}
+.au-review-text ul {
+  list-style: disc;
+  padding-left: 18px;
+}
+.au-review-text :is(li, .au-source, p) {
+  margin-top: 6px;
+  color: var(--s-muted);
+}
+.au-review-text a {
+  color: var(--s-green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.au-review .au-regen {
+  align-items: flex-end;
+}
+.au-regen label {
+  flex: 1;
+  min-width: min(180px, 100%) !important;
+}
+.au-details {
+  border-block: 1px solid var(--s-rule);
+  padding: 15px 0;
+}
+.au-details summary {
+  cursor: pointer;
+  font-weight: 580;
+}
+.au-details summary::-webkit-details-marker {
+  display: none;
+}
+.au-details[open] summary svg {
+  transform: rotate(180deg);
+}
+.au-details :is(p, label, button) {
+  margin-top: 12px;
+}
+.au textarea {
+  resize: vertical;
+}
+@container automation (max-width:860px) {
+  .au-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container automation (max-width:500px) {
+  .au-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .au .s-box {
+    gap: 14px;
+  }
+  .au .au-banner {
+    align-items: flex-start;
+  }
+  .au-banner .au-row:first-child {
+    flex-wrap: nowrap;
+  }
+  .au-banner .au-mark {
+    flex-shrink: 0;
+  }
+  .au-review .au-row .s-btn {
+    flex: auto;
+    justify-content: center;
+  }
+}

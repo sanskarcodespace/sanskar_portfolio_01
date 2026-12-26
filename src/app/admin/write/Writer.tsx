@@ -60,7 +60,11 @@ export function Writer({
   original,
   duplicate,
   history,
+  previewMode,
+  automation,
 }: {
+  previewMode: boolean;
+  automation: { id: string; decision: string; approved_revision: string | null } | null;
   data: AdminData;
   seoContext: import('./SeoPanel').SeoContext;
   original?: Snapshot;
@@ -80,7 +84,7 @@ export function Writer({
     fork,
   } = useDraft(data, original, duplicate);
   const [media, setMedia] = useState(data.media),
-    [mode, setMode] = useState<Mode>('Write'),
+    [mode, setMode] = useState<Mode>(previewMode ? 'Preview' : 'Write'),
     [panel, setPanel] = useState<Section>();
   const [mobile, phone] = useState(false),
     [dark, theme] = useState(data.settings.appearance === 'dark'),
@@ -129,6 +133,7 @@ export function Writer({
     check();
     return () => clearTimeout(timer);
   }, [queued, record?.scheduled_at]);
+  const needsReview = automation && (automation.decision !== 'approved' || dirty || record?.updated_at !== automation.approved_revision);
   const released = record?.status === 'published' || record?.status === 'scheduled';
   const privateChanges = released && (dirty || record?.edition_saved_at !== record?.updated_at);
   const status = queued ? 'Scheduled' : released ? 'Published' : 'Draft';
@@ -570,11 +575,14 @@ export function Writer({
               <p>
                 Vol. {proof.volume} · {proof.title}
               </p>
-              <button onClick={() => modal('publish')}>
+              {needsReview && automation && (
+                <p>Save your changes, then <a style={{textDecoration:'underline'}} href={'/admin/automation#'+automation.id}>review this revision in Automation</a>.</p>
+              )}
+              <button disabled={!!needsReview} onClick={() => modal('publish')}>
                 <ArrowUpRight />
                 Publish now
               </button>
-              <button onClick={() => modal('schedule')}>
+              <button disabled={!!needsReview} onClick={() => modal('schedule')}>
                 <History />
                 Schedule publication
               </button>

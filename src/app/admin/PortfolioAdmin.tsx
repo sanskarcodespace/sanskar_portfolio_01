@@ -16,6 +16,7 @@ import {
   Images,
   LayoutDashboard,
   ChartNoAxesCombined,
+  Workflow,
   LogOut,
   Menu,
   Moon,
@@ -34,11 +35,13 @@ import { Welcome } from './Welcome';
 import { Overview, Articles, Categories, Library } from './Collections';
 import { Editor, Preferences } from './Editor';
 
+const Automation = dynamic(() => import('./automation-ui/Automation'));
 const AnalyticsDashboard = dynamic(() => import('./insights/AnalyticsDashboard'));
 
 const nav: Record<Screen, [string, LucideIcon]> = {
   dashboard: ['Overview', LayoutDashboard],
   analytics: ['Analytics', ChartNoAxesCombined],
+  automation: ['Automation', Workflow],
   articles: ['All Articles', Files],
   drafts: ['Drafts', FilePenLine],
   categories: ['Categories', FolderOpen],
@@ -48,6 +51,7 @@ const nav: Record<Screen, [string, LucideIcon]> = {
 const descriptions: Record<Screen, string> = {
   dashboard: "Here's what's happening with your journal.",
   analytics: 'Understand how visitors read, explore and get in touch.',
+  automation: 'Prepare private article drafts and review every release.',
   articles: 'Browse every volume of your journal.',
   drafts: 'Pick up where you left off. Only you can see these drafts.',
   media: 'Manage journal artwork and private uploads.',
@@ -365,6 +369,7 @@ export function PortfolioAdmin({
         <small>Workspace</small>
         {link('dashboard')}
         {link('analytics')}
+        {link('automation')}
         <small>Content</small>
         {link('articles')}
         {link('drafts')}
@@ -508,7 +513,7 @@ export function PortfolioAdmin({
                   <h1>{label}</h1>
                   <p>{descriptions[screen]}</p>
                 </div>
-                {screen !== 'settings' && screen !== 'analytics' && (
+                {screen !== 'settings' && screen !== 'analytics' && screen !== 'automation' && (
                   <button
                     className="s-btn s-solid"
                     onClick={() =>
@@ -532,6 +537,8 @@ export function PortfolioAdmin({
               <Overview />
             ) : screen === 'analytics' ? (
               <AnalyticsDashboard />
+            ) : screen === 'automation' ? (
+              <Automation />
             ) : screen === 'articles' || screen === 'drafts' ? (
               <Articles drafts={screen === 'drafts'} />
             ) : screen === 'categories' ? (

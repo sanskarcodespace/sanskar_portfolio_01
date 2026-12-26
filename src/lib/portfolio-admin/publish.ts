@@ -152,7 +152,7 @@ function sanitise(raw: unknown, images: Set<string>) {
   return clean(raw, 'doc', 0);
 }
 export class Stale extends Error {}
-export async function writeIssue(db: DB, body: unknown) {
+export function prepareIssue(body: unknown) {
   const v = request.parse(body);
   if (!!v.id !== !!v.expected) invalid();
   const images = new Set<string>();
@@ -169,14 +169,20 @@ export async function writeIssue(db: DB, body: unknown) {
     reading_minutes: measure(rich, d.description).minutes,
     excerpt: words.slice(0, 2).map((s) => s.slice(0, 440)),
   };
+  return { v, doc, tags: [...new Set(tags)] };
+}
+export async function writeIssue(db: DB, body: unknown) {
+  const { v, doc, tags } = prepareIssue(body);
   const { data, error } = await db.rpc('write_issue', {
     issue: v.id,
     expected: v.expected,
     intent: v.intent,
     release_time: v.release_time,
     doc,
-    tag_ids: [...new Set(tags)],
+    tag_ids: tags,
   });
+  if (error?.code === 'P1090')
+    throw new InputError('Save your changes and approve this exact revision in Automation before publishing.');
   if (error?.code === '40001') throw new Stale();
   if (error?.code === '23505')
     throw new InputError('That URL is taken by another article or edition. Choose a different slug.');

@@ -13,7 +13,7 @@ export default async function Write({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ copy?: string; history?: string }>;
+  searchParams: Promise<{ copy?: string; history?: string; preview?: string }>;
 }) {
   const user = await owner();
   if (!user) redirect('/admin/login');
@@ -39,8 +39,13 @@ export default async function Write({
       snapshot.status = 'published';
     original = snapshot;
   }
+  const automation = original && !duplicate
+    ? (await user.db.from('automation_jobs').select('id,decision,approved_revision').eq('article_id', id).maybeSingle()).data
+    : null;
   return (
     <Writer
+      previewMode={query.preview === '1'}
+      automation={automation}
       data={data}
       seoContext={{
         origin: siteFor((await headers()).get('host')).origin,

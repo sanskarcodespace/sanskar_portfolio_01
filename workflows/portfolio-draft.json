@@ -1,0 +1,210 @@
+{
+  "name": "Portfolio • Prepare private article",
+  "id": "PortfolioDraft109",
+  "active": false,
+  "nodes": [
+    {
+      "id": "947dee84-80f3-4c37-b3aa-55de22821ecd",
+      "name": "Owner request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "portfolio-draft-v1",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      },
+      "webhookId": "584fd6b8-5b28-4133-adab-55cfc35b6f07",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "PortfolioHook109",
+          "name": "Portfolio draft webhook"
+        }
+      }
+    },
+    {
+      "id": "d96bbd0f-10fe-4224-8a18-087b3baffc7a",
+      "name": "Check trusted sources",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "method": "PUT",
+        "url": "=http://127.0.0.1:{{ $('Owner request').first().json.body.preview === true ? '3027' : '3020' }}/api/admin/automation?step=research",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Portfolio-Run",
+              "value": "={{ $('Owner request').first().json.body.ticket }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "82021a1e-d0dd-40e5-b04f-4ac7e52a0950",
+      "name": "Plan article sections",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "method": "PUT",
+        "url": "=http://127.0.0.1:{{ $('Owner request').first().json.body.preview === true ? '3027' : '3020' }}/api/admin/automation?step=outline",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Portfolio-Run",
+              "value": "={{ $('Owner request').first().json.body.ticket }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "24f566a0-cf75-4d90-b58f-179d8a659a60",
+      "name": "Write and check citations",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "method": "PUT",
+        "url": "=http://127.0.0.1:{{ $('Owner request').first().json.body.preview === true ? '3027' : '3020' }}/api/admin/automation?step=compose",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Portfolio-Run",
+              "value": "={{ $('Owner request').first().json.body.ticket }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "80af5d09-c4e1-4107-b3db-abdc35151940",
+      "name": "Prepare private draft",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        0
+      ],
+      "parameters": {
+        "method": "PUT",
+        "url": "=http://127.0.0.1:{{ $('Owner request').first().json.body.preview === true ? '3027' : '3020' }}/api/admin/automation?step=save",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Portfolio-Run",
+              "value": "={{ $('Owner request').first().json.body.ticket }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 60000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Owner request": {
+      "main": [
+        [
+          {
+            "node": "Check trusted sources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check trusted sources": {
+      "main": [
+        [
+          {
+            "node": "Plan article sections",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plan article sections": {
+      "main": [
+        [
+          {
+            "node": "Write and check citations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write and check citations": {
+      "main": [
+        [
+          {
+            "node": "Prepare private draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false,
+    "executionTimeout": 110
+  }
+}

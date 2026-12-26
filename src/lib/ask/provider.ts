@@ -1,4 +1,5 @@
 import 'server-only';
+import { groqRequest } from './request';
 import { isRestricted } from './guide';
 import { facts, type Topic } from './knowledge';
 import { projects } from '../projects';
@@ -136,40 +137,29 @@ export async function* groq(
           lang +
           '. Limit the entire answer to two short sentences. If the question contains a false premise, correct it.',
       ].join('\n');
-  const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-    method: 'POST',
-    cache: 'no-store',
-    redirect: 'error',
-    signal,
-    headers: {
-      Authorization: 'Bearer ' + process.env.GROQ_API_KEY?.trim(),
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      model: process.env.ASK_MODEL === 'openai/gpt-oss-120b' ? 'openai/gpt-oss-120b' : 'openai/gpt-oss-20b',
-      stream: true,
-      temperature: 0.2,
-      reasoning_effort: 'low',
-      include_reasoning: false,
-      max_completion_tokens: 512,
-      messages: [
-        { role: 'system', content: system },
-        {
-          role: 'user',
-          content: JSON.stringify(
-            article
-              ? { reference: article, question: questions.at(-1) }
-              : {
-                  earlier: questions
-                    .slice(0, -1)
-                    .filter((q) => !isRestricted(q))
-                    .slice(focused[topic] ? -1 : -4),
-                  question: questions.at(-1),
-                },
-          ),
-        },
-      ],
-    }),
+  const response = await groqRequest(signal, {
+    stream: true,
+    temperature: 0.2,
+    reasoning_effort: 'low',
+    include_reasoning: false,
+    max_completion_tokens: 512,
+    messages: [
+      { role: 'system', content: system },
+      {
+        role: 'user',
+        content: JSON.stringify(
+          article
+            ? { reference: article, question: questions.at(-1) }
+            : {
+                earlier: questions
+                  .slice(0, -1)
+                  .filter((q) => !isRestricted(q))
+                  .slice(focused[topic] ? -1 : -4),
+                question: questions.at(-1),
+              },
+        ),
+      },
+    ],
   });
   if (!response.ok || !response.body) {
     await response.body?.cancel();

@@ -1,0 +1,9 @@
+# Private article automation
+
+1. Apply `supabase/migrations/20261226000100_content_automation.sql` after the other local portfolio migrations. Keep the existing owner and journal settings.
+2. Run a dedicated, self-hosted n8n Community instance on this Mac. Bind it to `127.0.0.1` and port `5678`. Use a private instance with execution payload saving disabled. If outbound request protection is enabled, permit only the required loopback callbacks. No tunnel is needed.
+3. Generate a random 32-byte hex secret locally. Store it as `PORTFOLIO_N8N_SECRET` in the server’s ignored local environment. Use that same value in an n8n Header Auth credential named **Portfolio draft webhook**, with header `X-Portfolio-Hook`. Never embed it in workflow JSON. Import [portfolio-draft.json](./portfolio-draft.json), select that credential on **Owner request**, and activate the workflow locally.
+4. Restart the portfolio. Optional server variables are `PORTFOLIO_N8N_PORT` and `PORTFOLIO_AUTOMATION_DAILY_LIMIT` (1–30, default 5 attempts per IST day). For AI writing use the existing `ASK_PROVIDER=groq` and private `GROQ_API_KEY` only on an approved free-tier account. The local template requires no AI key.
+5. Sign in at [Automation](http://127.0.0.1:3020/admin/automation). Check sources and edit the saved draft before approving. Publication and scheduling remain separate, manual editor actions. Social drafts never post automatically.
+
+Each run needs a single local Next.js process on port 3020 or 3027. The server holds a short-lived, ordered callback ticket. Only the server contacts the fixed documentation sites, optionally sends a brief and source notes to Groq, and saves a draft through the owner session. n8n receives no Supabase or provider credentials. An interrupted run expires after three minutes. Retry the existing job instead of submitting the same topic and language again.
