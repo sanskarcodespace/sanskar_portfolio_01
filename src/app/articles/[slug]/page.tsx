@@ -5,8 +5,7 @@ import { headers } from 'next/headers';
 import { siteFor } from '@/lib/site';
 import { projects } from '@/lib/projects';
 import { profile } from '@/lib/profile';
-import { personFor } from '@/lib/metadata';
-import { inspectBody } from '@/lib/journal/seo';
+import { articleGraph } from '@/lib/journal/graph';
 import { listArticles, getCopy, redirectFor, canonicalFor } from '@/lib/journal/source';
 import { journalIdentity } from '@/lib/portfolio-admin/data';
 import { OpeningSpread, Portrait } from '@/components/journal/OpeningSpread';
@@ -109,63 +108,7 @@ export default async function ArticlePage({ params }: Props) {
     { id: 'introduction', heading: 'Introduction' },
     ...copy.chapters.map(({ id, heading }) => ({ id, heading })),
   ];
-  const author = a.author === profile.name ? personFor(origin) : { '@type': 'Person', name: a.author };
-  const paths = new Set<string>();
-  const links = copy.rich ? inspectBody(copy.rich).links : new Set<string>();
-  for (const link of a.links) links.add(link.href);
-  if (!copy.rich)
-    for (const chapter of copy.chapters)
-      for (const block of chapter.blocks)
-        if (typeof block !== 'string' && block.kind === 'link') links.add(block.href);
-  for (const href of links) {
-    try {
-      const url = new URL(href, origin);
-      if (url.origin === origin) paths.add(url.pathname.replace(/\/$/, ''));
-    } catch {
-      continue;
-    }
-  }
-  const mentions = projects
-    .filter((p) => paths.has('/projects/' + p.slug))
-    .map((p) => ({
-      '@type': 'CreativeWork',
-      '@id': origin + '/projects/' + p.slug + '#work',
-      name: p.name,
-      url: origin + '/projects/' + p.slug,
-    }));
-  const schema = {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'Article',
-        '@id': canonical + '#article',
-        url: canonical,
-        mainEntityOfPage: canonical,
-        headline: a.title,
-        description: a.seo.description,
-        image,
-        articleSection: a.category,
-        author,
-        keywords: a.tags.length ? a.tags : undefined,
-        mentions: mentions.length ? mentions : undefined,
-        datePublished: a.publishedAt ?? undefined,
-        dateModified: a.updatedAt ?? undefined,
-      },
-      {
-        '@type': 'BreadcrumbList',
-        itemListElement: [
-          ['Home', origin + '/'],
-          ['Journal', origin + '/articles'],
-          [a.title, canonical],
-        ].map(([name, path], i) => ({
-          '@type': 'ListItem',
-          position: i + 1,
-          name,
-          item: path,
-        })),
-      },
-    ],
-  };
+  const schema = articleGraph(a, copy, canonical, origin, image);
   return (
     <>
       <script
@@ -243,7 +186,13 @@ export default async function ArticlePage({ params }: Props) {
           </div>
           <div
             className="invitation"
-            data-article-guide={JSON.stringify({ title: a.title, draft, slug:a.slug, prompts: copy.prompts, chapters })}
+            data-article-guide={JSON.stringify({
+              title: a.title,
+              draft,
+              slug: a.slug,
+              prompts: copy.prompts,
+              chapters,
+            })}
           >
             <h2>{copy.invitation}</h2>
             <div>

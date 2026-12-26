@@ -24,6 +24,8 @@ import {
 import { usePortfolioAdmin } from '../state';
 import { Modal, send } from '../client';
 import './automation.css';
+import { Planner, CalendarFields } from './Planner';
+import { overlaps, type Plan } from '@/lib/automation/planning';
 
 const labels: Record<string, string> = {
   dispatch: 'Connecting',
@@ -108,7 +110,12 @@ function ReviewCard({
   const action = (value: string) => ({ action: value, job: job.id, revision, changed: job.updated_at });
   const active = run && !run.finished_at && !expired(run);
   const failed = run && stage(run) === 'failed';
-  const canGenerate = !disabled && !active && !dashboard.paused && dashboard.used < dashboard.limit;
+  const canGenerate =
+    !disabled &&
+    !active &&
+    !dashboard.paused &&
+    dashboard.used < dashboard.limit &&
+    dashboard.month < dashboard.controls.monthly_limit;
   const blocked = disabled || !!active;
   const data = job.notes;
   const review = (kind: string, title: string, description: string) =>
@@ -162,6 +169,17 @@ function ReviewCard({
           </div>
           <div className="au-review-text">
             <h3>Editorial checks</h3>
+            <a href={'/admin/write/' + article.id + '?quality=1'}>Open current quality review ↗</a>
+            {!!data.quality?.length && (
+              <details>
+                <summary>At generation · {data.quality.length} areas to review</summary>
+                <ul>
+                  {data.quality.map((v, i) => (
+                    <li key={i}>{v}</li>
+                  ))}
+                </ul>
+              </details>
+            )}
             <ul>
               {data.flags?.map((f, i) => (
                 <li key={i}>{f}</li>
@@ -301,6 +319,7 @@ export default function Automation() {
     social: true,
     engine: 'template',
   });
+  const [edit, editPlan] = useState<Plan>();
   const [state, set] = useState<Dashboard>(),
     [error, fail] = useState(''),
     [notice, say] = useState(''),
@@ -331,10 +350,18 @@ export default function Automation() {
   }, [load]);
   const active = state?.runs.find((r) => !r.finished_at && !expired(r));
   useEffect(() => {
-    if (!busy && !active) return;
-    const timer = setInterval(load, 2400);
+    const waiting =
+      state?.plans.some((p) => ['scheduled', 'running'].includes(p.state)) || state?.controls.research_at;
+    if (!busy && !active && !waiting) return;
+    const timer = setInterval(load, busy || active ? 2400 : 20000);
     return () => clearInterval(timer);
-  }, [load, busy, !!active]);
+  }, [
+    load,
+    busy,
+    !!active,
+    !!state?.controls.research_at,
+    state?.plans.some((p) => ['scheduled', 'running'].includes(p.state)),
+  ]);
   const perform: Perform = async (body, id) => {
     if (saving.current) return false;
     saving.current = true;
@@ -387,7 +414,32 @@ export default function Automation() {
     );
   const jobs = state.jobs.filter((j) => j.decision !== 'archived');
   const selected = jobs.find((j) => j.id === selection) ?? jobs[0];
-  const disabled = busy || state.paused || state.used >= state.limit;
+  const disabled =
+    busy || state.paused || state.used >= state.limit || state.month >= state.controls.monthly_limit;
+  const similar =
+    brief.topic &&
+    data.articles.find(
+      (a) => a.status !== 'archived' && overlaps(brief.topic, brief.keyword, a.title, a.design?.focus),
+    );
+  const plan = async (payload: object) => {
+    if (saving.current) return false;
+    saving.current = true;
+    lock(true);
+    say('');
+    fail('');
+    try {
+      await send(payload, '/calendar');
+      await load();
+      say('Calendar updated.');
+      return true;
+    } catch (e) {
+      fail((e as Error).message);
+      return false;
+    } finally {
+      saving.current = false;
+      lock(false);
+    }
+  };
   const pick = (key: keyof Brief, label: string, values: string[]) => (
     <label>
       {label}
@@ -429,6 +481,11 @@ export default function Automation() {
           </button>
         </div>
       </div>
+      {state.month >= state.controls.monthly_limit && (
+        <p role="alert">
+          Monthly generation limit reached. Review Preferences or wait for the next IST month.
+        </p>
+      )}
       {error && <p role="alert">{error}</p>}
       {(notice || busy || active) && (
         <p className="au-status" role="status">
@@ -442,17 +499,38 @@ export default function Automation() {
           )}
         </p>
       )}
+      <Planner
+        d={state}
+        articles={data.articles}
+        busy={busy}
+        save={plan}
+        choose={(v, p) => {
+          editPlan(p);
+          update((b) => ({ ...b, ...v }));
+          requestAnimationFrame(() =>
+            document.querySelector<HTMLInputElement>('.au-form input[maxlength="104"]')?.focus(),
+          );
+        }}
+        showJob={(id) => {
+          select(id);
+          requestAnimationFrame(() =>
+            document.querySelector('.au-review')?.scrollIntoView({ block: 'center' }),
+          );
+        }}
+      />
       <div className="au-columns">
         <div className="au-stack">
           <form
             className="s-box au-form"
             onSubmit={async (e) => {
               e.preventDefault();
+              if (edit) return;
               if (!disabled && (await perform({ action: 'start', brief }, '')))
                 update({ ...brief, topic: '', keyword: '' });
             }}
           >
-            <h2>New article</h2>
+            <h2>{edit ? 'Edit planned article' : 'New article'}</h2>
+            {similar && <small>Check overlap with “{similar.title}” before drafting.</small>}
             <label>
               Topic
               <input
@@ -537,10 +615,23 @@ export default function Automation() {
               />
               Include social drafts
             </label>
-            <button className="s-btn s-solid" disabled={disabled || !brief.category}>
-              <Sparkles />
-              Generate draft
-            </button>
+            <CalendarFields
+              key={edit?.id || 'new'}
+              brief={brief}
+              edit={edit}
+              done={() => {
+                editPlan(undefined);
+                update({ ...brief, topic: '', keyword: '' });
+              }}
+              onSave={plan}
+              busy={busy}
+            />
+            {!edit && (
+              <button className="s-btn s-solid" disabled={disabled || !brief.category}>
+                <Sparkles />
+                Generate draft
+              </button>
+            )}
           </form>
           <section className="s-box au-queue">
             <h2>Generated drafts</h2>

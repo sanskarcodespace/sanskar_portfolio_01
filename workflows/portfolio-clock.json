@@ -1,0 +1,79 @@
+{
+  "name": "Portfolio · Private editorial calendar",
+  "id": "PortfolioClock10",
+  "active": false,
+  "nodes": [
+    {
+      "id": "70469daa-854e-4193-ba24-7bcb15db07e3",
+      "name": "Calendar · IST",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "52af537c-3d23-4d72-95b7-142029425ea6",
+      "name": "Run next due item",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "PortfolioHook109",
+          "name": "Portfolio draft webhook"
+        }
+      },
+      "parameters": {
+        "method": "PATCH",
+        "url": "http://127.0.0.1:3020/api/admin/automation",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 125000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          }
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Calendar · IST": {
+      "main": [
+        [
+          {
+            "node": "Run next due item",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "none",
+    "saveDataSuccessExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false,
+    "executionTimeout": 140,
+    "timezone": "Asia/Kolkata"
+  }
+}

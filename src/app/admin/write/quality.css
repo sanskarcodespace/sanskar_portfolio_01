@@ -1,0 +1,113 @@
+.quality,
+.quality .q-edit,
+.quality .q-change {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.quality {
+  margin-top: 15px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.quality small,
+.quality label,
+.quality [role='status'] {
+  color: var(--s-muted);
+  font-size: 12px;
+}
+.quality summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  min-height: 41px;
+  font-weight: 560;
+  letter-spacing: -0.012em;
+}
+.quality summary::-webkit-details-marker {
+  display: none;
+}
+.quality summary span {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--s-muted);
+}
+.quality summary svg {
+  width: 16px;
+  color: var(--s-green);
+}
+.quality summary svg[aria-label='Needs review'] {
+  color: #ae7635;
+}
+.quality .quality-list details {
+  border-top: 1px solid var(--s-rule);
+}
+.quality details[open] {
+  padding-bottom: 8px;
+}
+.quality details p {
+  margin-block: 8px;
+}
+.quality a,
+.quality [role='alert'] button {
+  color: var(--s-green);
+  text-decoration: underline;
+}
+.quality :is(.q-call, .q-change) {
+  border: 1px solid var(--s-rule);
+  border-radius: 14px;
+  padding: 15px;
+}
+.quality .q-call,
+.quality .q-change p:last-of-type {
+  background: var(--s-sub);
+  color: var(--s-green);
+}
+.quality .q-call p {
+  margin: 5px 0;
+}
+.quality .q-change {
+  gap: 6px;
+}
+.quality .q-change p {
+  padding: 10px;
+  border-radius: 9px;
+  background: var(--s-soft);
+  margin-bottom: 6px;
+  white-space: pre-line;
+}
+.quality select {
+  display: block;
+  color: var(--s-ink);
+  background: var(--s-paper);
+  width: 100%;
+  font: inherit;
+  border: 1px solid var(--s-rule);
+  min-height: 40px;
+  border-radius: 10px;
+  padding: 6px;
+  margin-block: 4px;
+}
+.quality .s-btn {
+  font-size: 12px;
+  padding-inline: 10px;
+  white-space: normal;
+  justify-content: center;
+}
+@media (max-width: 490px) {
+  .wr .wr-nav {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 3px 12px;
+  }
+  .wr .wr-nav .wr-tabs + .wr-tabs {
+    order: 3;
+    flex-basis: 100%;
+    justify-content: center;
+  }
+  .wr .wr-nav .wr-tabs button {
+    padding-inline: 9px;
+  }
+}

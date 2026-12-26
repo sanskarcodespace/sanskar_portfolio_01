@@ -30,6 +30,7 @@ export type Review = {
   flags: string[];
   suggestions: { label: string; href: string }[];
   outline: string[];
+  quality?: string[];
 };
 export type Job = {
   id: string;
@@ -57,6 +58,11 @@ export type Dashboard = {
   used: number;
   connected: boolean;
   ai: boolean;
+  controls: import('./planning').Controls;
+  plans: import('./planning').Plan[];
+  events: import('./planning').Usage[];
+  month: number;
+  cap: number;
   jobs: Job[];
   runs: Run[];
   articles: { id: string; title: string; slug: string; updated_at: string; status: string }[];

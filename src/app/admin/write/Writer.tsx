@@ -25,6 +25,7 @@ import { Essay } from '@/components/journal/Manuscript';
 import type { AdminData, Media } from '@/lib/portfolio-admin/types';
 import { manuscript, measure, proofArticle, validUrl, type Snapshot } from '@/lib/journal/document';
 import { Modal, timestamp } from '../client';
+import { QualityPanel } from './QualityPanel';
 import { Composer } from './Composer';
 import { HistoryPanel, LibraryPicker, SettingsPanel, type Section, type Target } from './Panels';
 import { useDraft, type Intent } from './useDraft';
@@ -60,9 +61,11 @@ export function Writer({
   original,
   duplicate,
   history,
+  qualityMode,
   previewMode,
   automation,
 }: {
+  qualityMode: boolean;
   previewMode: boolean;
   automation: { id: string; decision: string; approved_revision: string | null } | null;
   data: AdminData;
@@ -85,7 +88,7 @@ export function Writer({
   } = useDraft(data, original, duplicate);
   const [media, setMedia] = useState(data.media),
     [mode, setMode] = useState<Mode>(previewMode ? 'Preview' : 'Write'),
-    [panel, setPanel] = useState<Section>();
+    [panel, setPanel] = useState<Section | 'Quality' | undefined>(qualityMode ? 'Quality' : undefined);
   const [mobile, phone] = useState(false),
     [dark, theme] = useState(data.settings.appearance === 'dark'),
     [previewDark, previewTheme] = useState(false),
@@ -133,7 +136,9 @@ export function Writer({
     check();
     return () => clearTimeout(timer);
   }, [queued, record?.scheduled_at]);
-  const needsReview = automation && (automation.decision !== 'approved' || dirty || record?.updated_at !== automation.approved_revision);
+  const needsReview =
+    automation &&
+    (automation.decision !== 'approved' || dirty || record?.updated_at !== automation.approved_revision);
   const released = record?.status === 'published' || record?.status === 'scheduled';
   const privateChanges = released && (dirty || record?.edition_saved_at !== record?.updated_at);
   const status = queued ? 'Scheduled' : released ? 'Published' : 'Draft';
@@ -141,7 +146,7 @@ export function Writer({
     warn('');
     show(which);
   }
-  function section(next?: Section) {
+  function section(next?: Section | 'Quality') {
     setPanel(next);
     setMode('Write');
     concentrate(false);
@@ -306,7 +311,7 @@ export function Writer({
           ))}
         </div>
         <div className="wr-tabs">
-          {(['Details', 'Cover', 'SEO'] as const).map((name) => (
+          {(['Details', 'Cover', 'SEO', 'Quality'] as const).map((name) => (
             <button
               key={name}
               aria-pressed={panel === name}
@@ -454,24 +459,39 @@ export function Writer({
               <h2>
                 {panel === 'Details'
                   ? 'Article details'
-                  : panel === 'Cover'
-                    ? 'Cover designer'
-                    : 'Search & sharing'}
+                  : panel === 'Quality'
+                    ? 'Editorial quality'
+                    : panel === 'Cover'
+                      ? 'Cover designer'
+                      : 'Search & sharing'}
               </h2>
               <button aria-label="Close panel" className="s-icon" onClick={() => section()}>
                 <X />
               </button>
             </div>
-            <SettingsPanel
-              seoContext={seoContext}
-              currentId={record?.id}
-              data={data}
-              d={d}
-              change={change}
-              media={media}
-              section={panel}
-              choose={choose}
-            />
+            {panel === 'Quality' ? (
+              <QualityPanel
+                record={record}
+                draft={d}
+                editorRef={ref}
+                waiting={dirty || blocked}
+                update={change}
+                history={() => modal('history')}
+                job={automation?.id}
+                seo={() => section('SEO')}
+              />
+            ) : (
+              <SettingsPanel
+                seoContext={seoContext}
+                currentId={record?.id}
+                data={data}
+                d={d}
+                change={change}
+                media={media}
+                section={panel}
+                choose={choose}
+              />
+            )}
           </aside>
         )}
       </main>
@@ -576,7 +596,13 @@ export function Writer({
                 Vol. {proof.volume} · {proof.title}
               </p>
               {needsReview && automation && (
-                <p>Save your changes, then <a style={{textDecoration:'underline'}} href={'/admin/automation#'+automation.id}>review this revision in Automation</a>.</p>
+                <p>
+                  Save your changes, then{' '}
+                  <a style={{ textDecoration: 'underline' }} href={'/admin/automation#' + automation.id}>
+                    review this revision in Automation
+                  </a>
+                  .
+                </p>
               )}
               <button disabled={!!needsReview} onClick={() => modal('publish')}>
                 <ArrowUpRight />

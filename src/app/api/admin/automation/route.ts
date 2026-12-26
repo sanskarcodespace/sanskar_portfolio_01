@@ -1,3 +1,9 @@
+import { clock } from '@/lib/automation/calendar';
+import { voice, polish, seoDefaults, inspect } from '@/lib/automation/editorial';
+import type { Controls } from '@/lib/automation/planning';
+import type { AdminData } from '@/lib/portfolio-admin/types';
+import { meter } from '@/lib/automation/operations';
+import { groqRequest } from '@/lib/ask/request';
 import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import { allowedRequest, failure, localHost, owner, reply, type DB } from '@/lib/portfolio-admin/server';
@@ -17,7 +23,7 @@ import { compose, outline, research } from '@/lib/automation/compose';
 
 const settings = () => {
   const secret = process.env.PORTFOLIO_N8N_SECRET;
-  const daily = Number(process.env.PORTFOLIO_AUTOMATION_DAILY_LIMIT ?? 5);
+  const daily = Number(process.env.PORTFOLIO_AUTOMATION_DAILY_LIMIT ?? 30);
   const port = Number(process.env.PORTFOLIO_N8N_PORT ?? 5678);
   return {
     secret: secret && /^[a-zA-Z0-9_-]{43,128}$/.test(secret) ? secret : null,
@@ -50,6 +56,7 @@ function checked<T>({ data, error }: { data: T; error: { code?: string; message?
     const known: Record<string, string> = {
       paused: 'Automation is paused. Resume before running.',
       stale: 'This version changed or is busy. Refresh before trying again.',
+      'monthly limit': 'Monthly generation limit reached. Check the calendar settings.',
       'daily limit': 'Daily run limit reached. It resets at midnight IST.',
       'retry limit': 'Retry limit reached. Archive this request or revise the article manually.',
       'use retry': 'Use Retry on the failed run.',
@@ -72,8 +79,11 @@ export async function GET() {
     Math.floor((Date.now() + 19800000) / 86400000) * 86400000 - 19800000,
   ).toISOString();
   try {
-    const [control, jobs, runs, count, articles, connected] = await Promise.all([
-      db.from('automation_control').select('paused').single(),
+    const monthStart = new Date(
+      new Date(Date.parse(midnight) + 19800000).toISOString().slice(0, 7) + '-01T00:00:00+05:30',
+    ).toISOString();
+    const [control, jobs, runs, count, articles, plans, events, monthly, connected] = await Promise.all([
+      db.from('automation_control').select('*').single(),
       db
         .from('automation_jobs')
         .select('id,brief,decision,article_id,notes,social,updated_at')
@@ -84,6 +94,13 @@ export async function GET() {
       db
         .from('articles')
         .select('id,title,slug,updated_at,status,chapters:content->chapters,automation_jobs!inner(id)'),
+      db.from('editorial_calendar').select('*').neq('state', 'cancelled').order('due').limit(300),
+      db
+        .from('editorial_events')
+        .select('kind,tokens,success,started_at')
+        .gte('started_at', monthStart)
+        .order('started_at', { ascending: false }),
+      db.from('automation_runs').select('id', { count: 'exact', head: true }).gte('started_at', monthStart),
       secret
         ? fetch(endpoint + '/healthz', {
             cache: 'no-store',
@@ -95,21 +112,31 @@ export async function GET() {
         : false,
     ]);
     checked(count);
+    checked(monthly);
+    const controls = checked(control) as Controls;
     const headings = z.array(z.object({ heading: z.string() })).catch([]);
     const outlines = new Map<string, string[]>();
     const issues = (checked(articles) ?? []).map(({ id, title, slug, updated_at, status, chapters }) => {
-      outlines.set(id, headings.parse(chapters).map((c) => c.heading));
+      outlines.set(
+        id,
+        headings.parse(chapters).map((c) => c.heading),
+      );
       return { id, title, slug, updated_at, status };
     });
     return reply({
-      paused: checked(control)?.paused,
+      controls,
+      plans: checked(plans),
+      events: checked(events),
+      month: monthly.count,
+      cap: limit,
+      paused: controls.paused,
       jobs: (checked(jobs) as Job[]).map((job) => ({
         ...job,
         notes: { ...job.notes, outline: outlines.get(job.article_id ?? '') ?? [] },
       })),
       runs: checked(runs),
       articles: issues,
-      limit,
+      limit: Math.min(controls.daily_limit, limit),
       used: count.count,
       connected,
       ai: providerEnabled(),
@@ -166,20 +193,25 @@ async function execute(
   db: DB,
   request: Request,
   input: Extract<Input, { action: 'start' | 'retry' | 'regenerate' }>,
+  scheduled?: { id: string; controls: Controls },
 ) {
   const { limit, secret, endpoint } = settings();
   if (!secret) throw new WorkflowError('Configure the local n8n webhook credential.');
   if (input.action === 'start' && input.brief.engine === 'groq' && !providerEnabled())
     throw new WorkflowError('Groq is not configured.');
+  const controls =
+    scheduled?.controls ?? (checked(await db.from('automation_control').select('*').single()) as Controls);
   const { job, run } = checked(
-    await db.rpc('automation_begin', {
-      payload: input.action === 'start' ? input.brief : null,
-      job: input.action === 'start' ? null : input.job,
-      retry: input.action === 'retry' ? input.run : null,
-      part: input.action === 'regenerate' ? input.section : -1,
-      revision: input.action === 'regenerate' ? input.revision : null,
-      daily: limit,
-    }),
+    scheduled
+      ? await db.rpc('begin_scheduled_draft', { plan: scheduled.id, daily: limit })
+      : await db.rpc('automation_begin', {
+          payload: input.action === 'start' ? input.brief : null,
+          job: input.action === 'start' ? null : input.job,
+          retry: input.action === 'retry' ? input.run : null,
+          part: input.action === 'regenerate' ? input.section : -1,
+          revision: input.action === 'regenerate' ? input.revision : null,
+          daily: limit,
+        }),
   ) as { job: Job; run: Run };
   const ticket = randomBytes(32).toString('hex');
   const brief = job.brief;
@@ -197,7 +229,10 @@ async function execute(
       if (step === 'research') sources = await research(brief);
       if (step === 'outline') plan = outline(brief);
       if (step === 'compose') {
-        const data = await loadPortfolioAdmin(db);
+        const data: AdminData = scheduled
+          ? checked(await db.rpc('editorial_library', { run_id: run.id }))
+          : await loadPortfolioAdmin(db);
+        const library = scheduled ? (data.articles as Snapshot[]) : undefined;
         if (!data.categories.some((c) => !c.archived_at && c.id === brief.category))
           throw new WorkflowError('The selected category is no longer active.');
         let original: Snapshot | undefined;
@@ -226,7 +261,40 @@ async function execute(
             throw new WorkflowError('This heading changed. Edit this section in the writer.');
           part = target.i;
         }
-        output = await compose(brief, draft, plan, sources, part, job.notes, job.id);
+        const profile = await voice(db, data, library);
+        const create = (ask: typeof groqRequest) =>
+          compose(brief, draft, plan, sources, part, job.notes, job.id, {
+            profile,
+            editorial: controls.editorial,
+            optimize: controls.optimize,
+            ask,
+          });
+        output =
+          brief.engine === 'groq'
+            ? await meter(db, !!scheduled, 'generation', create)
+            : await create(groqRequest);
+        if (controls.editorial) polish(output.draft, part);
+        if (part === -1) {
+          if (controls.optimize) seoDefaults(output.draft, data.articles);
+          else {
+            output.draft.seo_title = '';
+            output.draft.seo_description = '';
+          }
+        }
+        const report = await inspect(
+          db,
+          data,
+          output.draft,
+          job.article_id ?? job.id,
+          run.id,
+          sources,
+          new URL(request.url).origin,
+          profile,
+          library,
+        );
+        output.notes.quality = report.checks
+          .filter((c) => c.issues.length)
+          .map((c) => c.name + ' · ' + c.issues[0]);
       }
     },
   };
@@ -279,6 +347,11 @@ async function execute(
   }
 }
 
+export async function PATCH(request: Request) {
+  return clock(request, (db, p, c) =>
+    execute(db, request, { action: 'start', brief: p.brief }, { id: p.id, controls: c }),
+  );
+}
 export async function POST(request: Request) {
   if (!allowedRequest(request)) return failure('Request rejected.', 403);
   const user = await owner();
