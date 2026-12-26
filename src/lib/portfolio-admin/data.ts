@@ -1,20 +1,11 @@
+import { allRows } from './rows';
+export { allRows };
 import 'server-only';
 import { cache } from 'react';
 import { hosted, owner, type DB } from './server';
 import type { AdminData } from './types';
 export const articleFields =
   'id,design,published_at,scheduled_at,edition_saved_at,slug,title,subtitle,description,theme,featured,volume,author_name,status,reading_minutes,origin_key,category_id,cover_id,social_id,seo_title,seo_description,updated_at,article_tags(tag_id,position)';
-export async function allRows<T>(
-  read: (start: number, end: number) => PromiseLike<{ data: unknown; error: unknown }>,
-) {
-  const rows: T[] = [];
-  for (;;) {
-    const { data, error } = await read(rows.length, rows.length + 199);
-    if (error || !Array.isArray(data)) throw Error('Unable to load records');
-    rows.push(...data);
-    if (data.length < 200) return rows;
-  }
-}
 export async function loadPortfolioAdmin(db: DB): Promise<AdminData> {
   const [articles, categories, tags, media, settings, activity] = await Promise.all([
     allRows<AdminData['articles'][number]>((i, j) =>

@@ -3,7 +3,8 @@ import { z } from 'zod';
 import { timingSafeEqual } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import {
-  hosted, remoteAutomation, allowedRequest,
+  hosted,
+  allowedRequest,
   configured,
   localHost,
   owner,
@@ -24,9 +25,21 @@ const input = z.discriminatedUnion('action', [
     brief: briefSchema,
     due: time,
     schedule: z.boolean(),
+    series: z.boolean().optional(),
   }),
   z.strictObject({ action: z.literal('cancel'), id: z.uuid(), updated: time }),
   z.strictObject({ action: z.literal('research') }),
+  z.strictObject({
+    action: z.literal('freshness'),
+    cadence: z.enum(['off', 'daily', 'weekly', 'monthly']),
+    at: time.nullable(),
+  }),
+  z.strictObject({
+    action: z.literal('drafts'),
+    cadence: z.enum(['off', 'daily', 'weekly', 'monthly']),
+    at: time.nullable(),
+  }),
+  z.strictObject({ action: z.literal('repeat'), task: z.uuid() }),
   z.strictObject({
     action: z.literal('settings'),
     daily_limit: z.int().min(1).max(30),
@@ -47,7 +60,17 @@ export async function calendar(request: Request) {
   const { db } = identity,
     p = parsed.data;
   try {
+    if (p.action === 'freshness' || p.action === 'drafts' || p.action === 'repeat') {
+      if (!hosted) return failure('Cloud schedules require the hosted workspace.');
+      if (p.action !== 'repeat' && p.cadence !== 'off' && (!p.at || Date.parse(p.at) <= Date.now()))
+        return failure('Choose a future time in IST.');
+      const res = await db.rpc('cloud_action', { input: p });
+      if (res.error) return failure('Check the schedule or refresh the latest run.', 409);
+      return reply({ ok: true });
+    }
     if (p.action === 'settings') {
+      if (hosted && p.daily_limit > 12)
+        return failure('The cloud allows up to 12 generation attempts a day.');
       const { action, ...values } = p;
       if (p.cadence !== 'off' && (!p.research_at || Date.parse(p.research_at) <= Date.now()))
         return failure('Choose a future research time in IST.');
@@ -76,7 +99,13 @@ export async function calendar(request: Request) {
         return failure('Schedule a future time in IST.');
       const changes: Record<string, unknown> =
         p.action === 'calendar'
-          ? { brief: p.brief, due: p.due, state: p.schedule ? 'scheduled' : 'planned', error: null }
+          ? {
+              ...(hosted ? { series: p.schedule && !!p.series } : {}),
+              brief: p.brief,
+              due: p.due,
+              state: p.schedule ? 'scheduled' : 'planned',
+              error: null,
+            }
           : { state: 'cancelled' };
       if (p.id) {
         const r = await db
@@ -109,7 +138,8 @@ export async function clock(req: Request, run: (db: DB, plan: Plan, c: Controls)
     cap = process.env.PORTFOLIO_EDITORIAL_CLOCK;
   const key = Buffer.from(req.headers.get('x-portfolio-hook') || '');
   if (
-    (hosted && !remoteAutomation()) || !configured() ||
+    hosted ||
+    !configured() ||
     !localHost(req.headers.get('host')) ||
     req.headers.has('cookie') ||
     req.headers.has('origin') ||

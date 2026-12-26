@@ -15,6 +15,7 @@ export type Controls = {
   paused: boolean;
 };
 export type Plan = {
+  series?:boolean;
   id: string;
   brief: Brief;
   due: string;

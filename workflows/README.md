@@ -14,6 +14,12 @@ Apply the editorial planning migration after the draft workflow migration. For a
 
 Import [portfolio-clock.json](./portfolio-clock.json) on the same private instance. Select the existing **Portfolio draft webhook** header credential and activate the timer. Restart the local development server. The timer calls port 3020 once per minute. Leave the Mac awake with local Supabase, n8n and the app running. The next tick picks up overdue items. Research starts off, calendar entries start as plans, and automated work stops while paused. A failed run needs a manual retry. Publication still requires separate approval and release.
 
-## Future private HTTPS worker
+## Hosted portfolio
 
-Keep the current workflows on loopback. For a separate persistent HTTPS worker, run `node scripts/prepare-remote-workflows.mjs "$PORTFOLIO_ADMIN_ORIGIN" "$NEW_PRIVATE_DIRECTORY"` and review the inactive imports. Each callback uses the fixed HTTPS owner host. Attach a fresh header credential on that instance. Never import the local secret or allow a request to supply a callback URL. Use a single persistent application process because run tickets are memory-bound. Leave PORTFOLIO_REMOTE_AUTOMATION unset until reviewed. Enabling it would require an approved HTTPS PORTFOLIO_N8N_ORIGIN, private credentials and separate clock provisioning. The worker cannot publish.
+Use the hosted admin profile for cloud work. The local profile keeps the n8n fallback on its own database. Only one clock can claim work on each database. Keep loopback webhooks private.
+
+The cloud migration starts idle. Enable pg_cron, pg_net and Vault on the dedicated project. Set the function secrets `PORTFOLIO_EDGE_PUBLIC` (project publishable key), `PORTFOLIO_GROQ_KEY` and `PORTFOLIO_SIGNING_KEY` (random 32 bytes or more, hex). Store the same signing value in Vault. Insert the fixed project origin and Vault secret UUID into `journal_private.cloud_setup` once through a trusted administrative connection. Never put secret values into migrations.
+
+Bundle the shared editorial modules with `node scripts/bundle-editorial.mjs "$PRIVATE_WORKDIR"`. In that private Supabase workspace deploy only `portfolio-editorial` with `--use-api --no-verify-jwt` to the intended project. The function verifies a signed one-use request and provides a distinct proof to the narrow worker RPC. It does not use a service key.
+
+Review the schedule in Automation. Recurrence is opt-in. Each draft slot consumes one eligible series brief. Scheduled times use IST, with minute precision and month-end clamping. Missed recurrence slots coalesce into one check. A pause interrupts unfinished work. Review failures before manual retry, especially if a provider request may have completed. Free projects can pause during inactivity. Review and release are separate owner actions.

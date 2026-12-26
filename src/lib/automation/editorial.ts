@@ -14,7 +14,7 @@ import { articleGraph } from '@/lib/journal/graph';
 import { inspectBody, searchCopy, canonicalPath } from '@/lib/journal/seo';
 import type { DB } from '@/lib/portfolio-admin/server';
 import type { AdminData } from '@/lib/portfolio-admin/types';
-import { allRows } from '@/lib/portfolio-admin/data';
+import { allRows } from '@/lib/portfolio-admin/rows';
 import { areaOf, intent, terms, overlaps, norm, linksFor } from './planning';
 import type { Source } from './model';
 import { compareClaim, type Claim } from './evidence';
@@ -94,7 +94,7 @@ export function seoDefaults(d: Draft, others: AdminData['articles']) {
     if (first?.length <= 160) d.seo_description = first;
   }
 }
-export async function voice(db: DB, data: AdminData, library?: Snapshot[]) {
+export async function voice(db: DB | null, data: AdminData, library?: Snapshot[]) {
   if (library)
     return profileFrom(
       library
@@ -107,6 +107,7 @@ export async function voice(db: DB, data: AdminData, library?: Snapshot[]) {
         .map((a) => a.content),
     );
 
+  if (!db) throw Error('Editorial library required');
   const jobs = await db
     .from('automation_jobs')
     .select('article_id,approved_revision')
@@ -197,7 +198,7 @@ function phrases(text: string) {
   return a.slice(7).map((_, i) => a.slice(i, i + 8).join(' '));
 }
 export async function inspect(
-  db: DB,
+  db: DB | null,
   data: AdminData,
   d: Draft,
   id: string,
@@ -206,7 +207,9 @@ export async function inspect(
   origin: string,
   profile?: string,
   library?: Snapshot[],
+  published: { article_id: string; slug: string; header: Snapshot }[] = [],
 ): Promise<Quality> {
+  if (!db && !library) throw Error('Editorial library required');
   profile ??= await voice(db, data, library);
   const key = digest(
     JSON.stringify([
@@ -225,7 +228,7 @@ export async function inspect(
   const other =
     library ??
     (await allRows<Snapshot>((i, j) =>
-      db
+      db!
         .from('articles')
         .select('id,title,content,subtitle,description,design,slug,status,seo_title')
         .neq('id', id)
@@ -563,9 +566,9 @@ export async function inspect(
     (u) => u.startsWith('/') || u.startsWith(origin + '/'),
   );
   const editions = library
-    ? []
+    ? published
     : await allRows<{ article_id: string; slug: string; header: Snapshot }>((i, j) =>
-        db
+        db!
           .from('journal_editions')
           .select('article_id,slug,header')
           .neq('article_id', id)

@@ -25,3 +25,15 @@ export const timing = {
   handoff: 0.72,
   spring: { stiffness: 230, damping: 15 },
 };
+
+export function personFor(origin: string) {
+  return {
+    '@type': 'Person',
+    '@id': origin + '/#sanskar',
+    name: profile.name,
+    jobTitle: profile.role,
+    url: origin + '/',
+    image: origin + '/hero-suit.webp',
+    sameAs: [profile.github, profile.linkedin],
+  };
+}

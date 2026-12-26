@@ -24,6 +24,7 @@ import {
 import { usePortfolioAdmin } from '../state';
 import { Modal, send } from '../client';
 import './automation.css';
+import { CloudPanel } from './Cloud';
 import { Planner, CalendarFields } from './Planner';
 import { overlaps, type Plan } from '@/lib/automation/planning';
 
@@ -109,14 +110,15 @@ function ReviewCard({
   const revision = article?.updated_at ?? null;
   const action = (value: string) => ({ action: value, job: job.id, revision, changed: job.updated_at });
   const active = run && !run.finished_at && !expired(run);
-  const failed = run && stage(run) === 'failed';
+  const automatic = dashboard.cloud?.history.find((h) => h.run === run?.id && h.state === 'pending');
+  const failed = run && stage(run) === 'failed' && !automatic;
   const canGenerate =
     !disabled &&
     !active &&
     !dashboard.paused &&
     dashboard.used < dashboard.limit &&
     dashboard.month < dashboard.controls.monthly_limit;
-  const blocked = disabled || !!active;
+  const blocked = disabled || !!active || !!automatic;
   const data = job.notes;
   const review = (kind: string, title: string, description: string) =>
     confirm({ title, description, body: action(kind) });
@@ -136,6 +138,11 @@ function ReviewCard({
           {job.brief.audience} · {job.brief.keyword}
         </p>
       </header>
+      {automatic && (
+        <p role="status">
+          Retry queued · {new Date(automatic.due).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST
+        </p>
+      )}
       {failed && (
         <div className="au-warning">
           <p>
@@ -359,15 +366,28 @@ export default function Automation() {
   }, [load]);
   const active = state?.runs.find((r) => !r.finished_at && !expired(r));
   useEffect(() => {
-    const waiting =
-      state?.plans.some((p) => ['scheduled', 'running'].includes(p.state)) || state?.controls.research_at;
+    const waiting = state?.cloud
+      ? !state.paused && (state.cloud.pending || state.cloud.next)
+      : state?.plans.some((p) => ['scheduled', 'running'].includes(p.state)) || state?.controls.research_at;
     if (!busy && !active && !waiting) return;
-    const timer = setInterval(load, busy || active ? 2400 : 20000);
+    const delay = state?.cloud
+      ? active || state.cloud.pending
+        ? 12500
+        : Math.min(3600000, Math.max(60000, Date.parse(state.cloud.next ?? '') - Date.now() + 65000) || 60000)
+      : busy || active
+        ? 2400
+        : 20000;
+    const timer = setInterval(() => {
+      if (!document.hidden) void load();
+    }, delay);
     return () => clearInterval(timer);
   }, [
     load,
     busy,
     !!active,
+    state?.cloud?.next,
+    state?.cloud?.pending,
+    state?.paused,
     !!state?.controls.research_at,
     state?.plans.some((p) => ['scheduled', 'running'].includes(p.state)),
   ]);
@@ -467,7 +487,17 @@ export default function Automation() {
             <Workflow />
           </span>
           <div>
-            <b>{state.paused ? 'Automation paused' : state.connected ? 'n8n connected' : 'n8n offline'}</b>
+            <b>
+              {state.cloud
+                ? state.connected
+                  ? 'Cloud · Worker verified'
+                  : 'Cloud · Awaiting first contact'
+                : state.paused
+                  ? 'Local · Paused'
+                  : state.connected
+                    ? 'Local · n8n connected'
+                    : 'Local · n8n offline'}
+            </b>
             <small>
               {state.used} of {state.limit} runs today · Resets at midnight IST
             </small>
@@ -508,6 +538,7 @@ export default function Automation() {
           )}
         </p>
       )}
+      <CloudPanel d={state} busy={busy} save={plan} />
       <Planner
         d={state}
         articles={data.articles}
@@ -625,6 +656,7 @@ export default function Automation() {
               Include social drafts
             </label>
             <CalendarFields
+              cloud={!!state.cloud}
               key={edit?.id || 'new'}
               brief={brief}
               edit={edit}

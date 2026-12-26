@@ -24,14 +24,6 @@ export function localHost(host: string | null) {
   }
   return !!host && /^(127\.0\.0\.1|localhost|\[::1\]):(3020|3027)$/.test(host) && !process.env.VERCEL;
 }
-export function remoteAutomation() {
-  return (
-    hosted &&
-    adminOrigin.startsWith('https://') &&
-    process.env.PORTFOLIO_REMOTE_AUTOMATION === 'true' &&
-    configured()
-  );
-}
 export function configured() {
   return (
     process.env.PORTFOLIO_ADMIN_ENABLED === 'true' &&

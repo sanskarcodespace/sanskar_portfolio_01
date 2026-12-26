@@ -1,5 +1,4 @@
-import { personFor } from '@/lib/metadata';
-import { profile } from '@/lib/profile';
+import { personFor, profile } from '@/lib/profile';
 import { projects } from '@/lib/projects';
 import { inspectBody } from './seo';
 import type { Article } from './articles';

@@ -18,12 +18,14 @@ const time = (date: string) =>
 const utc = (s: string) => new Date(s + ':00+05:30').toISOString();
 const initial = () => istInput(Date.now() + 3600000);
 export function CalendarFields({
+  cloud,
   brief,
   edit,
   done,
   onSave,
   busy,
 }: {
+  cloud: boolean;
   brief: Brief;
   edit?: Plan;
   done: () => void;
@@ -31,6 +33,7 @@ export function CalendarFields({
   busy: boolean;
 }) {
   const [due, set] = useState(() => (edit ? istInput(edit.due) : initial()));
+  const [series, repeat] = useState(!!edit?.series);
   const [schedule, auto] = useState(edit?.state === 'scheduled');
   return (
     <details className="plan-fields" open={!!edit}>
@@ -42,12 +45,22 @@ export function CalendarFields({
         </label>
         <label className="au-check">
           <input type="checkbox" checked={schedule} onChange={(e) => auto(e.target.checked)} />
-          Generate a private draft at this time
+          {cloud && series ? 'Queue a private draft from this time' : 'Generate a private draft at this time'}
         </label>
+        {cloud && schedule && (
+          <label className="au-check">
+            <input type="checkbox" checked={series} onChange={(e) => repeat(e.target.checked)} /> Use the next
+            available draft series slot
+          </label>
+        )}
         <small>
-          {schedule
-            ? 'Runs when the local clock is available, even if you sign out.'
-            : 'Planning only. No workflow will run.'}
+          {schedule && cloud
+            ? series
+              ? 'Requires a draft series schedule. The date above is the earliest start.'
+              : 'Runs on Supabase, even with your Mac off.'
+            : schedule
+              ? 'Runs when the local clock is available, even if you sign out.'
+              : 'Planning only. No workflow will run.'}
         </small>
         <div className="au-row">
           <button
@@ -62,6 +75,7 @@ export function CalendarFields({
                   updated: edit?.updated_at,
                   due: utc(due),
                   schedule,
+                  series: cloud && schedule && series,
                   brief,
                 })
               )
@@ -214,7 +228,16 @@ export function Planner({
             {name === 'Calendar' && planned.length ? ' · ' + planned.length : ''}
           </button>
         ))}
-        <small>{online ? 'Clock connected' : 'Clock inactive'} · IST</small>
+        <small>
+          {d.cloud
+            ? d.cloud.armed
+              ? 'Cloud clock active'
+              : 'Cloud standby'
+            : online
+              ? 'Clock connected'
+              : 'Clock inactive'}{' '}
+          · IST
+        </small>
       </div>
       {(recent?.success === false || planned.some((p) => p.state === 'failed')) && (
         <p role="alert">
@@ -304,8 +327,8 @@ export function Planner({
             <article className="plan-line" key={p.id}>
               <div>
                 <small>
-                  {time(p.due)} IST · {p.state} · {p.brief.engine === 'groq' ? 'Groq' : 'Template'} ·{' '}
-                  {p.brief.language}
+                  {time(p.due)} IST · {p.series ? 'Series · ' : ''}
+                  {p.state} · {p.brief.engine === 'groq' ? 'Groq' : 'Template'} · {p.brief.language}
                 </small>
                 <h3>{p.brief.topic}</h3>
                 {p.error && <p>{p.error}</p>}

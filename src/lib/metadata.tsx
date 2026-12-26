@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { siteFor } from './site';
-import { profile } from './profile';
+import { profile, personFor } from './profile';
 import { projects, type Project } from './projects';
 import { studies } from './studies';
 
@@ -39,18 +39,6 @@ export async function pageMetadata(project?: Project): Promise<Metadata> {
       images: [image],
     },
     twitter: { card: 'summary_large_image', title, description, images: [image] },
-  };
-}
-
-export function personFor(origin: string) {
-  return {
-    '@type': 'Person',
-    '@id': origin + '/#sanskar',
-    name: profile.name,
-    jobTitle: profile.role,
-    url: origin + '/',
-    image: origin + '/hero-suit.webp',
-    sameAs: [profile.github, profile.linkedin],
   };
 }
 

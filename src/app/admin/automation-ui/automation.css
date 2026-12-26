@@ -330,3 +330,34 @@
   min-width: 0;
   max-width: 100%;
 }
+
+.au-cloud .au-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(168px, 100%), 1fr));
+  gap: 10px;
+}
+.au-cloud .au-metrics > div {
+  background: var(--s-sub);
+  border-radius: 14px;
+  display: grid;
+  gap: 7px;
+  padding: 15px;
+}
+.au-cloud .au-metrics b {
+  font-size: 16px;
+}
+.au-cloud :is(summary, h2) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.au-cloud details[open] > summary {
+  margin-bottom: 15px;
+}
+.au-cloud .au-form {
+  align-content: start;
+  margin-bottom: 12px;
+}
+.au-cloud :is(p, small, article) {
+  overflow-wrap: anywhere;
+}

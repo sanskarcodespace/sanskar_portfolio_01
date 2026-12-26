@@ -52,7 +52,39 @@ export type Run = {
   error: string | null;
   expected: string | null;
 };
+type Cadence = import('./planning').Controls['cadence'];
+export type CloudStatus = {
+  armed: boolean;
+  seen: string | null;
+  checked: string | null;
+  last: string | null;
+  next: string | null;
+  reminders: { id: string; title: string; since: string }[];
+  drafts: Cadence;
+  drafts_at: string | null;
+  freshness: Cadence;
+  freshness_at: string | null;
+  calls: number;
+  requests: number;
+  today: number;
+  tokens: number;
+  pending: boolean;
+  history: {
+    id: string;
+    kind: string;
+    state: string;
+    scheduled: string;
+    started: string | null;
+    finished: string | null;
+    attempts: number;
+    due: string;
+    last_error: string | null;
+    run: string | null;
+    calls: { at: string; error: string | null; tokens: number | null }[] | null;
+  }[];
+};
 export type Dashboard = {
+  cloud: CloudStatus | null;
   paused: boolean;
   limit: number;
   used: number;

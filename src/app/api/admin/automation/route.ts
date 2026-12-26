@@ -8,7 +8,6 @@ import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
 import {
   hosted,
-  remoteAutomation,
   allowedRequest,
   failure,
   localHost,
@@ -31,17 +30,13 @@ import {
 import { compose, outline, research } from '@/lib/automation/compose';
 
 const settings = () => {
-  const remote = process.env.PORTFOLIO_N8N_ORIGIN || '';
-  const ready = !hosted || (remoteAutomation() && /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}$/.test(remote));
-  const secret = ready ? process.env.PORTFOLIO_N8N_SECRET : undefined;
+  const secret = hosted ? undefined : process.env.PORTFOLIO_N8N_SECRET;
   const daily = Number(process.env.PORTFOLIO_AUTOMATION_DAILY_LIMIT ?? 30);
   const port = Number(process.env.PORTFOLIO_N8N_PORT ?? 5678);
   return {
     secret: secret && /^[a-zA-Z0-9_-]{43,128}$/.test(secret) ? secret : null,
-    limit: Number.isInteger(daily) && daily > 0 && daily <= 30 ? daily : 5,
-    endpoint: hosted
-      ? remote
-      : 'http://127.0.0.1:' + (Number.isInteger(port) && port >= 1024 && port <= 65535 ? port : 5678),
+    limit: hosted ? 12 : Number.isInteger(daily) && daily > 0 && daily <= 30 ? daily : 5,
+    endpoint: 'http://127.0.0.1:' + (Number.isInteger(port) && port >= 1024 && port <= 65535 ? port : 5678),
   };
 };
 const timestamp = z.iso.datetime({ offset: true });
@@ -67,6 +62,7 @@ type Input = z.infer<typeof requestSchema>;
 function checked<T>({ data, error }: { data: T; error: { code?: string; message?: string } | null }) {
   if (error) {
     const known: Record<string, string> = {
+      busy: 'A cloud draft is in progress. Wait for its result or scheduled retry.',
       paused: 'Automation is paused. Resume before running.',
       stale: 'This version changed or is busy. Refresh before trying again.',
       'monthly limit': 'Monthly generation limit reached. Check the calendar settings.',
@@ -95,35 +91,38 @@ export async function GET() {
     const monthStart = new Date(
       new Date(Date.parse(midnight) + 19800000).toISOString().slice(0, 7) + '-01T00:00:00+05:30',
     ).toISOString();
-    const [control, jobs, runs, count, articles, plans, events, monthly, connected] = await Promise.all([
-      db.from('automation_control').select('*').single(),
-      db
-        .from('automation_jobs')
-        .select('id,brief,decision,article_id,notes,social,updated_at')
-        .order('updated_at', { ascending: false })
-        .limit(150),
-      db.from('automation_runs').select('*').order('started_at', { ascending: false }).limit(300),
-      db.from('automation_runs').select('id', { count: 'exact', head: true }).gte('started_at', midnight),
-      db
-        .from('articles')
-        .select('id,title,slug,updated_at,status,chapters:content->chapters,automation_jobs!inner(id)'),
-      db.from('editorial_calendar').select('*').neq('state', 'cancelled').order('due').limit(300),
-      db
-        .from('editorial_events')
-        .select('kind,tokens,success,started_at')
-        .gte('started_at', monthStart)
-        .order('started_at', { ascending: false }),
-      db.from('automation_runs').select('id', { count: 'exact', head: true }).gte('started_at', monthStart),
-      secret
-        ? fetch(endpoint + '/healthz', {
-            cache: 'no-store',
-            redirect: 'error',
-            signal: AbortSignal.timeout(1800),
-          })
-            .then((r) => r.ok)
-            .catch(() => false)
-        : false,
-    ]);
+    const [control, jobs, runs, count, articles, plans, events, monthly, connected, cloud] =
+      await Promise.all([
+        db.from('automation_control').select('*').single(),
+        db
+          .from('automation_jobs')
+          .select('id,brief,decision,article_id,notes,social,updated_at')
+          .order('updated_at', { ascending: false })
+          .limit(150),
+        db.from('automation_runs').select('*').order('started_at', { ascending: false }).limit(300),
+        db.from('automation_runs').select('id', { count: 'exact', head: true }).gte('started_at', midnight),
+        db
+          .from('articles')
+          .select('id,title,slug,updated_at,status,chapters:content->chapters,automation_jobs!inner(id)'),
+        db.from('editorial_calendar').select('*').neq('state', 'cancelled').order('due').limit(300),
+        db
+          .from('editorial_events')
+          .select('kind,tokens,success,started_at')
+          .gte('started_at', monthStart)
+          .order('started_at', { ascending: false }),
+        db.from('automation_runs').select('id', { count: 'exact', head: true }).gte('started_at', monthStart),
+        secret
+          ? fetch(endpoint + '/healthz', {
+              cache: 'no-store',
+              redirect: 'error',
+              signal: AbortSignal.timeout(1800),
+            })
+              .then((r) => r.ok)
+              .catch(() => false)
+          : false,
+        hosted ? db.rpc('cloud_status') : null,
+      ]);
+    if (hosted && (!cloud?.data || cloud.error)) return failure('Cloud scheduling is not configured.', 503);
     checked(count);
     checked(monthly);
     const controls = checked(control) as Controls;
@@ -151,8 +150,9 @@ export async function GET() {
       articles: issues,
       limit: Math.min(controls.daily_limit, limit),
       used: count.count,
-      connected,
-      ai: providerEnabled(),
+      connected: hosted ? !!cloud?.data.seen : connected,
+      cloud: cloud?.data ?? null,
+      ai: hosted || providerEnabled(),
     });
   } catch {
     return failure('Automation unavailable. Check the database migration.', 503);
@@ -176,7 +176,7 @@ export async function PUT(request: Request) {
   const h = request.headers,
     key = h.get('x-portfolio-run') ?? '';
   if (
-    (hosted && !remoteAutomation()) ||
+    hosted ||
     !localHost(h.get('host')) ||
     h.has('origin') ||
     h.has('cookie') ||
@@ -210,10 +210,7 @@ async function execute(
   scheduled?: { id: string; controls: Controls },
 ) {
   const { limit, secret, endpoint } = settings();
-  if (!secret)
-    throw new WorkflowError(
-      hosted ? 'Remote automation is disabled.' : 'Configure the local n8n webhook credential.',
-    );
+  if (!secret) throw new WorkflowError('Configure the local n8n webhook credential.');
   if (input.action === 'start' && input.brief.engine === 'groq' && !providerEnabled())
     throw new WorkflowError('Groq is not configured.');
   const controls =
@@ -392,9 +389,10 @@ export async function POST(request: Request) {
           .select('paused')
           .single(),
       );
-    else if (input.action === 'start' || input.action === 'retry' || input.action === 'regenerate')
-      await execute(db, request, input);
-    else {
+    else if (input.action === 'start' || input.action === 'retry' || input.action === 'regenerate') {
+      if (hosted) checked(await db.rpc('cloud_action', { input }));
+      else await execute(db, request, input);
+    } else {
       if (input.action === 'social' && !input.posts) return failure('Enter the social drafts.');
       checked(
         await db.rpc('automation_review', {
