@@ -15,7 +15,7 @@ import {
 import { type Media, imagePath } from '@/lib/portfolio-admin/types';
 import { Activity, fileBody, fileTypes } from './Collections';
 import { type Panel, usePortfolioAdmin } from './state';
-import { Modal, active, slugify } from './client';
+import { Modal, active, slugify, send } from './client';
 
 function values(e: FormEvent<HTMLFormElement>) {
   e.preventDefault();
@@ -46,9 +46,7 @@ function MediaSelect({
           </option>
         ))}
       </select>
-      {choice && (
-        <img className="s-thumb" src={imagePath(data.media.find((m) => m.id === choice))} alt="" />
-      )}
+      {choice && <img className="s-thumb" src={imagePath(data.media.find((m) => m.id === choice))} alt="" />}
     </label>
   );
 }
@@ -328,6 +326,75 @@ export function Editor({ panel: p }: { panel: Panel }) {
   );
 }
 
+function Authenticator() {
+  const [enrollment, show] = useState<{ factor: string; qr: string } | null>(null);
+  const [code, update] = useState(''),
+    [busy, wait] = useState(false),
+    [message, note] = useState('');
+  async function setup() {
+    wait(true);
+    note('');
+    try {
+      if (!enrollment) show(await send({ action: 'enroll' }, '/session'));
+      else {
+        await send({ action: 'confirm', factor: enrollment.factor, otp: code }, '/session');
+        show(null);
+        update('');
+        note('Authenticator enabled. Use a fresh code at each sign-in.');
+      }
+    } catch (e) {
+      note((e as Error).message);
+    } finally {
+      wait(false);
+    }
+  }
+  return (
+    <div>
+      {enrollment && (
+        <>
+          <p>Scan privately with your authenticator app. Keep a secure backup before confirming.</p>
+          <img
+            src={enrollment.qr}
+            alt="Authenticator setup QR code"
+            width="180"
+            height="180"
+            style={{ background: '#fff', padding: 8, maxWidth: '100%' }}
+          />
+          <label>
+            Authenticator code
+            <input
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              maxLength={6}
+              value={code}
+              onChange={(e) => update(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') e.preventDefault();
+              }}
+            />
+          </label>
+        </>
+      )}
+      <button type="button" disabled={busy || (!!enrollment && !/^\d{6}$/.test(code))} onClick={setup}>
+        <ShieldCheck />
+        {enrollment ? 'Confirm code' : 'Set up authenticator'}
+      </button>
+      {enrollment && (
+        <button
+          type="button"
+          onClick={() => {
+            show(null);
+            update('');
+            note('');
+          }}
+        >
+          Cancel
+        </button>
+      )}
+      {message && <p role="status">{message}</p>}
+    </div>
+  );
+}
 export function Preferences() {
   const { data, save, logout, busy, error } = usePortfolioAdmin();
   const s = data.settings;
@@ -367,12 +434,7 @@ export function Preferences() {
             Biography
             <textarea name="bio" defaultValue={s.bio} maxLength={600} />
           </label>
-          <MediaSelect
-            name="photo_id"
-            id={s.photo_id}
-            label="Author photograph"
-            empty="Portfolio portrait"
-          />
+          <MediaSelect name="photo_id" id={s.photo_id} label="Author photograph" empty="Portfolio portrait" />
         </section>
         <section className="s-box s-fields">
           <h2>
@@ -437,6 +499,7 @@ export function Preferences() {
             Account security
           </h2>
           <p>Owner only · Sessions expire after one hour.</p>
+          {data.hosted && <Authenticator />}
           <a href="/admin/login?recover=1">
             <ShieldCheck />
             Reset password

@@ -6,7 +6,16 @@ import { meter } from '@/lib/automation/operations';
 import { groqRequest } from '@/lib/ask/request';
 import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
-import { allowedRequest, failure, localHost, owner, reply, type DB } from '@/lib/portfolio-admin/server';
+import {
+  hosted,
+  remoteAutomation,
+  allowedRequest,
+  failure,
+  localHost,
+  owner,
+  reply,
+  type DB,
+} from '@/lib/portfolio-admin/server';
 import { articleFields, loadPortfolioAdmin } from '@/lib/portfolio-admin/data';
 import { prepareIssue } from '@/lib/portfolio-admin/publish';
 import { openDraft, plain, type Snapshot } from '@/lib/journal/document';
@@ -22,13 +31,17 @@ import {
 import { compose, outline, research } from '@/lib/automation/compose';
 
 const settings = () => {
-  const secret = process.env.PORTFOLIO_N8N_SECRET;
+  const remote = process.env.PORTFOLIO_N8N_ORIGIN || '';
+  const ready = !hosted || (remoteAutomation() && /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}$/.test(remote));
+  const secret = ready ? process.env.PORTFOLIO_N8N_SECRET : undefined;
   const daily = Number(process.env.PORTFOLIO_AUTOMATION_DAILY_LIMIT ?? 30);
   const port = Number(process.env.PORTFOLIO_N8N_PORT ?? 5678);
   return {
     secret: secret && /^[a-zA-Z0-9_-]{43,128}$/.test(secret) ? secret : null,
     limit: Number.isInteger(daily) && daily > 0 && daily <= 30 ? daily : 5,
-    endpoint: 'http://127.0.0.1:' + (Number.isInteger(port) && port >= 1024 && port <= 65535 ? port : 5678),
+    endpoint: hosted
+      ? remote
+      : 'http://127.0.0.1:' + (Number.isInteger(port) && port >= 1024 && port <= 65535 ? port : 5678),
   };
 };
 const timestamp = z.iso.datetime({ offset: true });
@@ -163,6 +176,7 @@ export async function PUT(request: Request) {
   const h = request.headers,
     key = h.get('x-portfolio-run') ?? '';
   if (
+    (hosted && !remoteAutomation()) ||
     !localHost(h.get('host')) ||
     h.has('origin') ||
     h.has('cookie') ||
@@ -196,7 +210,10 @@ async function execute(
   scheduled?: { id: string; controls: Controls },
 ) {
   const { limit, secret, endpoint } = settings();
-  if (!secret) throw new WorkflowError('Configure the local n8n webhook credential.');
+  if (!secret)
+    throw new WorkflowError(
+      hosted ? 'Remote automation is disabled.' : 'Configure the local n8n webhook credential.',
+    );
   if (input.action === 'start' && input.brief.engine === 'groq' && !providerEnabled())
     throw new WorkflowError('Groq is not configured.');
   const controls =

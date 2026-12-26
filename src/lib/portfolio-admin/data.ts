@@ -1,6 +1,6 @@
 import 'server-only';
 import { cache } from 'react';
-import { owner, type DB } from './server';
+import { hosted, owner, type DB } from './server';
 import type { AdminData } from './types';
 export const articleFields =
   'id,design,published_at,scheduled_at,edition_saved_at,slug,title,subtitle,description,theme,featured,volume,author_name,status,reading_minutes,origin_key,category_id,cover_id,social_id,seo_title,seo_description,updated_at,article_tags(tag_id,position)';
@@ -60,7 +60,7 @@ export async function loadPortfolioAdmin(db: DB): Promise<AdminData> {
   for (const a of articles)
     if (a.status === 'scheduled' && a.scheduled_at && Date.parse(a.scheduled_at) <= Date.now())
       a.status = 'published';
-  return { articles, categories, tags, media, settings: settings.data, activity: activity.data };
+  return { hosted, articles, categories, tags, media, settings: settings.data, activity: activity.data };
 }
 export const journalIdentity = cache(async () => {
   const user = await owner();

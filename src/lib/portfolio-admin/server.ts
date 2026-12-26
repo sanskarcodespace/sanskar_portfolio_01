@@ -4,16 +4,33 @@ import { cookies, headers } from 'next/headers';
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 
-export const cookieName = 'ss_portfolio_admin';
+export const hosted = process.env.PORTFOLIO_BACKEND === 'hosted';
+export const adminOrigin = hosted ? process.env.PORTFOLIO_ADMIN_ORIGIN || '' : '';
+const privatePreview = adminOrigin === 'http://localhost:3031';
+export const cookieName = hosted ? 'ss_hosted_owner' : 'ss_portfolio_admin';
 export const ttl = 3600;
 export const cookieOptions = {
   httpOnly: true,
-  secure: process.env.PORTFOLIO_SUPABASE_URL?.startsWith('https://') ?? false,
+  secure: hosted,
   sameSite: 'strict' as const,
   path: '/',
 };
 export function localHost(host: string | null) {
+  if (hosted) {
+    if (privatePreview) return !process.env.VERCEL && host === 'localhost:3031';
+    return (
+      !!host && /^https:\/\/[a-z0-9.-]+\.[a-z]{2,}$/.test(adminOrigin) && adminOrigin === 'https://' + host
+    );
+  }
   return !!host && /^(127\.0\.0\.1|localhost|\[::1\]):(3020|3027)$/.test(host) && !process.env.VERCEL;
+}
+export function remoteAutomation() {
+  return (
+    hosted &&
+    adminOrigin.startsWith('https://') &&
+    process.env.PORTFOLIO_REMOTE_AUTOMATION === 'true' &&
+    configured()
+  );
 }
 export function configured() {
   return (
@@ -21,7 +38,15 @@ export function configured() {
     !!process.env.PORTFOLIO_ADMIN_OWNER_ID &&
     !!process.env.PORTFOLIO_SUPABASE_PUBLISHABLE_KEY &&
     /^[a-f0-9]{64}$/.test(process.env.PORTFOLIO_ADMIN_COOKIE_KEY ?? '') &&
-    /^http:\/\/127\.0\.0\.1:\d+$/.test(process.env.PORTFOLIO_SUPABASE_URL ?? '')
+    (hosted
+      ? /^[a-z]{20}$/.test(process.env.PORTFOLIO_HOSTED_REF ?? '') &&
+        process.env.PORTFOLIO_SUPABASE_URL ===
+          'https://' + process.env.PORTFOLIO_HOSTED_REF + '.supabase.co' &&
+        process.env.PORTFOLIO_SUPABASE_PUBLISHABLE_KEY.startsWith('sb_publishable_') &&
+        !!process.env.PORTFOLIO_ADMIN_EMAIL &&
+        localHost(adminOrigin.split('://')[1] || null)
+      : !process.env.PORTFOLIO_BACKEND &&
+        /^http:\/\/127\.0\.0\.1:\d+$/.test(process.env.PORTFOLIO_SUPABASE_URL ?? ''))
   );
 }
 export function database(jwt?: string) {
@@ -46,7 +71,7 @@ export function seal(token: string, expires: number) {
   const data = Buffer.concat([c.update(JSON.stringify({ token, expires })), c.final()]);
   return Buffer.concat([iv, c.getAuthTag(), data]).toString('base64url');
 }
-function unseal(value: string) {
+export function unseal(value: string) {
   const blob = Buffer.from(value, 'base64url');
   const c = createDecipheriv('aes-256-gcm', key(), blob.subarray(0, 12));
   c.setAuthTag(blob.subarray(12, 28));
@@ -58,7 +83,8 @@ export async function validate(token: string) {
     data: { user },
     error,
   } = await database().auth.getUser(token);
-  if (error || !user || user.id !== process.env.PORTFOLIO_ADMIN_OWNER_ID || !user.email_confirmed_at) return null;
+  if (error || !user || user.id !== process.env.PORTFOLIO_ADMIN_OWNER_ID || !user.email_confirmed_at)
+    return null;
   const db = database(token);
   const check = await db
     .from('admin_profiles')
@@ -94,7 +120,7 @@ export function allowedRequest(request: Request) {
   const host = request.headers.get('host');
   return (
     localHost(host) &&
-    request.headers.get('origin') === 'http://' + host &&
+    request.headers.get('origin') === (hosted ? adminOrigin : 'http://' + host) &&
     (!request.headers.has('sec-fetch-site') || request.headers.get('sec-fetch-site') === 'same-origin') &&
     request.headers.get('x-portfolio-admin') === '1'
   );

@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { randomBytes } from 'node:crypto';
-import { database, revoke, validate, type DB } from './server';
+import { hosted, database, revoke, validate, type DB } from './server';
 
 type Mode = 'setup' | 'recover';
 type Pending = {
@@ -60,7 +60,7 @@ export async function discardProof(id?: string) {
   if (p) await revoke(p.token).catch(() => {});
 }
 export async function verifyOwner(request: Verification) {
-  if (realm.macDialog || process.platform !== 'darwin') return null;
+  if (hosted || realm.macDialog || process.platform !== 'darwin') return null;
   realm.macDialog = true;
   try {
     const token_hash = await verifyOnDevice(request);

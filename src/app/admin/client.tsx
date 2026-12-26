@@ -14,6 +14,7 @@ export async function send(payload: object, path = '') {
     throw Error(
       (await response?.json().catch(() => null))?.error || 'Could not reach your portfolio admin. Please try again.',
     );
+  if (path === '/session') return response.json();
 }
 export function Brand() {
   return (

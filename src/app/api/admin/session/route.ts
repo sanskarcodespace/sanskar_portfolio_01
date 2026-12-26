@@ -1,7 +1,9 @@
+import { hostedSession } from '@/lib/portfolio-admin/hosted';
 import { cookies } from 'next/headers';
 import { z } from 'zod';
 import {
   allowedRequest,
+  hosted,
   configured,
   cookieName,
   cookieOptions,
@@ -61,7 +63,10 @@ export async function POST(request: Request) {
     Number(request.headers.get('content-length') || Infinity) > 4096
   )
     return failure('Invalid request.');
-  const parsed = schema.safeParse(await request.json().catch(() => null));
+  const body = await request.json().catch(() => null);
+  if (hosted)
+    return hostedSession(body).catch(() => failure('Unable to reach the owner service. Try again.', 503));
+  const parsed = schema.safeParse(body);
   if (!parsed.success) return failure('Check the required fields and try again.');
   const data = parsed.data,
     jar = await cookies();

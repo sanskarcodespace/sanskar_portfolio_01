@@ -182,22 +182,30 @@ function Strength({ password }: { password: string }) {
 }
 export function Login({
   initial,
+  hosted,
+  reset,
   code: useCode,
   enabled,
 }: {
   initial: Flow;
+  hosted: boolean;
+  reset?: string;
   code: boolean;
   enabled: boolean;
 }) {
   const [mode, setMode] = useState(initial),
-    [step, setStep] = useState(0),
+    [step, setStep] = useState(reset === 'ready' ? 1 : 0),
+    [sent, setSent] = useState(false),
+    [saved, setSaved] = useState(false),
     [fallback, backup] = useState(useCode);
   const [email, address] = useState(''),
     [password, set] = useState(''),
     [confirm, repeat] = useState(''),
     [code, enter] = useState('');
   const [busy, wait] = useState(false),
-    [error, fail] = useState(''),
+    [error, fail] = useState(
+      reset === 'expired' ? 'Link expired or opened in a different browser. Request a new one.' : '',
+    ),
     [match, number] = useState(''),
     [dark, theme] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null),
@@ -226,6 +234,8 @@ export function Login({
   function navigate(to: Flow) {
     if (step > 0 && !login) void send({ action: 'cancel' }, '/session').catch(() => {});
     setMode(to);
+    setSent(false);
+    setSaved(false);
     backup(false);
     setStep(0);
     fail('');
@@ -254,9 +264,16 @@ export function Login({
     wait(true);
     try {
       if (login) {
-        await send({ action: 'login', email: email.trim(), password }, '/session');
+        await send(
+          { action: 'login', email: email.trim(), password, ...(hosted && code ? { otp: code.trim() } : {}) },
+          '/session',
+        );
+        enter('');
         set('');
         setStep(3);
+      } else if (hosted && step === 0) {
+        await send({ action: 'recover', email: email.trim() }, '/session');
+        setSent(true);
       } else if (step === 0) {
         const digits = String(crypto.getRandomValues(new Uint16Array(1))[0] % 10000).padStart(4, '0');
         number(digits);
@@ -272,14 +289,28 @@ export function Login({
         enter('');
         setStep(1);
       } else {
-        await send({ action: 'password', mode, password, confirmation: confirm }, '/session');
+        await send(
+          {
+            action: 'password',
+            mode,
+            password,
+            confirmation: confirm,
+            ...(hosted && code ? { otp: code.trim() } : {}),
+          },
+          '/session',
+        );
+        if (hosted) {
+          navigate('login');
+          setSaved(true);
+          return;
+        }
         set('');
         repeat('');
         setStep(3);
       }
     } catch (err) {
       const message = (err as Error).message;
-      if (step === 2) {
+      if (step === 2 && !hosted) {
         setStep(0);
         set('');
         repeat('');
@@ -303,17 +334,25 @@ export function Login({
         : step === 1
           ? 'Create a password.'
           : 'Confirm your password.';
-  const description = success
-    ? 'Your dashboard is ready.'
-    : login
-      ? 'Sign in to manage your portfolio and journal.'
-      : step === 0
-        ? fallback
-          ? 'Paste the single-use code from your local recovery helper.'
-          : 'Enter your owner email and approve the security prompt on this Mac.'
-        : step === 1
-          ? 'Identity verified. Choose a unique password for your portfolio.'
-          : 'Enter the same password once more. Saving it signs you in and ends other sessions.';
+  const description = saved
+    ? 'Password saved. Sign in with your new password.'
+    : hosted && !login && step === 0
+      ? sent
+        ? 'Open the email link in this browser within ten minutes. Only the owner can receive a link.'
+        : 'Enter your owner email to receive a secure link. Open it in this same browser.'
+      : hosted && step === 2
+        ? 'Confirm your new password. Saving ends all sessions.'
+        : success
+          ? 'Your dashboard is ready.'
+          : login
+            ? 'Sign in to manage your portfolio and journal.'
+            : step === 0
+              ? fallback
+                ? 'Paste the single-use code from your local recovery helper.'
+                : 'Enter your owner email and approve the security prompt on this Mac.'
+              : step === 1
+                ? 'Identity verified. Choose a unique password for your portfolio.'
+                : 'Enter the same password once more. Saving it signs you in and ends other sessions.';
   return (
     <main className="portfolio-admin pa-login" data-mode={dark ? 'dark' : 'light'}>
       <AuthArt />
@@ -370,7 +409,7 @@ export function Login({
               Enter dashboard <ArrowRight />
             </a>
           ) : !enabled ? (
-            <p role="alert">Local access is disabled.</p>
+            <p role="alert">Access is disabled.</p>
           ) : (
             <form method="post" action="/api/admin/session" onSubmit={submit} className="pa-controls">
               {step === 0 && (
@@ -405,7 +444,27 @@ export function Login({
                   </button>
                 </>
               )}
-              {!login && step === 0 && fallback && (
+              {hosted && (login || step === 2) && (
+                <div className="pa-field">
+                  <label htmlFor="totp">Authenticator code if enabled</label>
+                  <div>
+                    <KeyRound />
+                    <input
+                      id="totp"
+                      name="totp"
+                      type="text"
+                      inputMode="numeric"
+                      autoComplete="one-time-code"
+                      pattern="[0-9]{6}"
+                      maxLength={6}
+                      value={code}
+                      placeholder="Optional six-digit code"
+                      onChange={(e) => enter(e.target.value)}
+                    />
+                  </div>
+                </div>
+              )}
+              {!hosted && !login && step === 0 && fallback && (
                 <div className="pa-field">
                   <label htmlFor="code">Recovery code</label>
                   <div>
@@ -423,8 +482,7 @@ export function Login({
                     />
                   </div>
                   <small>
-                    Open Portfolio Admin Recovery.command in your local review folder. Codes last 10
-                    minutes.
+                    Open Portfolio Admin Recovery.command in your local review folder. Codes last 10 minutes.
                   </small>
                 </div>
               )}
@@ -465,17 +523,23 @@ export function Login({
                   : login
                     ? 'Sign in'
                     : step === 0
-                      ? fallback
-                        ? 'Verify code'
-                        : 'Verify with Mac'
+                      ? hosted
+                        ? sent
+                          ? 'Resend email'
+                          : 'Email secure link'
+                        : fallback
+                          ? 'Verify code'
+                          : 'Verify with Mac'
                       : step === 1
                         ? 'Continue'
-                        : setup
-                          ? 'Set password & sign in'
-                          : 'Reset password & sign in'}
+                        : hosted
+                          ? 'Save password'
+                          : setup
+                            ? 'Set password & sign in'
+                            : 'Reset password & sign in'}
                 {busy ? (
                   <i className="pa-spin" />
-                ) : !login && step === 0 && !fallback ? (
+                ) : !hosted && !login && step === 0 && !fallback ? (
                   <Fingerprint />
                 ) : (
                   <ArrowRight />
@@ -484,16 +548,11 @@ export function Login({
               {login ? (
                 <div className="pa-first">
                   First time here?{' '}
-                  <button
-                    className="pa-text"
-                    type="button"
-                    disabled={busy}
-                    onClick={() => navigate('setup')}
-                  >
+                  <button className="pa-text" type="button" disabled={busy} onClick={() => navigate('setup')}>
                     Set up your password <ArrowRight />
                   </button>
                 </div>
-              ) : step === 0 ? (
+              ) : step === 0 && !hosted ? (
                 <button
                   disabled={busy}
                   className="pa-text"

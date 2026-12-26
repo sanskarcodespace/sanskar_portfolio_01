@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { timingSafeEqual } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import {
-  allowedRequest,
+  hosted, remoteAutomation, allowedRequest,
   configured,
   localHost,
   owner,
@@ -109,7 +109,7 @@ export async function clock(req: Request, run: (db: DB, plan: Plan, c: Controls)
     cap = process.env.PORTFOLIO_EDITORIAL_CLOCK;
   const key = Buffer.from(req.headers.get('x-portfolio-hook') || '');
   if (
-    !configured() ||
+    (hosted && !remoteAutomation()) || !configured() ||
     !localHost(req.headers.get('host')) ||
     req.headers.has('cookie') ||
     req.headers.has('origin') ||
