@@ -1,13 +1,16 @@
 import sharp from 'sharp';
 import { articleWidths } from '@/lib/journal/images';
-import { configured, database, localHost, privateHeaders } from '@/lib/portfolio-admin/server';
+import { publicAccess } from '@/lib/journal/source';
+import { privateHeaders } from '@/lib/portfolio-admin/server';
 export async function GET(request: Request, { params }: { params: Promise<{ file: string }> }) {
   const missing = () => new Response(null, { status: 404, headers: privateHeaders });
   const { file } = await params;
-  if (!localHost(request.headers.get('host')) || !configured() || !/^[a-f0-9-]{36}\.webp$/.test(file))
+  if (!/^[a-f0-9-]{36}\.webp$/.test(file))
     return missing();
   try {
-    const db = database();
+    const access = await publicAccess();
+    if (!access) return missing();
+    const { db } = access;
     const { data } = await db.from('journal_editions').select('id').contains('paths', [file]).limit(1);
     if (!data?.length) return missing();
     const { data: blob } = await db.storage.from('journal-private').download(file);

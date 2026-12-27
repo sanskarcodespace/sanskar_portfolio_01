@@ -170,7 +170,8 @@ export function Writer({
     uploadState(true);
     try {
       for (const file of files) {
-        if (file.size > 8 * 1024 * 1024) throw Error('Choose an image up to 8 MB.');
+        const maxMB = data.uploadMB ?? 8;
+        if (file.size > maxMB * 1024 * 1024) throw Error(`Choose an image up to ${maxMB} MB.`);
         const form = new FormData();
         form.set('file', file);
         const response = await fetch('/api/admin', {
@@ -542,6 +543,7 @@ export function Writer({
           {warning && <p role="alert">{warning}</p>}
           {dialog === 'library' ? (
             <LibraryPicker
+              maxMB={data.uploadMB ?? 8}
               busy={uploading}
               media={media}
               choose={(m) => {

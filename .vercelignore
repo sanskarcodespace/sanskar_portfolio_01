@@ -39,3 +39,5 @@
 **/reports/
 **/test-results/
 **/recordings/
+/src/lib/journal/originals.ts
+/src/lib/journal/cards/

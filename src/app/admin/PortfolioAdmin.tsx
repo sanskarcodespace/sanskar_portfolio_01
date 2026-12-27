@@ -318,6 +318,10 @@ export function PortfolioAdmin({
     working(true);
     fail('');
     try {
+      const image = payload instanceof FormData && payload.get('file');
+      const maxMB = data.uploadMB ?? 8;
+      if (image instanceof File && image.size > maxMB * 1024 * 1024)
+        throw Error(`Choose an image up to ${maxMB} MB.`);
       await send(payload);
       if (screen === 'settings') {
         try {

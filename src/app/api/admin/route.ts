@@ -1,4 +1,5 @@
 import { revalidatePath } from 'next/cache';
+import { uploadLimitMB } from '@/lib/portfolio-admin/limits';
 import { allowedRequest, failure, owner, reply } from '@/lib/portfolio-admin/server';
 import { change, upload, InputError } from '@/lib/portfolio-admin/mutate';
 import { z } from 'zod';
@@ -9,7 +10,7 @@ export async function POST(request: Request) {
   const type = request.headers.get('content-type') || '';
   const file = type.startsWith('multipart/form-data;');
   if (!file && !type.startsWith('application/json')) return failure('Invalid format.', 415);
-  if (Number(request.headers.get('content-length') || Infinity) > (file ? 8 * 1024 * 1024 + 4096 : 32000))
+  if (Number(request.headers.get('content-length') || Infinity) > (file ? uploadLimitMB() * 1024 * 1024 + 4096 : 32000))
     return failure('This request exceeds the size limit.', 413);
   try {
     const id = file

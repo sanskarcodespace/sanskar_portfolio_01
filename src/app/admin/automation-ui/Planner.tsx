@@ -365,7 +365,8 @@ export function Planner({
           <div className="au-stack">
             <h3>Usage this month</h3>
             <p>
-              {d.month} / {c.monthly_limit} generation attempts · {events.length} Groq requests ·{' '}
+              {d.month} / {c.monthly_limit} generation attempts · {events.length} Groq{' '}
+              {events.length === 1 ? 'request' : 'requests'} ·{' '}
               {events.reduce((n, r) => n + (r.tokens ?? 0), 0).toLocaleString()} reported tokens
             </p>
             <small>
@@ -374,8 +375,8 @@ export function Planner({
                   (x) => x.kind === 'improvement' && istInput(x.started_at).slice(0, 10) === today,
                 ).length
               }{' '}
-              / 20 editorial requests today. Missing token counts are excluded. Usage tracking starts with the
-              calendar update.
+              / 20 editorial requests today. Missing token counts are excluded. Removing a job does not reset
+              the attempt limits.
             </small>
             <h3>Recent activity</h3>
             {d.events.slice(0, 8).map((e, i) => (

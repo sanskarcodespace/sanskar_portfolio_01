@@ -178,7 +178,7 @@ function Asset({ m }: { m: Media }) {
   );
 }
 export function Editor({ panel: p }: { panel: Panel }) {
-  const { open, save, busy } = usePortfolioAdmin();
+  const { data, open, save, busy } = usePortfolioAdmin();
   const a = 'article' in p ? p.article : undefined;
   const titles = {
     new: 'New draft',
@@ -281,7 +281,7 @@ export function Editor({ panel: p }: { panel: Panel }) {
         >
           <p>
             {p.kind === 'replace' ? 'This changes the image wherever it is used. ' : ''}JPEG, PNG, WebP or
-            AVIF up to 8 MB. Images are saved privately as WebP.
+            AVIF up to {data.uploadMB ?? 8} MB. Images are saved privately as WebP.
           </p>
           <label>
             Choose image

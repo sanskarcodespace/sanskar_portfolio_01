@@ -647,7 +647,7 @@ export function Library() {
       >
         <ImagePlus />
         <b>{busy ? 'Saving image…' : drag ? 'Release to upload' : 'Drop an image or choose a file'}</b>
-        <small>Private storage · JPEG, PNG, WebP or AVIF · Up to 8 MB</small>
+        <small>Private storage · JPEG, PNG, WebP or AVIF · Up to {data.uploadMB ?? 8} MB</small>
       </button>
       <div className="s-tools">
         <SearchBar label="Search images" value={query} change={search} />

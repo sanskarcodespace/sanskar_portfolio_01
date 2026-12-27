@@ -93,7 +93,9 @@ export function CloudPanel(props: Props) {
         </div>
       </div>
       <small>
-        Last worker contact · {when(c.seen)} IST · Cloud usage this month · {c.requests} Groq requests ·{' '}
+        {d.month} / {d.controls.monthly_limit} generation attempts this month, including retries. Only
+        requests reaching Groq count toward provider usage. Last worker contact · {when(c.seen)} IST ·{' '}
+        {c.requests} Groq {c.requests === 1 ? 'request' : 'requests'} this month ·{' '}
         {c.tokens.toLocaleString('en-IN')} reported tokens · {((c.calls / 500000) * 100).toFixed(4)}% of the
         shared Free Edge allowance. Other services and direct calls are excluded.
       </small>

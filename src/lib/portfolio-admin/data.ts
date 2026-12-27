@@ -2,6 +2,7 @@ import { allRows } from './rows';
 export { allRows };
 import 'server-only';
 import { cache } from 'react';
+import { uploadLimitMB } from './limits';
 import { hosted, owner, type DB } from './server';
 import type { AdminData } from './types';
 export const articleFields =
@@ -51,7 +52,7 @@ export async function loadPortfolioAdmin(db: DB): Promise<AdminData> {
   for (const a of articles)
     if (a.status === 'scheduled' && a.scheduled_at && Date.parse(a.scheduled_at) <= Date.now())
       a.status = 'published';
-  return { hosted, articles, categories, tags, media, settings: settings.data, activity: activity.data };
+  return { hosted, uploadMB: uploadLimitMB(), articles, categories, tags, media, settings: settings.data, activity: activity.data };
 }
 export const journalIdentity = cache(async () => {
   const user = await owner();

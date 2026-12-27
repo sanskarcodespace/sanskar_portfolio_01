@@ -235,6 +235,7 @@ export function SettingsPanel({ data, media, d, section, change, choose, seoCont
   );
 }
 export function LibraryPicker({
+  maxMB,
   media,
   choose,
   upload,
@@ -242,6 +243,7 @@ export function LibraryPicker({
 }: {
   media: Media[];
   choose: (m: Media) => void;
+  maxMB: number;
   upload: (files: File[]) => void;
   busy: boolean;
 }) {
@@ -283,7 +285,7 @@ export function LibraryPicker({
         ))}
       </div>
       {!matches.length && <p>No matching images.</p>}
-      <small>JPEG, PNG, WebP or AVIF · 8 MB maximum per image</small>
+      <small>JPEG, PNG, WebP or AVIF · {maxMB} MB maximum per image</small>
     </div>
   );
 }

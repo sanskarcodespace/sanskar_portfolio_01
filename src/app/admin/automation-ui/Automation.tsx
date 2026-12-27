@@ -499,7 +499,7 @@ export default function Automation() {
                     : 'Local · n8n offline'}
             </b>
             <small>
-              {state.used} of {state.limit} runs today · Resets at midnight IST
+              {state.used} of {state.limit} attempts today · Resets at midnight IST
             </small>
           </div>
         </div>
@@ -716,7 +716,7 @@ export default function Automation() {
               <History />
               Execution history
             </h2>
-            {!state.runs.length && <p>Runs and retry attempts will appear here.</p>}
+            {!state.runs.length && <p>No retained runs. Usage includes attempts from removed jobs.</p>}
             <div>
               {state.runs.map((r) => {
                 const j = state.jobs.find((job) => job.id === r.job_id);

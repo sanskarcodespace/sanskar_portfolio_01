@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import { verifyClaims } from '@/lib/automation/evidence';
 import { z } from 'zod';
 import { allowedRequest, failure, owner, reply } from '@/lib/portfolio-admin/server';
@@ -19,7 +18,6 @@ const shape = z.strictObject({
   paragraphs: z.array(z.int().min(0).max(14000)).min(1).max(18).optional(),
   index: z.int().min(0).max(14000).optional(),
 });
-const previews = new Map<string, { scope: string; indices: number[]; expires: number }>();
 const saved = new Map<string, Change | null>();
 const running = new Set<string>();
 function plausible(a: string, b: string) {
@@ -85,20 +83,17 @@ export async function POST(req: Request) {
       language: 'Match each passage without translating',
       tone: 'Preserve the author’s own voice',
     };
-    const scope = digest(JSON.stringify([account.token, id, revision, index, quality.profile]));
+    const scope = digest(JSON.stringify([account.token, id, revision, index, quality.profile, language, tone]));
     const { confirmation, consent, paragraphs } = parsed.data;
     if (action === 'improve') {
-      const preview = confirmation && previews.get(confirmation);
-      if (
-        !preview ||
-        !consent ||
-        !paragraphs ||
-        preview.expires <= Date.now() ||
-        preview.scope !== scope ||
-        paragraphs.some((i) => !preview.indices.includes(i))
-      )
-        return failure('Review the selected passages and confirm sharing with Groq first.', 403);
-      previews.delete(confirmation!);
+      const required = 'Review the selected passages and confirm sharing with Groq first.';
+      if (!confirmation || !consent || !paragraphs) return failure(required, 403);
+      const grant = await db.rpc('consume_editorial_preview', {
+        ticket: confirmation,
+        scope_hash: scope,
+        selection: paragraphs,
+      });
+      if (grant.error || grant.data !== true) return failure(required, 403);
     }
     const selected = quality.eligible
       .filter(
@@ -123,10 +118,11 @@ export async function POST(req: Request) {
     if (!selected.length || (!fresh.length && batch.length))
       return failure('Choose an eligible plain-text paragraph.');
     if (action === 'prepare' && fresh.length) {
-      for (const [k, v] of previews) if (v.expires <= Date.now()) previews.delete(k);
-      if (previews.size >= 32) previews.delete(previews.keys().next().value!);
-      const ticket = randomUUID();
-      previews.set(ticket, { scope, indices: fresh.map((p) => p.index), expires: Date.now() + 180000 });
+      const { data: ticket, error } = await db.rpc('prepare_editorial_preview', {
+        scope_hash: scope,
+        selection: fresh.map((p) => p.index),
+      });
+      if (error || !ticket) return failure('Could not prepare this review. Try again.', 503);
       return reply({
         confirmation: ticket,
         passages: fresh.map(({ label, index, before }) => ({ label, index, before })),

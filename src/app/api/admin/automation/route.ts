@@ -91,40 +91,39 @@ export async function GET() {
     const monthStart = new Date(
       new Date(Date.parse(midnight) + 19800000).toISOString().slice(0, 7) + '-01T00:00:00+05:30',
     ).toISOString();
-    const [control, jobs, runs, count, articles, plans, events, monthly, connected, cloud] =
-      await Promise.all([
-        db.from('automation_control').select('*').single(),
-        db
-          .from('automation_jobs')
-          .select('id,brief,decision,article_id,notes,social,updated_at')
-          .order('updated_at', { ascending: false })
-          .limit(150),
-        db.from('automation_runs').select('*').order('started_at', { ascending: false }).limit(300),
-        db.from('automation_runs').select('id', { count: 'exact', head: true }).gte('started_at', midnight),
-        db
-          .from('articles')
-          .select('id,title,slug,updated_at,status,chapters:content->chapters,automation_jobs!inner(id)'),
-        db.from('editorial_calendar').select('*').neq('state', 'cancelled').order('due').limit(300),
-        db
-          .from('editorial_events')
-          .select('kind,tokens,success,started_at')
-          .gte('started_at', monthStart)
-          .order('started_at', { ascending: false }),
-        db.from('automation_runs').select('id', { count: 'exact', head: true }).gte('started_at', monthStart),
-        secret
-          ? fetch(endpoint + '/healthz', {
-              cache: 'no-store',
-              redirect: 'error',
-              signal: AbortSignal.timeout(1800),
-            })
-              .then((r) => r.ok)
-              .catch(() => false)
-          : false,
-        hosted ? db.rpc('cloud_status') : null,
-      ]);
+    const [control, jobs, runs, usage, articles, plans, events, connected, cloud] = await Promise.all([
+      db.from('automation_control').select('*').single(),
+      db
+        .from('automation_jobs')
+        .select('id,brief,decision,article_id,notes,social,updated_at')
+        .order('updated_at', { ascending: false })
+        .limit(150),
+      db.from('automation_runs').select('*').order('started_at', { ascending: false }).limit(300),
+      db.rpc('generation_usage'),
+      db
+        .from('articles')
+        .select('id,title,slug,updated_at,status,chapters:content->chapters,automation_jobs!inner(id)'),
+      db.from('editorial_calendar').select('*').neq('state', 'cancelled').order('due').limit(300),
+      db
+        .from('editorial_events')
+        .select('kind,tokens,success,started_at')
+        .gte('started_at', monthStart)
+        .order('started_at', { ascending: false }),
+      secret
+        ? fetch(endpoint + '/healthz', {
+            cache: 'no-store',
+            redirect: 'error',
+            signal: AbortSignal.timeout(1800),
+          })
+            .then((r) => r.ok)
+            .catch(() => false)
+        : false,
+      hosted ? db.rpc('cloud_status') : null,
+    ]);
     if (hosted && (!cloud?.data || cloud.error)) return failure('Cloud scheduling is not configured.', 503);
-    checked(count);
-    checked(monthly);
+    const totals = z
+      .object({ today: z.int().nonnegative(), month: z.int().nonnegative() })
+      .parse(checked(usage));
     const controls = checked(control) as Controls;
     const headings = z.array(z.object({ heading: z.string() })).catch([]);
     const outlines = new Map<string, string[]>();
@@ -139,7 +138,7 @@ export async function GET() {
       controls,
       plans: checked(plans),
       events: checked(events),
-      month: monthly.count,
+      month: totals.month,
       cap: limit,
       paused: controls.paused,
       jobs: (checked(jobs) as Job[]).map((job) => ({
@@ -149,7 +148,7 @@ export async function GET() {
       runs: checked(runs),
       articles: issues,
       limit: Math.min(controls.daily_limit, limit),
-      used: count.count,
+      used: totals.today,
       connected: hosted ? !!cloud?.data.seen : connected,
       cloud: cloud?.data ?? null,
       ai: hosted || providerEnabled(),

@@ -59,6 +59,7 @@ export type Issue = {
 export type EventRow = { created_at: string; entity: string; label: string; action: string };
 export type AdminData = {
   hosted?: boolean;
+  uploadMB?: number;
   articles: Issue[];
   categories: Category[];
   tags: Tag[];

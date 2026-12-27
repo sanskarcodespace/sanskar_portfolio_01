@@ -28,7 +28,9 @@ const defaults = {
   clay: '/journal/workflow.svg',
   ink: '/journal/quantum.svg',
 };
-const records = cache(async (publicOnly = false) => {
+// Anonymous lists, canonical targets and redirects share a single editions read per request.
+const records = async (publicOnly = false) => readRecords(publicOnly || !(await owner()));
+const readRecords = cache(async (publicOnly: boolean) => {
   try {
     const access = publicOnly ? await publicAccess() : await journalAccess();
     if (!access) return [];

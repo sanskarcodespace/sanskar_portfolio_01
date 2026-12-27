@@ -7,6 +7,7 @@ import { projects } from '@/lib/projects';
 import { profile } from '@/lib/profile';
 import { articleGraph } from '@/lib/journal/graph';
 import { listArticles, getCopy, redirectFor, canonicalFor } from '@/lib/journal/source';
+import { adminOrigin } from '@/lib/portfolio-admin/server';
 import { journalIdentity } from '@/lib/portfolio-admin/data';
 import { OpeningSpread, Portrait } from '@/components/journal/OpeningSpread';
 import { Signoff } from '@/components/journal/Cover';
@@ -32,7 +33,7 @@ const issue = cache(async (slug: string) => {
   const host = request.get('host');
   const site = siteFor(host);
   const draft = article.status === 'draft';
-  const origin = draft ? 'http://' + host : site.origin;
+  const origin = draft && adminOrigin ? adminOrigin : site.origin;
   const canonical = origin + (await canonicalFor(article));
   const image = new URL(article.seo.socialImage, origin).href;
   return {

@@ -950,6 +950,25 @@ body:has(.ability-room[open]) {
   outline-offset: 1px;
   box-shadow: 0 0 0 5px #1a1818;
 }
+@media (max-width: 895px) {
+  /* The transparent hit area extends past the screen on narrow layouts. */
+  .handle:focus-visible {
+    outline: none;
+    box-shadow: none;
+  }
+  .handle:focus-visible::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: min(40px, 88%);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    outline: 2px solid #faf8f5;
+    box-shadow: 0 0 0 3px #1a1818;
+    pointer-events: none;
+  }
+}
 .menu-tail > * {
   display: inline-flex;
   align-items: center;

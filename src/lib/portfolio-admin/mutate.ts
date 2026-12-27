@@ -2,6 +2,7 @@ import 'server-only';
 import sharp from 'sharp';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
+import { uploadLimitMB } from './limits';
 import type { DB } from './server';
 import { readingTime } from '@/lib/journal/copy';
 const uuid = z.uuid();
@@ -139,15 +140,16 @@ export async function change(db: DB, actor: string, input: unknown) {
   );
 }
 export async function upload(db: DB, form: FormData) {
+  const uploadMB = uploadLimitMB();
   const file = form.get('file'),
     id = form.get('id');
   if (
     !(file instanceof File) ||
     file.size < 1 ||
-    file.size > 8 * 1024 * 1024 ||
+    file.size > uploadMB * 1024 * 1024 ||
     !/^image\/(webp|jpeg|png|avif)$/.test(file.type)
   )
-    throw new InputError('Choose a WebP, JPEG, PNG or AVIF file up to 8 MB.');
+    throw new InputError(`Choose a WebP, JPEG, PNG or AVIF file up to ${uploadMB} MB.`);
   if (id) {
     if (!uuid.safeParse(id).success) throw new InputError('Invalid image.');
     const old = result(
