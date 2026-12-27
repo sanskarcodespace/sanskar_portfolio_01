@@ -33,7 +33,7 @@ export async function Honours() {
     <section className="honours" id="achievements">
       <h2>Achievements.</h2>
       {awards.map((a) => (
-        <article key={a.id} data-appear>
+        <article id={'award-' + a.id} tabIndex={-1} key={a.id} data-appear>
           <div className="medal" aria-hidden="true">
             <div>
               <Trophy size="38%" strokeWidth="1.3" />

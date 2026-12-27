@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useSite, useProfile } from '@/lib/cms/context';
 import { shown, profileLinks } from '@/lib/cms/model';
 import { focusNavigation, useReadingPosition } from './useReadingPosition';
+import { CommandButton } from './interactions/CommandButton';
 import { HireButton } from './contact/EnquiryProvider';
 
 function Clock() {
@@ -217,6 +218,7 @@ export function Header({ project, journal }: { project?: string; journal?: boole
           </svg>
           <span>Menu</span>
         </button>
+        <CommandButton />
         <Clock />
       </div>
       <dialog className="menu" aria-label="Menu" ref={menu} onClose={() => setOpen(false)}>

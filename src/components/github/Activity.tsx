@@ -1,4 +1,5 @@
 'use client';
+import { useCommandTarget, focusResult } from '../interactions/useCommandTarget';
 import { useState } from 'react';
 import { ArrowUpRight, GitCommitHorizontal, GitFork, Star, Search, Plus } from 'lucide-react';
 import { breakdown, dateText, summary, languages, type Card, type Feed } from '@/lib/github/types';
@@ -191,6 +192,14 @@ function Explorer({ feed }: { feed: Feed }) {
     setGroup('All');
     filter('');
   }
+  useCommandTarget('repo-', (slug) => {
+    if (document.getElementById('repo-' + slug) || !feed.repos.some((r) => r.name.toLowerCase() === slug))
+      return;
+    reset();
+    requestAnimationFrame(() =>
+      focusResult(document.getElementById('repo-' + slug)?.querySelector<HTMLElement>('summary') || null),
+    );
+  });
   const result = feed.repos.filter(
     (r) =>
       (group !== 'Featured' || r.featured) &&

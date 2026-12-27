@@ -3,6 +3,7 @@
 import { track } from '@/lib/analytics/events';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { AskSelection } from './AskSelection';
+import { CommandButton } from '../interactions/CommandButton';
 import { ThemeCord } from '../ThemeCord';
 import { articleOrigin, bookmarks, toggleBookmark, type Shelf } from './library';
 
@@ -48,7 +49,9 @@ function Icon({ name }: { name: keyof typeof icons }) {
 }
 export function AskArticle() {
   const [ready, setReady] = useState(false);
-  useEffect(() => { setReady(true); }, []);
+  useEffect(() => {
+    setReady(true);
+  }, []);
   return (
     <button
       type="button"
@@ -104,7 +107,14 @@ function Share({ draft, canonical, title }: Pick<Props, 'draft' | 'canonical' | 
             {name}
           </button>
         ) : (
-          <a data-share="" onClick={() => track({ kind: 'share' })} href={href} key={name} target="_blank" rel="noreferrer">
+          <a
+            data-share=""
+            onClick={() => track({ kind: 'share' })}
+            href={href}
+            key={name}
+            target="_blank"
+            rel="noreferrer"
+          >
             {name} ↗
           </a>
         ),
@@ -164,12 +174,7 @@ function useProgress(slug: string) {
     if (!location.hash && scrollY < header.offsetHeight) {
       try {
         const last = JSON.parse(localStorage.getItem(key) ?? 'null');
-        if (
-          last &&
-          sections.some((s) => s.id === last.id) &&
-          last.fraction >= -1 &&
-          last.fraction <= 1
-        ) {
+        if (last && sections.some((s) => s.id === last.id) && last.fraction >= -1 && last.fraction <= 1) {
           pending.current = true;
           setResume(last);
         }
@@ -371,6 +376,7 @@ export function Reading({
             <Icon name="back" />
             <span>Back to Journal</span>
           </a>
+          <CommandButton />
           <button
             className="compact-toc"
             aria-label="Table of contents"

@@ -1,0 +1,192 @@
+@view-transition {
+  navigation: auto;
+}
+html:has(.masthead, .reading-bar) {
+  background: var(--base);
+}
+html:has(.masthead, .reading-bar)::view-transition-old(root) {
+  animation: page-out 0.21s ease-in both;
+  mix-blend-mode: normal;
+}
+html:has(.masthead, .reading-bar)::view-transition-new(root) {
+  animation: page-in 0.31s var(--ease) both;
+  mix-blend-mode: normal;
+}
+html[data-transition='Soft slide'][data-motion='Original'] {
+  --page-lift: 9px;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0.25;
+    transform: translateY(var(--page-lift, 0px));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-transition='Off'], [data-motion='Reduced']) .masthead {
+    view-transition-name: portfolio-header;
+  }
+  html:not([data-transition='Off'], [data-motion='Reduced']) .pull {
+    view-transition-name: portfolio-cord;
+  }
+}
+html:is([data-transition='Off'], [data-motion='Reduced'])::view-transition,
+*:root:not(:has(.masthead, .reading-bar))::view-transition {
+  display: none;
+}
+html:is([data-transition='Off'], [data-motion='Reduced'])::view-transition-group(*),
+html:is([data-transition='Off'], [data-motion='Reduced'])::view-transition-old(*),
+html:is([data-transition='Off'], [data-motion='Reduced'])::view-transition-new(*) {
+  animation: none !important;
+}
+.pointer-cue {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 29;
+  pointer-events: none;
+  opacity: 0;
+  font-size: 13px;
+  font-weight: 530;
+  letter-spacing: 0.01em;
+  padding: 7px 14px;
+  background: var(--ink);
+  color: var(--base);
+  border-radius: 30px;
+  box-shadow: 0 4px 12px #0002;
+  transition:
+    opacity 0.13s,
+    transform 0.13s cubic-bezier(0.18, 0.68, 0.32, 1);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .pointer-cue[data-show] {
+    display: block;
+    opacity: 1;
+  }
+  html:not([data-motion='Reduced']):has(.pointer-cue)
+    :is(.actions, .contact-actions, .folio-actions)
+    .pill,
+  html:not([data-motion='Reduced']) .nav-layout .command-trigger {
+    translate: var(--move-x, 0px) var(--move-y, 0px);
+    transition-property: color, background-color, border-color, transform, translate, scale;
+    transition-duration: 0.25s, 0.25s, 0.25s, 0.38s, 0.28s, 0.2s;
+    transition-timing-function: var(--ease);
+  }
+}
+@keyframes rail-grow {
+  from {
+    scale: 0 1;
+  }
+  to {
+    scale: 1 1;
+  }
+}
+@keyframes section-arrive {
+  from {
+    opacity: 0.57;
+    translate: 0 13px;
+  }
+  to {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+@keyframes heat-pick {
+  from {
+    scale: 0.89;
+  }
+  to {
+    scale: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion='Reduced']) .command-trigger:active {
+    scale: 0.94;
+  }
+  html:not([data-motion='Reduced']) :is(.footer-columns, .gh-bottom nav, .gh-history, .profile-menu) a {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-position: left bottom;
+    background-repeat: no-repeat;
+    background-size: 0 1px;
+    transition:
+      background-size 0.38s var(--ease),
+      color 0.24s,
+      translate 0.36s var(--ease),
+      background-color 0.2s;
+  }
+  html:not([data-motion='Reduced'])
+    :is(.footer-columns, .gh-bottom nav, .gh-history, .profile-menu)
+    a:is(:hover, :focus-visible) {
+    background-size: 100% 1px;
+  }
+  html:not([data-motion='Reduced']) .gh-heat button[aria-pressed='true'] {
+    animation: heat-pick 0.3s var(--ease);
+  }
+
+  @supports (animation-timeline: scroll()) {
+    html:not([data-motion='Reduced']) .masthead:after {
+      content: '';
+      position: absolute;
+      inset: auto 0 0;
+      height: 2px;
+      background: currentColor;
+      opacity: 0.27;
+      transform-origin: left;
+      animation: rail-grow linear both;
+      animation-timeline: scroll(root);
+    }
+    html[data-motion='Original']
+      :is(.gh-desk > section, #repositories, .cms-extra, .cms-block)
+      > :is(h2, .folio-kicker, .gh-head) {
+      animation: section-arrive linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+:where(.chapter[id], .honours article, .document-entry, .tech-tile, .cms-extra, #repositories) {
+  scroll-margin-block-start: 7rem;
+}
+html[data-motion='Reduced'] {
+  scroll-behavior: auto !important;
+}
+html[data-motion='Reduced']
+  body
+  :is(
+    .masthead,
+    .publication,
+    .command-sheet,
+    .journal,
+    .journal-reader,
+    .enquiry,
+    .gh-page,
+    .profile-page,
+    .project-view,
+    .pull
+  )
+  *,
+html[data-motion='Reduced'] .command-sheet::backdrop {
+  transition-duration: 0s !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html::view-transition {
+    display: none;
+  }
+  html::view-transition-group(*),
+  html::view-transition-old(*),
+  html::view-transition-new(*) {
+    animation: none !important;
+  }
+  .command-mark {
+    transition: none;
+    transform: none !important;
+  }
+}

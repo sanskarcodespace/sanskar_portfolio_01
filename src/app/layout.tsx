@@ -12,6 +12,8 @@ import { PageBootstrap } from '@/components/PageBootstrap';
 import { EnquiryProvider } from '@/components/contact/EnquiryProvider';
 import './globals.css';
 import './managed.css';
+import { InteractionLayer } from '@/components/interactions/InteractionLayer';
+import '@/components/interactions/motion.css';
 const onest = localFont({
   src: '../../node_modules/@fontsource-variable/onest/files/onest-latin-wght-normal.woff2',
   weight: '100 900',
@@ -29,7 +31,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html
       lang="en"
       data-palette={theme.preset}
-      data-motion={theme.motion}
+      data-motion={theme.reduced === 'Always reduce' ? 'Reduced' : theme.motion}
+      data-transition={theme.transitions}
       data-initial-theme={theme.theme}
       style={
         {
@@ -48,6 +51,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <SiteProvider site={site}>
           <EnquiryProvider>
             {children}
+            <InteractionLayer />
             {ai.enabled === '1' && <Launcher live={ai.model === '1' && providerEnabled()} />}
           </EnquiryProvider>
         </SiteProvider>

@@ -16,7 +16,7 @@ function Rack({articles, select}:{articles:Article[];select:(value:Selection)=>v
     const t=track.current!;
     const item=t.children[index] as HTMLElement;
     if(!item)return;
-    t.scrollTo({left:item.offsetLeft-(t.children[0] as HTMLElement).offsetLeft,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    t.scrollTo({left:item.offsetLeft-(t.children[0] as HTMLElement).offsetLeft,behavior:document.documentElement.dataset.motion==='Reduced'||matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
   }
   return <div className="journal-rack">
     <div ref={track} className="issue-track" onScroll={e=>{

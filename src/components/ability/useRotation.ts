@@ -2,8 +2,7 @@ import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
 const clamp = (n: number, bound: number) => Math.max(-bound, Math.min(bound, n));
 const radians = Math.PI / 180;
-const translate = (x: number, y: number) =>
-  'translate3d(' + x.toFixed(3) + '%,' + y.toFixed(3) + '%,0)';
+const translate = (x: number, y: number) => 'translate3d(' + x.toFixed(3) + '%,' + y.toFixed(3) + '%,0)';
 type Gesture = {
   id: number;
   x: number;
@@ -39,6 +38,8 @@ export function useRotation(flipAction: RefObject<(() => void) | null>) {
     const rays = el.querySelector<HTMLElement>('.card-rays')!;
     const lamp = area.querySelector<HTMLElement>('.card-lamp')!;
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const reduceMotion = () => reduced.matches || document.documentElement.dataset.motion === 'Reduced';
+    const amount = document.documentElement.dataset.motion === 'Gentle' ? 0.48 : 1;
     const compact = matchMedia('(max-width: 760px), (pointer: coarse)');
     const yaw = { angle: 0, v: 0 },
       pitch = { angle: 0, v: 0 };
@@ -98,8 +99,7 @@ export function useRotation(flipAction: RefObject<(() => void) | null>) {
       const front = Math.cos(y * radians) >= 0;
       const signed = front ? light : -light;
       const covered = Math.abs(light) < 0.32 && Math.abs(x) < 14;
-      if (edge.hasAttribute('data-covered') !== covered)
-        edge.toggleAttribute('data-covered', covered);
+      if (edge.hasAttribute('data-covered') !== covered) edge.toggleAttribute('data-covered', covered);
       el.style.transform = 'rotateX(' + x.toFixed(3) + 'deg) rotateY(' + y.toFixed(3) + 'deg)';
       // Preserve the original one-decimal light path without cascading custom
       // properties through the two faces on every frame.
@@ -157,8 +157,8 @@ export function useRotation(flipAction: RefObject<(() => void) | null>) {
       const steps = Math.ceil(elapsed * 90),
         dt = elapsed / steps;
       const idle = !hover && !drag;
-      const destination = face + (idle ? Math.sin(now * 0.00078) * 4.7 : tiltY);
-      const pitchTarget = idle ? Math.cos(now * 0.00097) * 2.6 : tiltX;
+      const destination = face + (idle ? Math.sin(now * 0.00078) * 4.7 * amount : tiltY * amount);
+      const pitchTarget = idle ? Math.cos(now * 0.00097) * 2.6 * amount : tiltX * amount;
       for (let i = 0; i < steps; i++) {
         if (!drag) spring(yaw, destination, dt, 112, 17.6);
         spring(pitch, pitchTarget, dt, 125, 18);
@@ -179,7 +179,7 @@ export function useRotation(flipAction: RefObject<(() => void) | null>) {
         room.open &&
         room.dataset.closing !== 'true' &&
         !document.hidden &&
-        !reduced.matches &&
+        !reduceMotion() &&
         (!paused || drag)
       ) {
         previousFrame = smoothSince = 0;
@@ -191,8 +191,8 @@ export function useRotation(flipAction: RefObject<(() => void) | null>) {
     function play() {
       cancelAnimationFrame(raf);
       raf = 0;
-      room.toggleAttribute('data-paused', document.hidden || paused);
-      if (paused || reduced.matches) {
+      room.toggleAttribute('data-paused', document.hidden || paused || reduceMotion());
+      if (paused || reduceMotion()) {
         yaw.angle = face;
         pitch.angle = yaw.v = pitch.v = 0;
         draw();
@@ -208,12 +208,10 @@ export function useRotation(flipAction: RefObject<(() => void) | null>) {
       face = target;
       const showBack = Math.abs(face / 180) % 2 === 1;
       if (!showBack && document.activeElement?.closest('.card-links')) {
-        room
-          .querySelector<HTMLButtonElement>('.card-controls button')
-          ?.focus({ preventScroll: true });
+        room.querySelector<HTMLButtonElement>('.card-controls button')?.focus({ preventScroll: true });
       }
       setBack(showBack);
-      if (paused || reduced.matches) play();
+      if (paused || reduceMotion()) play();
       else wake();
     };
     function flip() {
@@ -253,18 +251,17 @@ export function useRotation(flipAction: RefObject<(() => void) | null>) {
         if (Math.hypot(dx, dy) < 5 && !drag.moved) return;
         drag.moved = true;
         const scale = 210 / drag.width;
-        const speed =
-          ((e.clientX - drag.lastX) * scale * 1000) / Math.max(8, e.timeStamp - drag.time);
+        const speed = ((e.clientX - drag.lastX) * scale * 1000) / Math.max(8, e.timeStamp - drag.time);
         drag.speed = 0.65 * drag.speed + 0.35 * clamp(speed, 760);
         drag.lastX = e.clientX;
         drag.time = e.timeStamp;
-        if (!reduced.matches) {
+        if (!reduceMotion()) {
           yaw.angle = drag.origin + dx * scale;
           tiltX = clamp(-dy * 0.17, 18);
         }
         return;
       }
-      if (e.pointerType !== 'mouse' || paused || reduced.matches || compact.matches) return;
+      if (e.pointerType !== 'mouse' || paused || reduceMotion() || compact.matches) return;
       pointer = { x: e.clientX, y: e.clientY };
       wake();
     }
@@ -283,11 +280,10 @@ export function useRotation(flipAction: RefObject<(() => void) | null>) {
       if (d.moved || Math.abs(e.clientX - d.x) > 8) {
         suppressClick = true;
         const dx = e.clientX - d.x;
-        const intentional =
-          Math.abs(dx) > d.width * 0.12 && Math.abs(dx) > Math.abs(e.clientY - d.y);
+        const intentional = Math.abs(dx) > d.width * 0.12 && Math.abs(dx) > Math.abs(e.clientY - d.y);
         yaw.v = !intentional || e.timeStamp - d.time > 95 ? 0 : d.speed;
         const releaseAngle = d.origin + (dx * 210) / d.width;
-        const stop = releaseAngle + (reduced.matches ? 0 : yaw.v * 0.085);
+        const stop = releaseAngle + (reduceMotion() ? 0 : yaw.v * 0.085);
         settle(Math.round(stop / 180) * 180);
       } else if (e.pointerType === 'touch' || e.pointerType === 'pen') {
         previousTap = e.timeStamp;

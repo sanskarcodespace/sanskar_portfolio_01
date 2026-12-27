@@ -1,4 +1,4 @@
-import { blank, keys, type Site, type Row } from './model';
+import { withAppearance, interactionDefaults, blank, keys, type Site, type Row } from './model';
 import { projects } from '../projects';
 import { chapters } from '../story';
 import { profile, phrases } from '../profile';
@@ -173,7 +173,11 @@ export function original(): Site {
     connect: 'Connect',
   });
   add('resume', 'resume', { name: 'Sanskar-Sharma-Resume.pdf' });
-  add('theme', 'theme', { loading: 'Opening up the work', strap: 'Web · Apps · Automation' });
+  add('theme', 'theme', {
+    ...interactionDefaults,
+    loading: 'Opening up the work',
+    strap: 'Web · Apps · Automation',
+  });
   for (const id of ['work', 'story', 'articles', 'services', 'testimonials', 'certificates', 'contact'])
     add('sections', id, {
       visible: ['services', 'testimonials', 'certificates'].includes(id) ? '0' : '1',
@@ -225,7 +229,7 @@ export function withGitHub(s: Site): Site {
   };
 }
 export function addProfilePages(input: Site): Site {
-  const s = withGitHub(input);
+  const s = withGitHub(withAppearance(input));
   if (s.bioPage?.length) return s;
   const row = (group: string, id: string, fields: Row) => ({
     ...blank(group, id),

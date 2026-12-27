@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import {
   groups,
+  withAppearance,
   usage,
   keys,
   active,
@@ -458,6 +459,10 @@ function Board({ screen, data, journal }: { screen: string; data: State; journal
       <fieldset disabled={busy}>
         {screen === 'appearance' && (
           <div className="cms-pending">
+            <p>
+              Device preferences always take priority. Cursor and magnetic effects use a mouse only. Try ⌘
+              K or Ctrl K inside the private preview.
+            </p>
             <span>Drag sections or use the arrows. The hero and footer stay at the edges.</span>
             <button
               onClick={() =>
@@ -614,7 +619,7 @@ function Board({ screen, data, journal }: { screen: string; data: State; journal
                     )
                       throw Error();
                     selectPart('');
-                    view({ snapshot: input });
+                    view({ snapshot: withAppearance(input) });
                   } catch {
                     fail('Choose a valid website content export.');
                   }

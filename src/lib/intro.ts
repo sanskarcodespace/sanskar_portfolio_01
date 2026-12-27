@@ -15,7 +15,8 @@ export const bootstrap = `(function () {
   const initial = document.currentScript?.dataset;
   if (initial && root.dataset.theme) initial.theme = root.dataset.theme;
   if (initial && root.dataset.readSize) initial.readSize = root.dataset.readSize;
-  if (root.dataset.motion==='Reduced'||location.pathname !== '/' || history.state?.doorReturn || matchMedia('(prefers-reduced-motion: reduce)').matches || location.hash) return;
+  const internal = document.referrer.startsWith(location.origin+'/') && performance.getEntriesByType('navigation')[0]?.type!=='reload';
+  if (internal || performance.getEntriesByType('navigation')[0]?.type==='back_forward' || root.dataset.motion==='Reduced'||location.pathname !== '/' || history.state?.doorReturn || matchMedia('(prefers-reduced-motion: reduce)').matches || location.hash) return;
 
   const enter = ${timing.enter * 1000};
   const lift = ${timing.handoff * 1000};
@@ -31,7 +32,7 @@ export const bootstrap = `(function () {
   };
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const skip = e => {
-    if (e.key && e.key !== 'Tab' && e.key !== 'Escape') return;
+    if (e.key && e.key !== 'Tab' && e.key !== 'Escape' && !((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')) return;
     clearTimeout(deadline);
     cleanup();
   };

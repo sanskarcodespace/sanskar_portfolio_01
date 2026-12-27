@@ -42,7 +42,11 @@ function Picture({
         full
           ? (event) => {
               const image = event.currentTarget;
-              if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+              if (
+                document.documentElement.dataset.motion === 'Reduced' ||
+                matchMedia('(prefers-reduced-motion: reduce)').matches
+              )
+                return;
               for (const motion of image.getAnimations()) motion.cancel();
               image.animate(
                 [
@@ -146,7 +150,10 @@ export function Screens({ slides, children }: { slides: Slide[]; children: React
     const dialog = viewer.current!;
     if (closing.current || !dialog.open) return;
     closing.current = true;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (
+      document.documentElement.dataset.motion === 'Reduced' ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
       dialog.close();
       return;
     }

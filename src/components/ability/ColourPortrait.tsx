@@ -37,7 +37,7 @@ export function ColourPortrait({ open }: { open: () => void }) {
     function render(now: number) {
       raf = 0;
       if (!active || document.hidden) return;
-      if (reduced.matches || keyboard) {
+      if (reduced.matches || document.documentElement.dataset.motion === 'Reduced' || keyboard) {
         spot.dataset.lit = 'rest';
         return;
       }

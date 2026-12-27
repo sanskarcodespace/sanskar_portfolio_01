@@ -1,4 +1,5 @@
 'use client';
+import { useCommandTarget, focusResult } from '../interactions/useCommandTarget';
 import { useState, useRef, useEffect, type KeyboardEvent, type PointerEvent } from 'react';
 import {
   ChevronLeft,
@@ -300,6 +301,18 @@ export function Archive() {
     [filter, set] = useState(''),
     [index, open] = useState<number | null>(null);
   const source = [...site.certificates].sort((a, b) => Number(b.featured) - Number(a.featured));
+  useCommandTarget('certificate-', (id) => {
+    const i = source.findIndex((r) => r.id === id);
+    if (i < 0) return;
+    set('');
+    requestAnimationFrame(() => {
+      const card = document.querySelectorAll<HTMLButtonElement>('.document-entry')[i];
+      if (card) {
+        focusResult(card);
+        card.click();
+      }
+    });
+  });
   const category = (r: Row) => r.category || r.issuer || 'Other';
   const items = source.filter((r) => !filter || category(r) === filter);
   const filters = [...new Set(source.map(category))];

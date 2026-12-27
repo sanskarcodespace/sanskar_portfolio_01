@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import { owner, database, configured, hosted } from '../portfolio-admin/server';
 import { addProfilePages, withGitHub, original } from './defaults';
 import { publish, validateContent } from './check';
-import { blank, type Site } from './model';
+import { withAppearance, blank, type Site } from './model';
 
 const initial = publish(original());
 type Release = { site: Site; version: number; changed: string };
@@ -23,9 +23,9 @@ export const release = cache(async (): Promise<Release> => {
   if (!data.content) throw new Error('Cannot verify this edition.');
   const current = {
     site: data.content.gitPage
-      ? data.content
+      ? withAppearance(data.content)
       : data.content.bioPage
-        ? publish(withGitHub(data.content))
+        ? publish(withGitHub(withAppearance(data.content)))
         : publish(addProfilePages(data.content)),
     version: Number(data.version),
     changed: data.changed_at,

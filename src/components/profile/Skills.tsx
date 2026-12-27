@@ -1,4 +1,5 @@
 'use client';
+import { useCommandTarget, focusResult } from '../interactions/useCommandTarget';
 import { useState, useLayoutEffect, useRef } from 'react';
 import {
   Atom,
@@ -114,6 +115,17 @@ export function Skills() {
   for (let i = 0; i < Math.max(0, ...groups.map((g) => g.items.length)); i++) {
     for (const { r, items } of groups) if (items[i] && !cards.has(items[i])) cards.set(items[i], r);
   }
+  useCommandTarget('skill-', (name) => {
+    if (!site.skills.some((r) => (split(r).length ? split(r) : [r.name]).includes(name))) return;
+    choose('');
+    expand(true);
+    flip(name);
+    requestAnimationFrame(() =>
+      focusResult(
+        root.current?.querySelector<HTMLButtonElement>('[data-open=true] .more-context') || null,
+      ),
+    );
+  });
   const current = cards.get(opened);
   const list = Array.from(cards).slice(0, all || filter ? undefined : 8);
   function turn(el: HTMLElement, name: string) {

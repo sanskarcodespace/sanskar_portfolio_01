@@ -25,7 +25,7 @@ export function Reader({selection:{article,opener}, closing, close, finish}:Prop
     source.dataset.lifted='';
     let animations:Animation[]=[];
     let reverse=false, disposed=false, resize=0;
-    const duration=1100;
+    const duration=document.documentElement.dataset.motion==='Gentle'?600:1100;
     function release(){
       if(disposed)return;
       disposed=true;
@@ -46,7 +46,7 @@ export function Reader({selection:{article,opener}, closing, close, finish}:Prop
     function prepare(time:number){
       animations.forEach(a=>a.cancel());
       animations=[];
-      if(motion.matches){complete();return}
+      if(motion.matches||document.documentElement.dataset.motion==='Reduced'){complete();return}
       const origin=source.getBoundingClientRect();
       const rect=book.getBoundingClientRect();
       const dx=origin.x+origin.width/2-rect.x-rect.width/2;

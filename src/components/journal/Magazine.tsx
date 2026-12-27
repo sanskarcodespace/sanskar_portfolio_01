@@ -15,7 +15,7 @@ export function Magazine({article, select, index = 0, featured = false}:{
       if(start && Math.hypot(e.clientX-start.x,e.clientY-start.y)>9) start.dragged=true;
       return;
     }
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if(document.documentElement.dataset.motion==='Reduced'||matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const {clientX,clientY,currentTarget:button} = e;
     cancelAnimationFrame(raf.current);
     raf.current=requestAnimationFrame(()=>{

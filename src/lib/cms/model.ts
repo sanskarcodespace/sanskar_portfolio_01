@@ -412,6 +412,11 @@ group(
     night: f('Dark accent · #RRGGBB', 'hex'),
     theme: choose('Default theme', 'Light|Dark|System'),
     motion: choose('Animation intensity', 'Original|Gentle|Reduced'),
+    reduced: choose('Reduced motion', 'Follow device|Always reduce'),
+    transitions: choose('Page transitions', 'Soft slide|Fade|Off'),
+    cursor: yes('Contextual desktop cursor'),
+    magnetic: yes('Magnetic buttons'),
+    commands: yes('Command palette and search shortcut'),
     loading: f('Loading text'),
     strap: f('Loading tagline'),
     favicon: asset('Favicon'),
@@ -480,6 +485,16 @@ export const lines = (v = '') =>
     .map((x) => x.trim())
     .filter(Boolean);
 export const active = (r: Row) => r.archived !== '1' && r.visible !== '0';
+export const interactionDefaults = {
+  commands: '1',
+  magnetic: '1',
+  cursor: '1',
+  transitions: 'Soft slide',
+  reduced: 'Follow device',
+};
+export function withAppearance(s: Site): Site {
+  return { ...s, theme: [{ ...interactionDefaults, ...s.theme[0] }] };
+}
 export function blank(key: string, id: string): Row {
   const r: Row = { id, archived: '0' };
   for (const [k, d] of Object.entries(groups[key].fields))

@@ -63,7 +63,10 @@ export function ThemeCord() {
   }
   function recoil() {
     cancelAnimationFrame(frame.current);
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (
+      document.documentElement.dataset.motion === 'Reduced' ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
       draw(0, 0);
       return;
     }
@@ -159,7 +162,7 @@ export function ThemeCord() {
           }
           cancelAnimationFrame(frame.current);
           toggle();
-          draw(2, 24);
+          draw(2, document.documentElement.dataset.motion === 'Gentle' ? 10 : 24);
           recoil();
         }}
       >

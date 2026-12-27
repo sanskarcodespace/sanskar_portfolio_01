@@ -1,4 +1,5 @@
 'use client';
+import { useCommandTarget, focusResult } from '../interactions/useCommandTarget';
 
 import { useProfile } from '@/lib/cms/context';
 import { track } from '@/lib/analytics/events';
@@ -21,6 +22,12 @@ export function AbilityTrigger() {
   const flip = useRef<(() => void) | null>(null);
   const toWork = useRef(false);
 
+  useCommandTarget('ability-card', (suffix) => {
+    if (suffix || !trigger.current) return;
+    history.replaceState(history.state, '', '#home');
+    focusResult(trigger.current);
+    show();
+  });
   function show() {
     if (dialog.current?.open) return;
     toWork.current = false;
