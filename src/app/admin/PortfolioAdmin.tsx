@@ -7,6 +7,7 @@ import {
   PanelsTopLeft,
   GraduationCap,
   CodeXml,
+  GitBranch,
   Award,
   BriefcaseBusiness,
   MessagesSquare,
@@ -70,6 +71,7 @@ const nav: Record<Screen, [string, LucideIcon]> = {
   seo: ['SEO Intelligence', Telescope],
   homepage: ['Homepage', Home],
   about: ['About Me', IdCard],
+  github: ['GitHub activity', GitBranch],
   projects: ['Projects', PanelsTopLeft],
   experience: ['Experience and Education', GraduationCap],
   skills: ['Skills', CodeXml],
@@ -97,6 +99,7 @@ const navigationGroups: [string, Screen[]][] = [
     [
       'homepage',
       'about',
+      'github',
       'projects',
       'experience',
       'skills',
@@ -111,6 +114,7 @@ const navigationGroups: [string, Screen[]][] = [
   ['System', ['appearance', 'knowledge', 'seo-settings', 'settings', 'backup', 'history']],
 ];
 const descriptions: Partial<Record<Screen, string>> = {
+  github: 'Sync public work and curate the repositories visitors see.',
   homepage: 'Introduce yourself and set the first impression.',
   projects: 'Arrange the doors, then edit the stories behind them.',
   experience: 'Keep your professional timeline up to date.',

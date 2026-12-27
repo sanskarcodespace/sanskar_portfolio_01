@@ -3,7 +3,7 @@ import { cache } from 'react';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { owner, database, configured, hosted } from '../portfolio-admin/server';
-import { addProfilePages, original } from './defaults';
+import { addProfilePages, withGitHub, original } from './defaults';
 import { publish, validateContent } from './check';
 import { blank, type Site } from './model';
 
@@ -22,7 +22,11 @@ export const release = cache(async (): Promise<Release> => {
     return previous;
   if (!data.content) throw new Error('Cannot verify this edition.');
   const current = {
-    site: data.content.bioPage ? data.content : publish(addProfilePages(data.content)),
+    site: data.content.gitPage
+      ? data.content
+      : data.content.bioPage
+        ? publish(withGitHub(data.content))
+        : publish(addProfilePages(data.content)),
     version: Number(data.version),
     changed: data.changed_at,
   };

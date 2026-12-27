@@ -30,6 +30,7 @@ import {
 import { Modal, slugify } from '../client';
 import { Fields, UploadFile, fileUrl, size, type Target, type Focus } from './Fields';
 import { Preview, Diff } from './Compare';
+import GitHubStatus from './GitHubStatus';
 import './site.css';
 
 type Revision = { version: number; created_at: string; action: string; sections: string[] };
@@ -257,6 +258,20 @@ function Board({ screen, data, journal }: { screen: string; data: State; journal
     rows.splice(to, 0, ...rows.splice(from, 1));
     update({ ...site, [key]: rows });
   }
+  function customise(name: string) {
+    const row = site.repoRules.find((r) => r.name.toLowerCase() === name.toLowerCase());
+    if (row) {
+      edit({ key: 'repoRules', id: row.id });
+      requestAnimationFrame(() =>
+        document.getElementById('cms-' + row.id)?.scrollIntoView({ block: 'center' }),
+      );
+      return;
+    }
+    const project = site.projects.find(
+      (p) => p.github.toLowerCase().replace(/\/$/, '') === 'https://github.com/' + name.toLowerCase(),
+    );
+    add('repoRules', { name, project: project?.id || '', featured: project ? '1' : '0', hidden: '0' });
+  }
   function add(key: string, copy?: Row) {
     const id = crypto.randomUUID();
     const row = { ...blank(key, id), ...copy, id, archived: '0' } as Row;
@@ -459,6 +474,7 @@ function Board({ screen, data, journal }: { screen: string; data: State; journal
             destination and opens the visitor’s email app.
           </p>
         )}
+        {screen === 'github' && <GitHubStatus site={site} save={flush} customise={customise} />}
         {screen === 'knowledge' && (
           <p className="cms-hint">
             Use public facts only. AI answers use published website content. Groq also requires the
@@ -626,7 +642,7 @@ function Board({ screen, data, journal }: { screen: string; data: State; journal
                 <h2>
                   {g.title} {!g.single && <small>{visible.length}</small>}
                 </h2>
-                {!g.single && !g.fixed && k !== 'media' && (
+                {!g.single && !g.fixed && k !== 'media' && k !== 'repoRules' && (
                   <button className="cms-btn" onClick={() => add(k)}>
                     <Plus size={16} />
                     Add{' '}
@@ -707,7 +723,7 @@ function Board({ screen, data, journal }: { screen: string; data: State; journal
                           <small>
                             {archived
                               ? 'Archived'
-                              : r.visible === '0'
+                              : r.visible === '0' || r.hidden === '1'
                                 ? 'Hidden'
                                 : r.visible === '1'
                                   ? 'Visible'
@@ -781,7 +797,7 @@ function Board({ screen, data, journal }: { screen: string; data: State; journal
                         />
                         {!g.fixed && !g.single && (
                           <div className="cms-actions">
-                            {k !== 'media' && !archived && (
+                            {k !== 'media' && k !== 'repoRules' && !archived && (
                               <button className="cms-btn" onClick={() => add(k, r)}>
                                 <Copy size={15} />
                                 Duplicate
@@ -825,11 +841,13 @@ function Board({ screen, data, journal }: { screen: string; data: State; journal
           site={site}
           slug={
             slug ||
-            (screen === 'about' || screen === 'skills'
-              ? '/about'
-              : screen === 'certificates'
-                ? '/certificates'
-                : '')
+            (screen === 'github'
+              ? '/github'
+              : screen === 'about' || screen === 'skills'
+                ? '/about'
+                : screen === 'certificates'
+                  ? '/certificates'
+                  : '')
           }
           close={() => show(false)}
         />

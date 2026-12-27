@@ -13,7 +13,7 @@ import {
   type KeyboardEvent,
 } from 'react';
 import { useSite } from '@/lib/cms/context';
-import { portfolio } from '@/lib/cms/model';
+import { repositoryActivity, portfolio } from '@/lib/cms/model';
 import { Door } from './Door';
 import { journey, motionOff } from './journey';
 import './gallery.css';
@@ -340,7 +340,15 @@ export function Gallery() {
                 copy.work
               )}
             </h2>
-            <p className="room-hint">{copy.hint}</p>
+            <p className="room-hint">
+              {copy.hint}
+              {repositoryActivity(site, chosen) && (
+                <>
+                  {' '}
+                  <span>·</span> <a href={repositoryActivity(site, chosen)}>{chosen.name} activity ↗</a>
+                </>
+              )}
+            </p>
             {projects.length > 3 && (
               <nav className="cms-door-pages" aria-label="Project groups">
                 {Array.from({ length: Math.ceil(projects.length / 3) }, (_, i) => (

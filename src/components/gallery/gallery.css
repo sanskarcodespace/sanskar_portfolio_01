@@ -663,3 +663,7 @@ body:has([data-phase='returning']) :is(.masthead, .pull) {
     transition: none;
   }
 }
+.room-hint a {
+  text-decoration: underline;
+  text-underline-offset: 0.24em;
+}

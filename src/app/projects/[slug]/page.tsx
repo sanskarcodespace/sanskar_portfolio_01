@@ -2,7 +2,7 @@ import { pageMetadata, PortfolioData } from '@/lib/metadata';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { website } from '@/lib/cms/server';
-import { lines, media, type Site } from '@/lib/cms/model';
+import { lines, media, repositoryActivity, type Site } from '@/lib/cms/model';
 import { Picture, Blocks } from '@/components/SiteContent';
 import { permanentRedirect } from 'next/navigation';
 import { studies, type Slide } from '@/lib/studies';
@@ -146,6 +146,11 @@ export default async function ProjectPage({ params }: Props) {
                 <p className="reading">{project.problem}</p>
                 <h2>My solution</h2>
                 <p className="reading">{project.solution}</p>
+                {repositoryActivity(site, project) && (
+                  <a className="study-label" href={repositoryActivity(site, project)}>
+                    Repository activity ↗
+                  </a>
+                )}
               </div>
             </section>
           </div>

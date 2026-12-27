@@ -126,13 +126,15 @@ export function useReadingPosition(project?: string) {
   useLayoutEffect(() => {
     const landmarks = Array.from(
       document.querySelectorAll<HTMLElement>(
-        project === 'about' || project === 'certificates'
-          ? '.folio-index,.folio-chapters article,#skills,#achievements,.folio-next,.archive-grid,#contact,.contact-actions'
-          : project === 'articles'
-            ? '.journal-feature, .journal-tools, .journal-rack, #contact, .contact-actions'
-            : project
-              ? '.study-stack, .study-story, .walkthrough, .study-build, .outcome'
-              : '#work, #story, .chapter, .story-note, #articles, .journal-rack, #contact, .contact-actions',
+        project === 'github'
+          ? '.gh-ledger,.gh-history,.gh-sources,#repositories,#contact,.contact-actions'
+          : project === 'about' || project === 'certificates'
+            ? '.folio-index,.folio-chapters article,#skills,.gh-compact,#achievements,.folio-next,.archive-grid,#contact,.contact-actions'
+            : project === 'articles'
+              ? '.journal-feature, .journal-tools, .journal-rack, #contact, .contact-actions'
+              : project
+                ? '.study-stack, .study-story, .walkthrough, .study-build, .outcome'
+                : '#work, #story, .chapter, .story-note, #articles, .journal-rack, #contact, .contact-actions',
       ),
     );
     let width = innerWidth;

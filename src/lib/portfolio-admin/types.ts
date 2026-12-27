@@ -70,6 +70,7 @@ export type AdminData = {
 export const management = [
   'homepage',
   'about',
+  'github',
   'projects',
   'experience',
   'skills',

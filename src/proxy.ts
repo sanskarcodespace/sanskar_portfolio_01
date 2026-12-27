@@ -36,6 +36,7 @@ export function proxy(request: NextRequest) {
     admin ||
     path.startsWith('/articles') ||
     path === '/' ||
+    path === '/github' ||
     path === '/about' ||
     path === '/certificates' ||
     path.startsWith('/projects/')

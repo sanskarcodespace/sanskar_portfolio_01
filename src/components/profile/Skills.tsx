@@ -16,7 +16,7 @@ import {
   ArrowUpRight,
   ChevronDown,
 } from 'lucide-react';
-import { media, type Row } from '@/lib/cms/model';
+import { media, repositoryActivity, type Row } from '@/lib/cms/model';
 import { useSite } from '@/lib/cms/context';
 import { level, tilt, reduced } from './Motion';
 
@@ -275,6 +275,11 @@ export function Skills() {
                   <a className="folio-link" href={'/projects/' + p.slug}>
                     {p.name} ↗
                   </a>
+                  {repositoryActivity(site, p) && (
+                    <a className="folio-link" href={repositoryActivity(site, p)}>
+                      Repository activity →
+                    </a>
+                  )}
                   {p.github && (
                     <a className="folio-link" href={p.github} target="_blank" rel="noreferrer">
                       GitHub ↗

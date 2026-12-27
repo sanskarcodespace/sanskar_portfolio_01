@@ -158,6 +158,7 @@ export function Analytics({ mode }: { mode: 'test' | 'live' }) {
   const eligible =
     page === '/' ||
     page === '/articles' ||
+    page === '/github' ||
     page === '/about' ||
     page === '/certificates' ||
     /^\/(projects|articles)\/[^/]+$/.test(page);

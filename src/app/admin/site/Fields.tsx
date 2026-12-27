@@ -320,6 +320,8 @@ export function Fields({
                 value={value}
                 onChange={(e) => change(e.target.value)}
               />
+            ) : f.type === 'repo' ? (
+              <input id={id} value={value} readOnly />
             ) : f.options || f.type === 'project' || f.type === 'entry' ? (
               <select id={id} value={value} onChange={(e) => change(e.target.value)}>
                 {f.options ? (

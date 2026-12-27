@@ -87,6 +87,7 @@ export function Preview({ site, close, slug }: { site: Site; close: () => void; 
           <select aria-label="Page" value={project} onChange={(e) => pick(e.target.value)}>
             <option value="">Homepage</option>
             <option value="/about">About Me &amp; skills</option>
+            <option value="/github">GitHub activity</option>
             <option value="/certificates">Certificates</option>
             {site.projects
               .filter((p) => p.visible === '1' && p.archived !== '1')

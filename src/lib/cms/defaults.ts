@@ -201,7 +201,31 @@ export function original(): Site {
 }
 
 // Expand pre-profile snapshots on read. The next deliberate save uses the normal revision system.
-export function addProfilePages(s: Site): Site {
+export function withGitHub(s: Site): Site {
+  if (s.gitPage?.length) return s;
+  const username =
+    s.contact[0].github?.match(
+      /^https:\/\/github\.com\/([a-z\d](?:[a-z\d]|-(?=[a-z\d])){0,38})\/?$/i,
+    )?.[1] || 'sanskarcodespace';
+  return {
+    ...s,
+    gitPage: [
+      {
+        ...blank('gitPage', 'github-settings'),
+        username,
+        title: 'GitHub activity.',
+        interval: '8',
+        visible: '1',
+        about: '1',
+        assistant: '1',
+        description: 'Public development activity, languages and repositories on GitHub.',
+      },
+    ],
+    repoRules: [],
+  };
+}
+export function addProfilePages(input: Site): Site {
+  const s = withGitHub(input);
   if (s.bioPage?.length) return s;
   const row = (group: string, id: string, fields: Row) => ({
     ...blank(group, id),

@@ -138,7 +138,7 @@ export function Header({ project, journal }: { project?: string; journal?: boole
   function current(href: string) {
     if (project === 'articles' && href === '#articles') return 'page';
     if (project && href === '#door-' + project) return 'page';
-    if (project === 'about' || project === 'certificates') return undefined;
+    if (project === 'github' || project === 'about' || project === 'certificates') return undefined;
     if (activeSection === href) return 'location';
     return undefined;
   }

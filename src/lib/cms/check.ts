@@ -1,3 +1,5 @@
+import { accountPattern, repoPattern } from '../github/types';
+import { repoKey } from '../github/key';
 import { z } from 'zod';
 import {
   keys,
@@ -18,7 +20,7 @@ const invalid = (issue: string): never => {
   throw new Invalid(issue);
 };
 const name = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/;
-const path = /^\/(?!\/)(?:about|certificates|projects\/[a-z0-9-]+|articles(?:\/[a-z0-9-]+)?)?$/;
+const path = /^\/(?!\/)(?:about|certificates|github|projects\/[a-z0-9-]+|articles(?:\/[a-z0-9-]+)?)?$/;
 function safeLink(s: string) {
   if (/^\/?#[a-zA-Z0-9_-]+$/.test(s) || path.test(s)) return true;
   try {
@@ -76,6 +78,12 @@ export function validateContent(input: unknown, files: Stored[], strict: boolean
           error('must fit on one line.');
         if (d.options && !d.options.includes(v)) error('has an invalid option.');
         if (d.type === 'check' && !['0', '1'].includes(v)) error('must be on or off.');
+        if (d.type === 'gitLogin' && !accountPattern.test(v)) error('needs a valid username without @.');
+        if (d.type === 'repo') {
+          const [login, name, ...rest] = v.split('/');
+          if (rest.length || !accountPattern.test(login) || !name || !repoPattern.test(name))
+            error('needs a valid owner and public repository.');
+        }
         if (d.type === 'link' && !safeLink(v)) error('needs a public HTTPS URL or portfolio path.');
         if (d.type === 'email' && !z.email().safeParse(v).success) error('must be a valid email.');
         if (d.type === 'phone' && !/^\+?[0-9 -]{6,22}$/.test(v)) error('needs a valid number.');
@@ -152,11 +160,12 @@ export function validateContent(input: unknown, files: Stored[], strict: boolean
   for (const [key, col] of [
     ['projects', 'slug'],
     ['forms', 'name'],
+    ['repoRules', 'name'],
     ['redirects', 'from'],
   ]) {
     const values = s[key]
       .filter(active)
-      .map((p) => p[col])
+      .map((p) => (key === 'repoRules' ? p[col].toLowerCase() : p[col]))
       .filter(Boolean);
     if (new Set(values).size !== values.length) invalid('Duplicate ' + col + ' in ' + groups[key].title);
   }
@@ -208,6 +217,24 @@ export function publish(s: Site): Site {
     if (out.bioPage[0].showAwards !== '1') out.honours = [];
   }
   if (!out.certificates.length) out.shelf = [];
+  if (!c.github) out.gitPage = [];
+  const settings = out.gitPage[0];
+  if (!settings) out.repoRules = [];
+  else {
+    const login = settings.username.toLowerCase();
+    out.repoRules = out.repoRules.filter((r) => r.name.toLowerCase().startsWith(login + '/'));
+    const blocked = out.repoRules.filter((r) => r.hidden === '1').map((r) => r.name.toLowerCase());
+    settings.omitted = blocked.map(repoKey).join(',');
+    if (blocked.includes(login + '/san3d')) settings.noShop = '1';
+    if (blocked.includes(login + '/whatsapp-automation')) settings.noBot = '1';
+    out.repoRules = out.repoRules.filter((r) => r.hidden !== '1');
+    const excluded = (url: string) =>
+      blocked.some((name) => url?.toLowerCase().replace(/\/$/, '') === 'https://github.com/' + name);
+    for (const p of out.projects) if (excluded(p.github)) p.github = '';
+    for (const r of out.skills) if (excluded(r.source)) r.source = '';
+    if (/^https:\/\/github\.com\/[^/]+\/?$/i.test(c.github))
+      c.github = 'https://github.com/' + settings.username;
+  }
   const used = usage(out);
   out.media = out.media.filter((m) => used.has(m.id)).map(({ id, file, alt }) => ({ id, file, alt }));
   return out;

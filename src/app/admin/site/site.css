@@ -433,3 +433,14 @@
     font-size: 16px;
   }
 }
+.gh-control :is(p, select) {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.gh-control .cms-actions {
+  margin: 1em 0;
+}
+.gh-control p {
+  margin: 0.4em 0;
+  line-height: 1.55;
+}

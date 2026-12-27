@@ -1,0 +1,651 @@
+.gh-page {
+  padding-top: clamp(9rem, 18svh, 14rem);
+}
+.gh-head,
+.gh-key,
+.gh-caption,
+.gh-file-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+.gh-intro {
+  align-items: end;
+  margin-bottom: 4.2rem;
+}
+.gh-intro .folio-kicker {
+  margin-bottom: 1rem;
+}
+.gh-intro a {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--warm);
+  font: 590 clamp(1.65rem, 2.35vw, 2.4rem)/1.15 var(--hand);
+  transform: rotate(-4deg);
+  margin: 0 1.6rem 0.65rem 0;
+  transition: transform 0.3s var(--ease);
+}
+.gh-intro a:hover {
+  transform: rotate(0);
+}
+.gh-compact {
+  margin-block: 6rem;
+}
+.gh-compact > .gh-head {
+  margin-bottom: 3.25rem;
+}
+.gh-paper,
+.gh-file {
+  position: relative;
+  background: var(--story-paper);
+  border: 1px solid rgb(var(--tone) / 0.14);
+  border-radius: 0.55rem;
+  box-shadow:
+    0 2px 2px #261a1014,
+    0 0.55rem 1.6rem -0.75rem #33231826;
+}
+.gh-paper {
+  padding: clamp(1.4rem, 3.4vw, 3.55rem);
+  padding-bottom: clamp(1.1rem, 2.2vw, 2.3rem);
+  box-shadow:
+    0 2px 2px #271f1422,
+    0 5px 0 -1px var(--story-paper),
+    0 6px 2px #29150826,
+    0 9px 0 -2px var(--story-paper),
+    0 1rem 2.7rem -0.85rem #37251036;
+}
+.gh-paper:before,
+.gh-file:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('/paper.svg');
+  opacity: 0.055;
+  pointer-events: none;
+}
+.gh-rings {
+  position: absolute;
+  inset: -1.25rem 8% auto;
+  display: flex;
+  justify-content: space-between;
+}
+.gh-rings i {
+  height: 2.4rem;
+  width: 0.72rem;
+  border-radius: 1rem;
+  background: linear-gradient(90deg, #443b32, #b89e7c 22%, #fcf3dc 44%, #927957 70%, #42372f);
+  box-shadow:
+    inset 0 2px 2px #fff8,
+    inset 0 -3px 4px #493011aa,
+    2px 3px 3px #170d0444,
+    0 0.28rem 0 -0.04rem #211b16;
+}
+.gh-head dl,
+.gh-total,
+.gh-key div,
+.gh-legend button,
+.gh-file-top span,
+.gh-bottom nav,
+.gh-search,
+.gh-bottom summary {
+  display: flex;
+  align-items: center;
+}
+.gh-total {
+  font-size: clamp(1rem, 1.6vw, 1.5rem);
+  gap: 0.63rem;
+  letter-spacing: -0.035em;
+  font-weight: 510;
+}
+.gh-total svg {
+  color: var(--warm);
+}
+.gh-total strong,
+.gh-wheel strong {
+  font-size: clamp(2.25rem, 3.3vw, 3.6rem);
+  font-weight: 570;
+  letter-spacing: -0.065em;
+  line-height: 1.1;
+}
+.gh-ledger dl {
+  gap: clamp(1.5rem, 4vw, 3.9rem);
+}
+.gh-ledger dl div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.12rem;
+}
+.gh-ledger dd {
+  font-size: 1.65rem;
+  font-weight: 570;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+.gh-ledger dt,
+.gh-key,
+.gh-days,
+.gh-heat span,
+.gh-caption,
+.gh-fine,
+.gh-bottom small,
+.gh-history time,
+#repositories .folio-filters span {
+  color: var(--secondary);
+  font-size: max(12px, 0.87rem);
+  line-height: 1.52;
+}
+.gh-scale {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.55rem;
+  margin: 1.9rem 0 0.55rem;
+}
+.gh-scroll {
+  direction: rtl;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding: 3px;
+}
+.gh-heat,
+.gh-days {
+  display: grid;
+  grid-template-rows: 1.4rem repeat(7, 1fr);
+  gap: clamp(3px, 0.28vw, 5px);
+}
+.gh-days {
+  padding: 3px 0;
+  align-items: center;
+}
+.gh-days span {
+  line-height: 1;
+  font-size: 0.77rem;
+}
+.gh-days span:first-of-type {
+  grid-row: 3;
+}
+.gh-days span:nth-child(2) {
+  grid-row: 5;
+}
+.gh-days span:last-child {
+  grid-row: 7;
+}
+.gh-heat {
+  direction: ltr;
+  min-width: 45rem;
+}
+.gh-heat span {
+  min-width: 0;
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+.gh-heat button,
+.gh-key i {
+  aspect-ratio: 1;
+  border-radius: 23%;
+  background: rgb(var(--tone) / 0.082);
+  box-shadow: inset 0 0 0 1px rgb(var(--tone) / 0.04);
+}
+.gh-heat button {
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  transition: transform 0.16s;
+}
+.gh-ledger [data-level='1'] {
+  background: #acd5b3;
+}
+.gh-ledger [data-level='2'] {
+  background: #66ac81;
+}
+.gh-ledger [data-level='3'] {
+  background: #348063;
+}
+.gh-ledger [data-level='4'] {
+  background: #18533f;
+}
+[data-theme='dark'] .gh-ledger [data-level='1'] {
+  background: #296044;
+}
+[data-theme='dark'] .gh-ledger [data-level='2'] {
+  background: #42875f;
+}
+[data-theme='dark'] .gh-ledger [data-level='3'] {
+  background: #6bb780;
+}
+[data-theme='dark'] .gh-ledger [data-level='4'] {
+  background: #abe1ac;
+}
+.gh-heat button:is(:hover, :focus-visible, [aria-pressed='true']) {
+  position: relative;
+  z-index: 1;
+  outline: 2px solid var(--ink);
+  outline-offset: 0;
+  transform: scale(1.12);
+}
+.gh-key {
+  gap: 0.5rem;
+}
+.gh-key div {
+  gap: 0.25rem;
+}
+.gh-key i {
+  width: 0.8rem;
+}
+.gh-caption {
+  margin: 1.8rem 0 1rem;
+  align-items: start;
+  gap: 0.5rem 1rem;
+}
+.gh-caption p:first-child {
+  max-width: 72ch;
+}
+.gh-desk,
+#repositories {
+  margin-top: clamp(4rem, 7vw, 8rem);
+  padding-top: 2.6rem;
+  border-top: 1px solid var(--chip-edge);
+}
+.gh-desk {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7%;
+}
+.gh-desk > section {
+  min-width: 0;
+}
+.gh-desk h2 {
+  font-size: clamp(2.6rem, 4.2vw, 5rem);
+  margin-bottom: 2rem;
+}
+.gh-plot {
+  display: flex;
+  gap: 6%;
+  align-items: center;
+  margin-bottom: 1.3rem;
+}
+.gh-wheel {
+  width: 47%;
+  position: relative;
+  flex: none;
+}
+.gh-wheel svg {
+  width: 100%;
+  height: auto;
+  transform: rotate(-90deg);
+  display: block;
+}
+.gh-wheel circle {
+  fill: none;
+  stroke-width: 13;
+  cursor: pointer;
+  transition:
+    stroke-width 0.3s var(--ease),
+    opacity 0.21s;
+}
+.gh-wheel circle:hover {
+  stroke-width: 17;
+}
+.gh-wheel div {
+  position: absolute;
+  inset: 17%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  pointer-events: none;
+  font-size: 0.88rem;
+  line-height: 1.7;
+}
+.gh-wheel strong {
+  font-size: clamp(1.5rem, 2.7vw, 3rem);
+}
+.gh-legend {
+  flex: auto;
+  min-width: 0;
+}
+.gh-legend button,
+.gh-bottom summary {
+  min-height: 44px;
+  font-weight: 500;
+  width: 100%;
+  text-align: left;
+  gap: 0.6rem;
+}
+.gh-legend button {
+  font-size: 0.91rem;
+  border-bottom: 1px solid var(--chip-edge);
+}
+.gh-legend button span {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.gh-legend button i {
+  flex: none;
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+}
+.gh-fine a,
+.gh-legend button[aria-pressed='true'] {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.gh-page :is(button, a, summary):hover:not([aria-pressed='true'], .folio-filters button),
+.gh-legend button[aria-pressed='true'] {
+  color: var(--warm);
+}
+.gh-history ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.gh-history li {
+  position: relative;
+  display: flex;
+  align-items: start;
+  gap: 0.85rem;
+  padding: 0 0 1.35rem;
+}
+.gh-history li:not(:last-child):after {
+  content: '';
+  border-left: 1px solid rgb(var(--tone) / 0.23);
+  position: absolute;
+  left: 9px;
+  top: 20px;
+  bottom: 0;
+}
+.gh-history svg {
+  flex: none;
+  margin-top: 0.15rem;
+  color: var(--warm);
+}
+.gh-history time {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.gh-history a {
+  display: block;
+  margin-top: 0.23rem;
+  font-size: 1.03rem;
+  font-weight: 540;
+  letter-spacing: -0.025em;
+}
+.gh-history li div {
+  font-size: 0.9rem;
+  color: var(--secondary);
+}
+.gh-history a {
+  color: var(--ink);
+}
+.gh-history .gh-fine {
+  margin-top: 0.65rem;
+}
+.gh-page :is(section, .gh-file) {
+  scroll-margin-top: 7.5rem;
+}
+.gh-search {
+  border-bottom: 1px solid var(--ink);
+  gap: 0.7rem;
+  padding: 0.7rem 0;
+  max-width: 100%;
+}
+.gh-search input {
+  font: inherit;
+  background: none;
+  color: var(--ink);
+  min-width: 0;
+  border: 0;
+}
+.gh-search input::placeholder {
+  color: var(--secondary);
+}
+#repositories select {
+  min-height: 44px;
+  max-width: 100%;
+  font: inherit;
+  background: var(--chip);
+  color: var(--ink);
+  padding: 0 0.75rem;
+  border: 1px solid var(--chip-edge);
+  border-radius: 2rem;
+  cursor: pointer;
+}
+#repositories option {
+  background: var(--base);
+}
+#repositories .folio-filters span {
+  margin-left: auto;
+}
+.gh-files {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2.8rem 1.4rem;
+  margin-top: 3.6rem;
+  align-items: start;
+}
+.gh-file {
+  padding: 1.45rem;
+  display: flex;
+  flex-direction: column;
+  min-height: 18rem;
+  transform: perspective(1150px) rotateX(calc(var(--rx, 0deg) * 0.32))
+    rotateY(calc(var(--ry, 0deg) * 0.32));
+  transition:
+    transform 0.35s var(--ease),
+    box-shadow 0.35s;
+}
+.gh-file:target {
+  outline: 2px solid var(--warm);
+  outline-offset: 5px;
+}
+.gh-file:after {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 1.3rem;
+  width: 28%;
+  height: 0.86rem;
+  border: 1px solid var(--chip-edge);
+  border-bottom: 0;
+  background: var(--story-paper);
+  border-radius: 0.55rem 0.8rem 0 0;
+  transform: skew(20deg);
+}
+.gh-file:has(.gh-file-top span:first-child[data-featured='true']):after {
+  background: var(--warm);
+}
+.gh-file-top {
+  font-weight: 550;
+  color: var(--warm);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  gap: 0.5rem;
+}
+.gh-file-top span {
+  gap: 0.32rem;
+}
+.gh-file img {
+  margin-top: 1rem;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.76;
+  object-fit: cover;
+  border-radius: 0.24rem;
+  box-shadow: 0 2px 6px #37251022;
+}
+.gh-file h3 {
+  margin: 1.26rem 0 0.6rem;
+  font-size: clamp(1.5rem, 1.88vw, 2.2rem);
+  line-height: 1.1;
+}
+.gh-file p {
+  font-size: 0.97rem;
+  line-height: 1.56;
+  color: var(--secondary);
+}
+.gh-bottom {
+  padding-top: 1.2rem;
+  margin-top: auto;
+}
+.gh-bottom details {
+  border-block: 1px solid var(--chip-edge);
+  margin: 0.58rem 0;
+}
+.gh-bottom summary {
+  justify-content: space-between;
+  cursor: pointer;
+  list-style: none;
+  font-size: 0.92rem;
+}
+.gh-bottom summary::-webkit-details-marker {
+  display: none;
+}
+.gh-bottom details[open] svg {
+  transform: rotate(45deg);
+}
+.gh-bottom details p {
+  font-size: 0.86rem;
+  margin-bottom: 0.6rem;
+}
+.gh-bottom nav {
+  gap: 0.4rem 1.05rem;
+  flex-wrap: wrap;
+}
+.gh-bottom nav a {
+  padding: 0.42rem 0;
+  font-size: 0.93rem;
+  font-weight: 540;
+}
+@media (hover: hover) {
+  .gh-file:hover {
+    box-shadow: 0 10px 26px -6px #26160733;
+    translate: 0 -3px;
+  }
+}
+@media (max-width: 1110px) {
+  .gh-plot {
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .gh-legend {
+    width: 100%;
+  }
+  .gh-wheel {
+    width: 14rem;
+    max-width: 100%;
+  }
+  .gh-files {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .gh-intro {
+    margin-bottom: 3rem;
+    align-items: start;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+  .gh-page {
+    padding-top: 6.7rem;
+  }
+  .gh-intro h1 {
+    font-size: clamp(2.55rem, 11vw, 5rem);
+  }
+  .gh-intro a {
+    transform: rotate(-2deg);
+    margin: 0;
+  }
+  .gh-head {
+    gap: 1rem;
+  }
+  .gh-ledger dl {
+    justify-content: space-between;
+    gap: 0.35rem;
+    width: 100%;
+  }
+  .gh-ledger dt {
+    font-size: 0.78rem;
+  }
+  .gh-ledger dd {
+    font-size: 1.3rem;
+  }
+  .gh-paper {
+    padding: 2.1rem 1.15rem 1.2rem;
+  }
+  .gh-total {
+    gap: 0.45rem;
+    font-size: 1rem;
+    line-height: 1.2;
+  }
+  .gh-rings {
+    inset-inline: 11%;
+  }
+  .gh-scale {
+    margin: 1rem 0 0.5rem;
+    gap: 0.2rem;
+  }
+  .gh-heat {
+    min-width: 1428px;
+  }
+  .gh-heat span {
+    font-size: 0.86rem;
+  }
+  .gh-key p {
+    min-height: 2.9em;
+  }
+  .gh-caption {
+    margin-top: 1.6rem;
+  }
+  .gh-desk {
+    display: block;
+  }
+  .gh-history {
+    margin-top: 4rem;
+  }
+  .gh-history li {
+    flex-wrap: wrap;
+    gap: 0.23rem 0.7rem;
+  }
+  .gh-history li div {
+    flex: 1;
+  }
+  .gh-history time {
+    font-size: 0.76rem;
+  }
+  .gh-files {
+    grid-template-columns: 1fr;
+  }
+  .gh-search {
+    width: 100%;
+  }
+  .gh-search input {
+    flex: 1;
+  }
+  #repositories .folio-filters span {
+    margin-left: 0;
+  }
+  .gh-page h2,
+  .gh-compact h2 {
+    font-size: clamp(2.2rem, 11vw, 3.6rem);
+  }
+  .gh-file h3 {
+    font-size: 1.72rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gh-page *,
+  .gh-compact * {
+    transition: none !important;
+  }
+  .gh-file:hover,
+  .gh-heat button:hover {
+    translate: none;
+    transform: none;
+  }
+}

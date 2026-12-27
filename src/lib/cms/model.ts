@@ -133,6 +133,30 @@ group('about', 'notes', 'Story chapters', {
   project,
   ...visibility,
 });
+group(
+  'github',
+  'gitPage',
+  'Developer activity',
+  {
+    username: f('GitHub username', 'gitLogin', 39, true),
+    title: required('Page heading', 66),
+    interval: choose('Refresh interval · hours', '6|8|12|24'),
+    ...visibility,
+    about: yes('Show activity on About Me'),
+    assistant: yes('Share public statistics with Ask Sanskar'),
+    ...seo,
+  },
+  true,
+);
+group('github', 'repoRules', 'Repository order and presentation', {
+  name: f('Public repository', 'repo', 140, true),
+  featured: yes('Featured'),
+  hidden: yes('Hide from activity and repository results'),
+  description: text('Custom description'),
+  thumbnail: asset('Custom thumbnail'),
+  project,
+  live: link('Live website override'),
+});
 group('projects', 'projects', 'Projects & doors', {
   name: required('Project name', 75),
   slug: f('URL slug', 'slug', 72, true),
@@ -510,6 +534,18 @@ export function identity(s: Site): Row {
     filename: r.name,
   };
 }
+export function repositoryActivity(site: Site, p: Row | Pick<Row, 'id' | 'github'>) {
+  const login = site.gitPage[0]?.username.toLowerCase();
+  if (!login) return '';
+  const rule = site.repoRules.find((r) => r.project === p.id);
+  const path = rule?.name || p.github.replace(/^https:\/\/github\.com\//i, '').replace(/\/$/, '');
+  if (
+    !path.toLowerCase().startsWith(login + '/') ||
+    !/^[-\w.]+$/.test(path.split('/').slice(1).join('/'))
+  )
+    return '';
+  return '/github#repo-' + path.split('/')[1].toLowerCase();
+}
 export function profileLinks(site: Site) {
   const page = site.bioPage[0];
   const links = [];
@@ -520,6 +556,7 @@ export function profileLinks(site: Site) {
     if (page.showAwards === '1' && (site.honours.length || site.story.some((r) => r.type === 'Award')))
       links.push({ href: '/about#achievements', label: 'Achievements' });
   }
+  if (site.gitPage.length) links.push({ href: '/github', label: 'GitHub activity' });
   if (site.certificates.length) links.push({ href: '/certificates', label: 'Certificates' });
   return links;
 }

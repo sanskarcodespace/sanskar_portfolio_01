@@ -89,6 +89,7 @@ const actionLabels: Record<Action, string> = {
   hire: 'Hire Sanskar',
   email: 'Email',
   github: 'GitHub',
+  activity: 'Developer activity',
   linkedin: 'LinkedIn',
   contact: 'Contact',
   light: 'Light mode',
@@ -208,13 +209,18 @@ export function Panel({ live: configured, visible, leave, article, selection }: 
   const site = useSite(),
     profile = useProfile(),
     ai = site.ai[0];
+  const gitProfile =
+    profile.github.toLowerCase().replace(/\/$/, '') === 'https://github.com/sanskarcodespace'
+      ? profile.github.replace(/\/$/, '')
+      : '';
   const destinations = {
     resume: profile.resume,
     email: profile.email,
     github: profile.github,
+    activity: site.gitPage[0]?.assistant === '1' ? '/github' : '',
     linkedin: profile.linkedin,
-    san3d: profile.github && profile.github + '/San3D',
-    automation: profile.github && profile.github + '/whatsapp-automation',
+    san3d: gitProfile && !site.gitPage[0]?.noShop ? gitProfile + '/San3D' : '',
+    automation: gitProfile && !site.gitPage[0]?.noBot ? gitProfile + '/whatsapp-automation' : '',
   };
   const context: Context | null = article
     ? JSON.parse(
@@ -612,7 +618,9 @@ export function Panel({ live: configured, visible, leave, article, selection }: 
                             key={a}
                             href={destinations[a as keyof typeof destinations]}
                             download={a === 'resume' ? profile.filename : undefined}
-                            target={a === 'resume' || a === 'email' ? undefined : '_blank'}
+                            target={
+                              a === 'activity' || a === 'resume' || a === 'email' ? undefined : '_blank'
+                            }
                             rel="noreferrer"
                           >
                             {actionLabels[a]}

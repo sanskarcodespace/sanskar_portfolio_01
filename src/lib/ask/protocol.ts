@@ -11,6 +11,7 @@ export const actions = [
   'light',
   'linkedin',
   'github',
+  'activity',
   'email',
   'san3d',
   'automation',

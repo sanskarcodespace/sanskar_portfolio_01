@@ -2,6 +2,7 @@ import { allowModel, allowRequest, providerEnabled } from '@/lib/ask/access';
 import { articleIntent, articleReply, unavailable } from '@/lib/ask/articles';
 import { stillPublic } from '@/lib/ask/editions';
 import { release } from '@/lib/cms/server';
+import { githubReply } from '@/lib/github/assistant';
 import { portfolioGuide } from '@/lib/cms/assistant';
 import { groq } from '@/lib/ask/provider';
 import {
@@ -141,6 +142,7 @@ export async function POST(request: Request) {
       : await articleReply(input, portfolio.local.lang, topic === 'unknown' && !portfolio.fixed).catch(
           () => (articleIntent(questions.at(-1)!, input) ? unavailable(portfolio.local.lang) : null),
         );
+  if (!journal) await githubReply(site, questions.at(-1)!, portfolio);
   const { local, answer } = journal || portfolio;
   if (journal)
     local.projects =

@@ -88,6 +88,11 @@ const Reverse = memo(function Reverse({ projects }: { projects: () => void }) {
   const site = useSite(),
     profile = useProfile(),
     card = site.card[0];
+  const tools = lines(card.toolkit).map((v) => (
+    <span style={{ display: 'block' }} key={v}>
+      {v}
+    </span>
+  ));
   return (
     <>
       <div className="seal" aria-hidden="true">
@@ -104,11 +109,17 @@ const Reverse = memo(function Reverse({ projects }: { projects: () => void }) {
         )}
       </h3>
       <p className="card-kit">
-        {lines(card.toolkit).map((v, i) => (
-          <span style={{ display: 'block' }} key={i}>
-            {v}
-          </span>
-        ))}
+        {site.gitPage.length ? (
+          <a
+            href="/github"
+            title="Explore GitHub activity"
+            aria-label={'GitHub activity · ' + card.toolkit}
+          >
+            {tools}
+          </a>
+        ) : (
+          tools
+        )}
       </p>
       <nav className="card-links" aria-label="Portfolio links">
         {(card.github || profile.github) && (

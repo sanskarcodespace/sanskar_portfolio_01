@@ -1,3 +1,7 @@
+import { Suspense } from 'react';
+import { readFeed } from '@/lib/github/feed';
+import { summary } from '@/lib/github/types';
+import { Ledger } from '@/components/github/Ledger';
 import { headers } from 'next/headers';
 import { website } from '@/lib/cms/server';
 import { identity, media, profileLinks, timeline } from '@/lib/cms/model';
@@ -11,6 +15,16 @@ import { Skills } from '@/components/profile/Skills';
 import { Honours } from '@/components/profile/Honours';
 import { ArrowUpRight, Download, MapPin } from 'lucide-react';
 
+async function CompactActivity() {
+  const feed = await readFeed(await website());
+  return feed ? (
+    <Ledger compact data={summary(feed)} />
+  ) : (
+    <a className="folio-link" href="/github">
+      GitHub activity ↗
+    </a>
+  );
+}
 export const generateMetadata = () => pageMetadata(undefined, 'about');
 export default async function About() {
   const site = await website(),
@@ -189,6 +203,17 @@ export default async function About() {
         </section>
       )}
       {links.some((l) => l.href === '/about#skills') && <Skills />}
+      {site.gitPage[0]?.about === '1' && (
+        <Suspense
+          fallback={
+            <a href="/github" className="folio-link">
+              GitHub activity ↗
+            </a>
+          }
+        >
+          <CompactActivity />
+        </Suspense>
+      )}
       {links.some((l) => l.href === '/about#achievements') && <Honours />}
       {(copy.goals || site.ai[0].enabled === '1') && (
         <section className="folio-next" data-appear>

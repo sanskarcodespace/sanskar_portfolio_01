@@ -10,6 +10,7 @@ const projectSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const validPage = (p: string) =>
   p === '/' ||
   p === '/articles' ||
+  p === '/github' ||
   p === '/about' ||
   p === '/certificates' ||
   (p.startsWith('/projects/') && projectSlug.test(p.slice(10))) ||

@@ -21,7 +21,10 @@ function cover(s: Site, p?: Row) {
       : media(s, s.theme[0].art) || '/sanskar-social.jpg')
   );
 }
-export async function pageMetadata(project?: Row, section?: 'about' | 'certificates'): Promise<Metadata> {
+export async function pageMetadata(
+  project?: Row,
+  section?: 'about' | 'certificates' | 'github',
+): Promise<Metadata> {
   const site = await website(),
     profile = identity(site),
     seo = site.seo[0],
@@ -29,7 +32,13 @@ export async function pageMetadata(project?: Row, section?: 'about' | 'certifica
   const origin = host.origin,
     indexable = host.indexable && seo.index === '1';
   const page =
-    section === 'about' ? site.bioPage[0] : section === 'certificates' ? site.shelf[0] : undefined;
+    section === 'github'
+      ? site.gitPage[0]
+      : section === 'about'
+        ? site.bioPage[0]
+        : section === 'certificates'
+          ? site.shelf[0]
+          : undefined;
   const title =
     page?.seoTitle ||
     (page && (section === 'about' ? 'About' : page.title) + ' · ' + profile.name) ||

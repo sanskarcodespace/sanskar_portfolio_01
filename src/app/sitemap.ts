@@ -29,6 +29,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           },
         ]
       : []),
+    ...(site.gitPage.length
+      ? [{ url: origin + (site.gitPage[0].canonical || '/github'), lastModified: changed || undefined }]
+      : []),
     ...projects
       .filter((p) => !p.canonical || p.canonical === '/projects/' + p.slug)
       .map(({ slug }) => ({ url: origin + '/projects/' + slug, lastModified: changed || undefined })),
