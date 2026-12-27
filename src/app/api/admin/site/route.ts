@@ -2,7 +2,7 @@ import { allowedRequest, failure, owner, reply } from '@/lib/portfolio-admin/ser
 import { uploadLimitMB } from '@/lib/portfolio-admin/limits';
 import { publish, validateContent, Invalid } from '@/lib/cms/check';
 import { storeFile } from '@/lib/cms/upload';
-import { original } from '@/lib/cms/defaults';
+import { addProfilePages, original } from '@/lib/cms/defaults';
 import { groups, keys } from '@/lib/cms/model';
 import { revalidatePath } from 'next/cache';
 
@@ -13,10 +13,11 @@ export async function GET(req: Request) {
     v = new URL(req.url).searchParams.get('revision');
   if (new URL(req.url).searchParams.has('search')) {
     const { data } = await db.from('site_workspace').select('draft').single();
+    const draft = data && addProfilePages(data.draft);
     return reply(
-      data
+      draft
         ? keys.flatMap((k) =>
-            data.draft[k].map((r: Record<string, string>) => ({
+            draft[k].map((r: Record<string, string>) => ({
               id: r.id,
               name: r.name || r.title || r.question || groups[k].title,
               route: groups[k].screen,
@@ -28,7 +29,7 @@ export async function GET(req: Request) {
   if (v) {
     if (!/^\d+$/.test(v)) return failure('Invalid revision.');
     const { data } = await db.from('site_history').select('snapshot').eq('version', Number(v)).single();
-    return data ? reply(data.snapshot) : failure('Revision unavailable.', 404);
+    return data ? reply(addProfilePages(data.snapshot)) : failure('Revision unavailable.', 404);
   }
   const [row, files, history, stats] = await Promise.all([
     db.from('site_workspace').select('*').single(),
@@ -42,7 +43,14 @@ export async function GET(req: Request) {
   ]);
   if (!row.data || !files.data || !history.data)
     return failure('Website management is unavailable in this database.', 503);
-  return reply({ ...row.data, files: files.data, history: history.data, downloads: stats.data });
+  return reply({
+    ...row.data,
+    draft: addProfilePages(row.data.draft),
+    published: addProfilePages(row.data.published),
+    files: files.data,
+    history: history.data,
+    downloads: stats.data,
+  });
 }
 let windowStart = 0,
   hits = 0,
@@ -79,6 +87,8 @@ export async function POST(req: Request) {
       db.from('site_files').select('*'),
     ]);
     if (!state || !files) throw Error();
+    state.draft = addProfilePages(state.draft);
+    state.published = addProfilePages(state.published);
     const conflict = () => failure('A newer version exists. Export your edits before reloading.', 409);
     if (state.version !== version) return conflict();
     if (operation === 'validate') {
@@ -101,7 +111,7 @@ export async function POST(req: Request) {
           .eq('version', revision)
           .maybeSingle();
         if (!data) return failure('Revision unavailable.', 404);
-        changes = data.snapshot;
+        changes = addProfilePages(data.snapshot);
       }
       if (section) {
         if (!keys.includes(section) || !changes?.[section])

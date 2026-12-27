@@ -96,7 +96,13 @@ const Reverse = memo(function Reverse({ projects }: { projects: () => void }) {
       </div>
       <h2>{profile.name}</h2>
       <p className="card-bio">{card.bio}</p>
-      <h3>Technical toolkit</h3>
+      <h3>
+        {site.bioPage[0]?.showSkills === '1' && site.skills.length ? (
+          <a href="/about#skills">Technical toolkit ↗</a>
+        ) : (
+          'Technical toolkit'
+        )}
+      </h3>
       <p className="card-kit">
         {lines(card.toolkit).map((v, i) => (
           <span style={{ display: 'block' }} key={i}>

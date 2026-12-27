@@ -2,7 +2,7 @@
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSite, useProfile } from '@/lib/cms/context';
-import { shown } from '@/lib/cms/model';
+import { shown, profileLinks } from '@/lib/cms/model';
 import { focusNavigation, useReadingPosition } from './useReadingPosition';
 import { HireButton } from './contact/EnquiryProvider';
 
@@ -46,6 +46,61 @@ function Clock() {
     </time>
   );
 }
+function AboutMenu({ mobile, close }: { mobile?: boolean; close: () => void }) {
+  const links = profileLinks(useSite());
+  const ref = useRef<HTMLDetailsElement>(null);
+  const [expanded, set] = useState(false);
+  useEffect(() => {
+    if (!expanded) return;
+    const node = ref.current!;
+    const outside = (e: Event) => {
+      if (!node.contains(e.target as Node)) node.open = false;
+    };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('focusin', outside);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('focusin', outside);
+    };
+  }, [expanded]);
+  if (!links.length) return null;
+  return (
+    <details
+      className={'profile-menu' + (mobile ? ' small' : '')}
+      ref={ref}
+      onToggle={(e) => set(e.currentTarget.open)}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && ref.current?.open) {
+          e.preventDefault();
+          e.stopPropagation();
+          ref.current.open = false;
+          ref.current.querySelector('summary')?.focus();
+        }
+      }}
+    >
+      <summary>
+        About{' '}
+        <svg width="13" height="9" viewBox="0 0 13 9" aria-hidden="true">
+          <path d="m1 1 5.5 5.5L12 1" fill="none" stroke="currentColor" strokeWidth="1.6" />
+        </svg>
+      </summary>
+      <div>
+        {links.map((l) => (
+          <a
+            key={l.href}
+            href={l.href}
+            onClick={() => {
+              ref.current!.open = false;
+              close();
+            }}
+          >
+            {l.label}
+          </a>
+        ))}
+      </div>
+    </details>
+  );
+}
 export function Header({ project, journal }: { project?: string; journal?: boolean } = {}) {
   const profile = useProfile(),
     site = useSite(),
@@ -83,6 +138,7 @@ export function Header({ project, journal }: { project?: string; journal?: boole
   function current(href: string) {
     if (project === 'articles' && href === '#articles') return 'page';
     if (project && href === '#door-' + project) return 'page';
+    if (project === 'about' || project === 'certificates') return undefined;
     if (activeSection === href) return 'location';
     return undefined;
   }
@@ -135,13 +191,16 @@ export function Header({ project, journal }: { project?: string; journal?: boole
   return (
     <header className={'masthead fixed inset-x-0 top-0 ' + (scrolled ? 'stuck' : '')} data-arrive>
       <div className="frame nav-layout flex items-center justify-between">
-        <nav aria-label="Primary" className="wide-nav">
-          {links.map((n) => (
-            <NavLink href={destination(n.href)} key={n.label + n.href} aria-current={current(n.href)}>
-              {n.label}
-            </NavLink>
-          ))}
-        </nav>
+        <div className="profile-wide">
+          <nav aria-label="Primary" className="wide-nav">
+            {links.map((n) => (
+              <NavLink href={destination(n.href)} key={n.label + n.href} aria-current={current(n.href)}>
+                {n.label}
+              </NavLink>
+            ))}
+          </nav>
+          <AboutMenu close={close} />
+        </div>
         <button
           className="menu-trigger chip items-center"
           aria-label="Menu"
@@ -181,6 +240,7 @@ export function Header({ project, journal }: { project?: string; journal?: boole
                 {n.label}
               </NavLink>
             ))}
+            <AboutMenu mobile close={close} />
           </nav>
           <div className="menu-tail flex justify-between items-center">
             <a href={profile.resume} download={profile.filename}>

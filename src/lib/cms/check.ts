@@ -18,7 +18,7 @@ const invalid = (issue: string): never => {
   throw new Invalid(issue);
 };
 const name = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/;
-const path = /^\/(?!\/)(?:projects\/[a-z0-9-]+|articles(?:\/[a-z0-9-]+)?)?$/;
+const path = /^\/(?!\/)(?:about|certificates|projects\/[a-z0-9-]+|articles(?:\/[a-z0-9-]+)?)?$/;
 function safeLink(s: string) {
   if (/^\/?#[a-zA-Z0-9_-]+$/.test(s) || path.test(s)) return true;
   try {
@@ -102,6 +102,7 @@ export function validateContent(input: unknown, files: Stored[], strict: boolean
         )
           error('is out of range.');
         if (d.type === 'stored' && !stored.has(v)) error('is unavailable in this library.');
+        if (d.type === 'entry' && !s.story?.some((t) => t.id === v)) error('needs a timeline entry.');
         if (d.type === 'project' && !s.projects?.some((p) => p.id === v))
           error('needs an existing project.');
         if (assetTypes.includes(d.type))
@@ -199,6 +200,14 @@ export function publish(s: Site): Site {
     out.faq = [];
     out.ai = [{ enabled: '0', model: '0', articles: '0' }];
   }
+  if (!out.bioPage.length) {
+    out.notes = [];
+    out.honours = [];
+  } else {
+    out.notes = out.notes.filter((n) => !n.entry || out.story.some((r) => r.id === n.entry));
+    if (out.bioPage[0].showAwards !== '1') out.honours = [];
+  }
+  if (!out.certificates.length) out.shelf = [];
   const used = usage(out);
   out.media = out.media.filter((m) => used.has(m.id)).map(({ id, file, alt }) => ({ id, file, alt }));
   return out;

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { profileLinks } from '@/lib/cms/model';
 import { useSite, useProfile } from '@/lib/cms/context';
 import { HireButton } from './EnquiryProvider';
 import './contact.css';
@@ -96,6 +97,13 @@ export function Contact({ catalogue, journal }: { catalogue?: boolean; journal?:
             <nav aria-label="Footer navigation">
               <h3>{nav.links}</h3>
               <a href={home + '#home'}>{nav.home}</a>
+              {profileLinks(site)
+                .filter((l) => !l.href.includes('#'))
+                .map((l) => (
+                  <a key={l.href} href={l.href}>
+                    {l.label}
+                  </a>
+                ))}
               {site.story.length > 0 && <a href={home + '#story'}>{nav.story}</a>}
               {journal && <a href="/#articles">{nav.articles}</a>}
               <a href="#contact">{nav.contact}</a>

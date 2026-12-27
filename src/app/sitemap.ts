@@ -18,6 +18,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: a.updatedAt ?? a.publishedAt ?? undefined,
     })),
     { url: origin + '/', lastModified: changed || undefined },
+    ...(site.bioPage[0]
+      ? [{ url: origin + (site.bioPage[0].canonical || '/about'), lastModified: changed || undefined }]
+      : []),
+    ...(site.certificates.length
+      ? [
+          {
+            url: origin + (site.shelf[0].canonical || '/certificates'),
+            lastModified: changed || undefined,
+          },
+        ]
+      : []),
     ...projects
       .filter((p) => !p.canonical || p.canonical === '/projects/' + p.slug)
       .map(({ slug }) => ({ url: origin + '/projects/' + slug, lastModified: changed || undefined })),

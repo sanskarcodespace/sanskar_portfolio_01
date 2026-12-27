@@ -320,16 +320,16 @@ export function Fields({
                 value={value}
                 onChange={(e) => change(e.target.value)}
               />
-            ) : f.options || f.type === 'project' ? (
+            ) : f.options || f.type === 'project' || f.type === 'entry' ? (
               <select id={id} value={value} onChange={(e) => change(e.target.value)}>
                 {f.options ? (
                   f.options.map((v) => <option key={v}>{v}</option>)
                 ) : (
                   <>
-                    <option value="">No project</option>
-                    {site.projects.map((p) => (
+                    <option value="">{f.type === 'entry' ? 'Independent chapter' : 'No project'}</option>
+                    {(f.type === 'entry' ? site.story : site.projects).map((p) => (
                       <option key={p.id} value={p.id}>
-                        {p.name || 'Untitled'}
+                        {p.name || p.title || 'Untitled'}
                         {!active(p) && ' (private)'}
                       </option>
                     ))}

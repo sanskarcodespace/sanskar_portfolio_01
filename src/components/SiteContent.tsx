@@ -59,6 +59,14 @@ export function Blocks({ site, blocks }: { site: Site; blocks: Row[] }) {
   );
 }
 export function Extras({ site, id }: { site: Site; id: string }) {
+  if (id === 'certificates')
+    return site.certificates.length ? (
+      <section className="frame cms-extra" id={id}>
+        <a href="/certificates">
+          <h2>{site.shelf[0].title} ↗</h2>
+        </a>
+      </section>
+    ) : null;
   const rows = site[id];
   if (!rows.length) return null;
   return (

@@ -71,6 +71,13 @@ function exportJson(name: string, data: unknown) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 const title = (row: Row) => row.name || row.title || row.question || row.from || row.type || row.id;
+// PostgreSQL JSONB can return fields in a different order from a new draft.
+function changed(a: Row[], b: Row[]) {
+  return (
+    a.length !== b.length ||
+    a.some((row, i) => Object.keys(row).some((field) => row[field] !== b[i][field]))
+  );
+}
 function Board({ screen, data, journal }: { screen: string; data: State; journal: Media[] }) {
   const [site, render] = useState(data.draft),
     [live, publish] = useState(data.published),
@@ -115,7 +122,7 @@ function Board({ screen, data, journal }: { screen: string; data: State; journal
   const used = usage(site),
     liveUsage = usage(live);
   const fields = keys.filter((k) => groups[k].screen === screen);
-  const diff = keys.filter((k) => JSON.stringify(site[k]) !== JSON.stringify(live[k]));
+  const diff = keys.filter((k) => changed(site[k], live[k]));
   function update(next: Site) {
     changes.current = next;
     render(next);
@@ -154,9 +161,7 @@ function Board({ screen, data, journal }: { screen: string; data: State; journal
       const next = res.draft || content;
       if (version.current !== res.version) {
         const sections =
-          operation === 'publish'
-            ? diff
-            : keys.filter((k) => JSON.stringify(previous[k]) !== JSON.stringify(next[k]));
+          operation === 'publish' ? diff : keys.filter((k) => changed(previous[k], next[k]));
         log((items) =>
           [
             { version: res.version, sections, created_at: res.updated_at, action: operation },
@@ -460,9 +465,23 @@ function Board({ screen, data, journal }: { screen: string; data: State; journal
             existing server configuration.
           </p>
         )}
-        {['services', 'certificates', 'testimonials'].includes(screen) && (
+        {['services', 'testimonials'].includes(screen) && (
           <p className="cms-hint">
             Enable a reviewed entry and its section under Website Appearance to show it publicly.
+          </p>
+        )}
+        {screen === 'certificates' && (
+          <p className="cms-hint">
+            Visible certificates appear in the document archive once the Certificates section is enabled
+            in <a href="/admin/appearance">Appearance</a>. Awards from{' '}
+            <a href="/admin/experience">My Story</a> and additional achievements appear on About Me. Use
+            Preview Changes before publishing.
+          </p>
+        )}
+        {screen === 'skills' && (
+          <p className="cms-hint">
+            Each listed technology has a card on About Me. Entries with the same filter name are grouped.
+            The first four featured groups also appear on the Ability Card.
           </p>
         )}
         {screen === 'resume' && (
@@ -617,6 +636,8 @@ function Board({ screen, data, journal }: { screen: string; data: State; journal
                         projects: 'project',
                         blocks: 'block',
                         skills: 'skill',
+                        notes: 'chapter',
+                        honours: 'achievement',
                         certificates: 'certificate',
                       } as Record<string, string>
                     )[k] || 'item'}
@@ -799,7 +820,20 @@ function Board({ screen, data, journal }: { screen: string; data: State; journal
           close={() => uploadTo(undefined)}
         />
       )}
-      {preview && <Preview site={site} slug={slug || ''} close={() => show(false)} />}
+      {preview && (
+        <Preview
+          site={site}
+          slug={
+            slug ||
+            (screen === 'about' || screen === 'skills'
+              ? '/about'
+              : screen === 'certificates'
+                ? '/certificates'
+                : '')
+          }
+          close={() => show(false)}
+        />
+      )}
       {revisions && !review && (
         <Modal title="Revision history" close={() => inspect(false)}>
           {historyView}

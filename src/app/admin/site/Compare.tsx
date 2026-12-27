@@ -65,7 +65,9 @@ export function Preview({ site, close, slug }: { site: Site; close: () => void; 
   const [width, size] = useState(1440),
     [compare, toggle] = useState(false),
     [project, pick] = useState(slug);
-  const path = '/website-preview?project=' + encodeURIComponent(project);
+  const path = project.startsWith('/')
+    ? '/website-preview?view=' + project.slice(1)
+    : '/website-preview?project=' + encodeURIComponent(project);
   return (
     <Modal close={close} wide title="Private website preview">
       <div className="cms-preview-ui">
@@ -84,6 +86,8 @@ export function Preview({ site, close, slug }: { site: Site; close: () => void; 
           ))}
           <select aria-label="Page" value={project} onChange={(e) => pick(e.target.value)}>
             <option value="">Homepage</option>
+            <option value="/about">About Me &amp; skills</option>
+            <option value="/certificates">Certificates</option>
             {site.projects
               .filter((p) => p.visible === '1' && p.archived !== '1')
               .map((p) => (

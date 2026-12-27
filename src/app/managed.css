@@ -130,3 +130,63 @@ html[data-theme='dark'] .pill.primary {
   white-space: nowrap;
   flex-shrink: 0;
 }
+.profile-wide {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  min-width: 0;
+}
+.profile-menu {
+  position: relative;
+}
+.profile-menu summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  cursor: pointer;
+}
+.profile-menu summary::-webkit-details-marker {
+  display: none;
+}
+.profile-menu svg {
+  transition: transform 0.25s;
+}
+.profile-menu[open] svg {
+  transform: rotate(180deg);
+}
+.profile-menu:not(.small) div {
+  position: absolute;
+  right: -1rem;
+  top: calc(100% + 0.8rem);
+  min-width: 12.5rem;
+  padding: 0.48rem;
+  background: var(--story-paper);
+  border-radius: 1rem;
+  box-shadow: 0 1rem 3rem #25180426;
+  border: 1px solid var(--border);
+}
+.profile-menu div a {
+  display: block;
+  padding: 0.75rem 1rem;
+  border-radius: 0.65rem;
+}
+.profile-menu div a:is(:hover, :focus-visible) {
+  background-color: var(--base);
+}
+.menu .profile-menu.small summary {
+  font-size: clamp(1.65rem, 5svh, 2.5rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  color: #cbc7c5;
+}
+.menu .profile-menu.small div a {
+  font-size: 1.2rem;
+  padding: 0.62rem 1.5rem;
+  background: none;
+}
+@media (max-width: 1100px) {
+  .profile-wide {
+    display: none;
+  }
+}

@@ -21,19 +21,30 @@ function cover(s: Site, p?: Row) {
       : media(s, s.theme[0].art) || '/sanskar-social.jpg')
   );
 }
-export async function pageMetadata(project?: Row): Promise<Metadata> {
+export async function pageMetadata(project?: Row, section?: 'about' | 'certificates'): Promise<Metadata> {
   const site = await website(),
     profile = identity(site),
     seo = site.seo[0],
     host = siteFor((await headers()).get('host'));
   const origin = host.origin,
     indexable = host.indexable && seo.index === '1';
+  const page =
+    section === 'about' ? site.bioPage[0] : section === 'certificates' ? site.shelf[0] : undefined;
   const title =
+    page?.seoTitle ||
+    (page && (section === 'about' ? 'About' : page.title) + ' · ' + profile.name) ||
     project?.seoTitle ||
     (project ? project.name + ' · ' + profile.name : seo.seoTitle || profile.name + ' | ' + profile.role);
-  const description = project ? project.description || project.summary : seo.description;
-  const url = origin + (project ? pathFor(project) : seo.canonical || '/');
-  const image = { url: origin + cover(site, project), alt: title };
+  const description = project
+    ? project.description || project.summary
+    : page?.description || seo.description;
+  const url =
+    origin +
+    (section ? page?.canonical || '/' + section : project ? pathFor(project) : seo.canonical || '/');
+  const image = {
+    url: origin + (media(site, page?.social || page?.photo || '') || cover(site, project)),
+    alt: title,
+  };
   const icon = media(site, site.theme[0].favicon);
   return {
     title,

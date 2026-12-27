@@ -33,9 +33,20 @@ export function portfolioGuide(site: Site, questions: string[], role: Role | nul
     projectText = available.map((p) =>
       clean(join([p.name, p.summary, p.intro, p.stack, p.solution, p.outcome])),
     );
-  const skillText = skills.map((k) => clean(join([k.name, k.items, k.proof])));
+  const skillText = skills.map((k) => clean(join([k.name, k.items, k.proof, k.description])));
   const serviceText = services.map((s) => clean(join([s.name, s.description, s.features, s.duration])));
   const credentialText = certs.map((c) => clean(join([c.title, c.issuer, c.issued, c.skills])));
+  const page = site.bioPage[0];
+  const honours =
+    ai.experience === '1' && page?.showAwards === '1'
+      ? site.honours.map((a) => clean(join([a.title, a.issuer, a.issued, a.description])))
+      : [];
+  const bio =
+    ai.experience === '1' && page
+      ? [page.opening, page.philosophy, page.goals, ...site.notes.map((n) => n.body)]
+          .filter(Boolean)
+          .map(clean)
+      : [];
   const baseline =
     equal(
       jobText,
@@ -43,7 +54,7 @@ export function portfolioGuide(site: Site, questions: string[], role: Role | nul
     ) &&
     equal(
       skillText,
-      standard.skills.map((k) => clean(join([k.name, k.items, k.proof]))),
+      standard.skills.map((k) => clean(join([k.name, k.items, k.proof, k.description]))),
     ) &&
     equal(
       available.map((p) => [
@@ -95,7 +106,58 @@ export function portfolioGuide(site: Site, questions: string[], role: Role | nul
     fixed: true,
   });
   if (faq && !isRestricted(query)) return literal(faq.answer);
-  if (baseline) {
+  const credential = /\b(?:certificates?|certifications?|credentials?)\b|प्रमाणपत्र|सर्टिफिकेट/gi;
+  if (query.match(credential) && !isRestricted(query.replace(credential, ''))) {
+    const empty = {
+      en: 'There are no public certificates to share yet.',
+      hi: 'अभी साझा करने के लिए कोई सार्वजनिक प्रमाणपत्र नहीं है।',
+      mix: 'Abhi koi public certificate available nahi hai.',
+    };
+    return literal(credentialText.join('\n').slice(0, 900) || empty[local.lang]);
+  }
+  if (!isRestricted(query)) {
+    if (/\b(goals?|philosophy|working principle|what.s next)\b/.test(query) && bio.length) {
+      const statement = /goal|next/.test(query) ? page.goals : page.philosophy;
+      if (statement) return literal(statement);
+    }
+    if (/achiev|honour|award/.test(query) && honours.length)
+      return literal(
+        [...honours, ...jobText.filter((_, i) => jobs[i].type === 'Award')].join('\n').slice(0, 950),
+      );
+
+    const match = skills.findIndex((s) =>
+      s.items
+        .toLowerCase()
+        .split(/[,\n]/)
+        .some((t) => t.trim().length > 2 && query.includes(t.trim())),
+    );
+    if (
+      match >= 0 &&
+      topic !== 'projects' &&
+      topic !== 'results' &&
+      local.lang === 'en' &&
+      !/research|study|accuracy|client|budget|price|hire/.test(query) &&
+      !available.some((p) => query.includes(p.name.toLowerCase()))
+    ) {
+      local.projects = available.flatMap((p, i) => (p.id === skills[match].project ? [i] : []));
+      return literal(skillText[match].slice(0, 820));
+    }
+  }
+  if (
+    baseline &&
+    !honours.length &&
+    equal(
+      bio,
+      [
+        standard.bioPage[0].opening,
+        standard.bioPage[0].philosophy,
+        standard.bioPage[0].goals,
+        ...standard.notes.map((n) => n.body),
+      ]
+        .filter(Boolean)
+        .map(clean),
+    )
+  ) {
     if (topic === 'unknown' && ai.fallback) return literal(missing);
     return { ...plan, reference: undefined };
   }
@@ -107,6 +169,8 @@ export function portfolioGuide(site: Site, questions: string[], role: Role | nul
     ...skillText,
     ...serviceText,
     ...credentialText,
+    ...honours,
+    ...bio,
     ...lines(ai.facts),
   ].filter((t) => t && !sensitive(t));
   const reference = external.map(clean).join('\n').slice(0, 5200);

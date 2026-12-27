@@ -1,0 +1,308 @@
+.folio-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 2.2rem 0 1rem;
+}
+.folio-filters button {
+  font-weight: 500;
+  padding: 0.58rem 1.05rem;
+  border-radius: 3rem;
+  border: 1px solid var(--chip-edge);
+  color: var(--secondary);
+  background: var(--chip);
+  transition:
+    background-color 0.22s,
+    color 0.22s;
+}
+.folio-filters button:hover {
+  border-color: var(--ink);
+}
+.folio-filters button[aria-pressed='true'] {
+  color: var(--base);
+  background: var(--ink);
+}
+.bench-hint {
+  font-size: 0.93rem;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--secondary);
+  margin-bottom: 1.75rem;
+  font-weight: 430;
+}
+.tech-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.5rem;
+  padding: 1.75rem;
+  background: rgb(var(--tone) / 0.045);
+  border-radius: 1.65rem;
+  box-shadow:
+    inset 0 2px 4px #2b160d16,
+    inset 0 -1px #ffffff45;
+}
+.tech-grid article {
+  perspective: 850px;
+  position: relative;
+  min-height: 15.2rem;
+}
+.tech-tilt,
+.tech-inner {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.tech-tilt {
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition:
+    transform 0.24s var(--ease),
+    translate 0.4s var(--ease);
+}
+.tech-grid article:hover .tech-tilt {
+  translate: 0 -0.22rem;
+}
+.tech-inner {
+  transition: transform 0.61s cubic-bezier(0.24, 0.72, 0.2, 1);
+}
+[data-open='true'] > .tech-tilt .tech-inner {
+  transform: rotateY(180deg);
+}
+.tech-face {
+  padding: 1.15rem;
+  border: 1px solid #a79b8440;
+  border-radius: 1rem;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  box-shadow:
+    inset 0 1px 1px #ffffffa1,
+    0 2px 0 #c2b6a3,
+    0 4px 0 #b3a998,
+    0 9px 13px -4px #29160833;
+  color: #302e29;
+  background: #f9f6ee url('/paper.svg');
+  background-blend-mode: soft-light;
+  text-align: left;
+}
+.tech-id,
+.tech-face strong,
+.tech-back button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+}
+.tech-id {
+  font-size: 0.76rem;
+  color: #696059;
+}
+.tech-face strong,
+.tech-back button {
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  font-size: 1.36rem;
+  line-height: 1.1;
+}
+.tech-face :is(strong, button) svg {
+  flex-shrink: 0;
+}
+.tech-mark {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  width: 4.3rem;
+  height: 4.3rem;
+  rotate: -6deg;
+  transition: rotate 0.5s var(--ease);
+  color: #355c53;
+}
+.tech-grid article:nth-child(3n + 2) .tech-mark {
+  color: #ab4d2c;
+}
+.tech-grid article:nth-child(3n) .tech-mark {
+  color: #42567f;
+}
+.tech-mark :is(img, svg) {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.tech-face:hover .tech-mark {
+  rotate: 0deg;
+}
+.tech-type,
+.tech-next {
+  display: grid;
+  background: currentColor;
+  width: 96%;
+  height: 96%;
+  border-radius: 0.42rem;
+  background: #2e5c8b;
+  color: #fff;
+  padding: 0.28rem;
+  font-size: 2rem;
+  letter-spacing: -0.07em;
+  place-items: end;
+  font-weight: 625;
+  line-height: 1;
+}
+.tech-next {
+  place-items: center;
+  color: #fffcf6;
+  background: #272725;
+  border-radius: 50%;
+  font: 500 3rem var(--onest);
+}
+.tech-back {
+  transform: rotateY(180deg);
+  background: #263831;
+  color: #fbf0dc;
+  box-shadow:
+    0 3px 0 #192921,
+    0 9px 12px -4px #29160844;
+  gap: 0.6rem;
+}
+.tech-back p {
+  overflow: auto;
+  font-size: 0.96rem;
+  line-height: 1.44;
+  white-space: pre-line;
+}
+.tech-back div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  font-weight: 530;
+  font-size: 0.86rem;
+}
+.tech-back a {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid #f6f5dc65;
+}
+.bench-more {
+  margin-top: 1.7rem;
+}
+html[data-theme='dark'] .tech-face:not(.tech-back) {
+  background: #35312f;
+  color: #fff2db;
+  box-shadow:
+    inset 0 1px 1px #ffffff2c,
+    0 3px 0 #4b4240,
+    0 9px 13px -4px #0008;
+}
+html[data-theme='dark'] .tech-id {
+  color: #d3cabc;
+}
+html[data-theme='dark'] .tech-mark {
+  color: #efc28e !important;
+}
+@media (max-width: 1100px) {
+  .tech-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 1rem;
+    gap: 1rem;
+  }
+}
+@media (max-width: 760px) {
+  .tech-grid {
+    background: none;
+    box-shadow: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0;
+    gap: 1rem 0.75rem;
+  }
+  .tech-face {
+    padding: 0.75rem;
+  }
+  .tech-id {
+    font-size: 0.63rem;
+  }
+  .tech-face strong,
+  .tech-back button {
+    font-size: 1.1rem;
+  }
+  .tech-back p {
+    font-size: 0.86rem;
+  }
+  .tech-back a {
+    min-height: 24px;
+  }
+  .tech-mark {
+    width: 3.5rem;
+    height: 3.5rem;
+  }
+  .tech-grid article {
+    min-height: 13.8rem;
+  }
+  .folio-filters {
+    margin-top: 1.6rem;
+    gap: 0.38rem;
+  }
+  .folio-filters button {
+    font-size: 0.88rem;
+    padding: 0.45rem 0.76rem;
+    min-height: 36px;
+  }
+}
+.tech-back .more-context {
+  font-size: 0.86rem;
+  font-weight: 450;
+  width: auto;
+  min-height: 24px;
+  letter-spacing: normal;
+}
+.tech-back {
+  gap: 0.35rem;
+}
+.tech-detail {
+  max-width: min(92vw, 34rem);
+  background: var(--story-paper);
+  color: var(--ink);
+  margin: auto;
+  border-radius: 1.5rem;
+  padding: clamp(1.5rem, 4vw, 3.25rem);
+  box-shadow: 0 2rem 6rem #0003;
+  overflow: auto;
+}
+.tech-detail::backdrop {
+  background: #1917127a;
+  backdrop-filter: blur(5px);
+}
+.tech-detail header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+.tech-detail .folio-kicker {
+  margin: 0;
+}
+.tech-detail button {
+  font-size: 1.65rem;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+}
+.tech-detail p {
+  font-size: 1.1rem;
+  line-height: 1.65;
+  color: var(--secondary);
+  margin-top: 0.8rem;
+  white-space: pre-line;
+}
+.tech-detail h4 {
+  margin-top: 1.6rem;
+  font-weight: 600;
+}
+html:has(.tech-detail[open]) {
+  overflow: hidden;
+}

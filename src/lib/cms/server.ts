@@ -3,7 +3,7 @@ import { cache } from 'react';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { owner, database, configured, hosted } from '../portfolio-admin/server';
-import { original } from './defaults';
+import { addProfilePages, original } from './defaults';
 import { publish, validateContent } from './check';
 import { blank, type Site } from './model';
 
@@ -21,7 +21,11 @@ export const release = cache(async (): Promise<Release> => {
   if (previous && data.version === previous.version && data.changed_at === previous.changed)
     return previous;
   if (!data.content) throw new Error('Cannot verify this edition.');
-  const current = { site: data.content, version: Number(data.version), changed: data.changed_at };
+  const current = {
+    site: data.content.bioPage ? data.content : publish(addProfilePages(data.content)),
+    version: Number(data.version),
+    changed: data.changed_at,
+  };
   latest = current;
   return current;
 });
@@ -56,7 +60,7 @@ export const website = cache(async () => {
       session.db.from('site_files').select('*'),
     ]);
     if (!data || !files) notFound();
-    return publish(validateContent(data.draft, files, true));
+    return publish(validateContent(addProfilePages(data.draft), files, true));
   }
   const { site, version } = await release().catch(() => ({ site: fallback(), version: 0 }));
   return { ...site, ai: [{ ...site.ai[0], version: String(version) }] } as Site;

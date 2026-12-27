@@ -155,7 +155,12 @@ function observe(page: string) {
 export function Analytics({ mode }: { mode: 'test' | 'live' }) {
   const page = usePathname();
   const [state, set] = useState<'ask' | 'yes' | 'no' | null>(null);
-  const eligible = page === '/' || page === '/articles' || /^\/(projects|articles)\/[^/]+$/.test(page);
+  const eligible =
+    page === '/' ||
+    page === '/articles' ||
+    page === '/about' ||
+    page === '/certificates' ||
+    /^\/(projects|articles)\/[^/]+$/.test(page);
   useLayoutEffect(() => {
     if (!eligible || blocked() || !document.querySelector('main#main, main#case, .publication')) {
       set(null);

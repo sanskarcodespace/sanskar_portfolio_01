@@ -100,6 +100,39 @@ group(
   },
   true,
 );
+group(
+  'about',
+  'bioPage',
+  'About page',
+  {
+    ...visibility,
+    title: required('Introduction heading', 70),
+    opening: text('Introduction'),
+    photo: asset('Portrait · defaults to homepage'),
+    alt: f('Portrait description'),
+    ...position,
+    annotation: f('Handwritten note', 'text', 50),
+    inset: asset('Second photograph'),
+    insetAlt: f('Second photograph description'),
+    project,
+    philosophy: text('Working principle'),
+    goals: text('Next steps'),
+    skillsTitle: f('Skills heading', 'text', 60),
+    showSkills: yes('Show skills workspace'),
+    showAwards: yes('Show achievements'),
+    ...seo,
+  },
+  true,
+);
+group('about', 'notes', 'Story chapters', {
+  title: required('Heading', 80),
+  label: f('Margin note', 'text', 44),
+  body: text('Chapter text'),
+  entry: f('Linked timeline entry', 'entry'),
+  image: asset('Photograph'),
+  project,
+  ...visibility,
+});
 group('projects', 'projects', 'Projects & doors', {
   name: required('Project name', 75),
   slug: f('URL slug', 'slug', 72, true),
@@ -200,13 +233,40 @@ group(
 group('skills', 'skills', 'Skills & evidence', {
   name: required('Category', 48),
   proof: f('Evidence', 'text', 55),
-  items: text('Skills, languages and tools'),
+  items: text('Technologies · one per line or comma separated'),
+  category: f('Workspace filter', 'text', 38),
+  description: text('Practical experience'),
+  source: link('Supporting link'),
   project,
   icon: asset('Icon'),
   featured: yes('Show on card · first four'),
   ...visibility,
 });
-group('certificates', 'certificates', 'Certificates & achievements', {
+group(
+  'certificates',
+  'shelf',
+  'Document archive',
+  {
+    title: required('Gallery heading', 60),
+    intro: text('Gallery introduction'),
+    ...seo,
+  },
+  true,
+);
+group('certificates', 'honours', 'Additional achievements', {
+  title: required('Achievement'),
+  issuer: f('Organisation'),
+  issued: f('Date', 'date'),
+  description: text('Description'),
+  url: link('Supporting link'),
+  image: asset('Photograph'),
+  project,
+  ...visibility,
+});
+group('certificates', 'certificates', 'Certificates', {
+  category: f('Filter category', 'text', 48),
+  project,
+  download: yes('Offer PDF download'),
   title: required('Title'),
   issuer: f('Issuing organisation'),
   issued: f('Issue date', 'date'),
@@ -449,6 +509,19 @@ export function identity(s: Site): Row {
         : '/api/resume?v=7c746af90e31&name=' + encodeURIComponent(r.name)),
     filename: r.name,
   };
+}
+export function profileLinks(site: Site) {
+  const page = site.bioPage[0];
+  const links = [];
+  if (page) {
+    links.push({ href: '/about', label: 'About Me' });
+    if (page.showSkills === '1' && site.skills.length)
+      links.push({ href: '/about#skills', label: 'Skills' });
+    if (page.showAwards === '1' && (site.honours.length || site.story.some((r) => r.type === 'Award')))
+      links.push({ href: '/about#achievements', label: 'Achievements' });
+  }
+  if (site.certificates.length) links.push({ href: '/certificates', label: 'Certificates' });
+  return links;
 }
 export const shown = (s: Site, id: string) => s.sections.some((row) => row.id === id && active(row));
 export function portfolio(s: Site) {

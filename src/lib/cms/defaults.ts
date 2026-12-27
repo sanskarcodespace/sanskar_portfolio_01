@@ -197,5 +197,156 @@ export function original(): Site {
       'Sanskar Sharma is a full-stack web developer in Faridabad. He interns at PixiePlot and builds client websites and automation workflows as a freelancer.',
     index: '1',
   });
-  return s;
+  return addProfilePages(s);
+}
+
+// Expand pre-profile snapshots on read. The next deliberate save uses the normal revision system.
+export function addProfilePages(s: Site): Site {
+  if (s.bioPage?.length) return s;
+  const row = (group: string, id: string, fields: Row) => ({
+    ...blank(group, id),
+    visible: '1',
+    ...fields,
+  });
+  const project = (id: string) => (s.projects.some((p) => p.id === id) ? id : '');
+  const story = (id: string) => s.story.some((t) => t.id === id);
+  const bioPage = [
+    row('bioPage', 'biography', {
+      title: 'Hi, I’m Sanskar.',
+      opening: 'I build web apps and automate the work that happens after someone clicks a button.',
+      annotation: 'A little about me',
+      project: project('fitsnap'),
+      showSkills: '1',
+      showAwards: '1',
+      skillsTitle: 'My workbench.',
+      philosophy: project('fitsnap')
+        ? 'Give people a chance to check what the software got right. In FitSnap, a photo starts a food log. The person eating the meal confirms what goes in it.'
+        : '',
+      goals:
+        'I’m open to development roles and freelance projects involving web applications and automation.',
+      description:
+        'Meet Sanskar Sharma and explore his work in web development, automation and quantum computing.',
+    }),
+  ];
+  const notes = [
+    [
+      'education',
+      'At university',
+      'From Patna to Faridabad',
+      'I’m studying Computer Science and Engineering at Manav Rachna International Institute of Research and Studies. My B.Tech coursework covers data structures, object-oriented programming and databases.',
+    ],
+    [
+      'pixie',
+      'At PixiePlot',
+      'Behind a children’s story',
+      'My work on an AI storytelling app spans sign-in screens, dashboards and REST APIs. I also test story and video generation, report bugs and refine the interface.',
+    ],
+    [
+      'freelance',
+      'Independent work',
+      'After the first click',
+      'For Halima Fitness Club, I connected a coaching enquiry form to WhatsApp. I also prototype workflows that capture enquiries, draft follow-ups and update CRM records.',
+    ],
+    [
+      'quantum-research',
+      'An experiment',
+      'Six qubits, one question',
+      'Could features extracted from medical images help a quantum classifier tell them apart? I used Python and NumPy for the features, then ran a six-qubit Qiskit classifier on IBM Quantum hardware. The test set was small, just 30 images.',
+    ],
+  ]
+    .filter(([id]) => story(id))
+    .map(([entry, label, title, body]) =>
+      row('notes', 'essay-' + entry, {
+        entry,
+        label,
+        title,
+        body,
+        project: entry === 'freelance' ? project('halima-fitness-club') : '',
+      }),
+    );
+  const categories = [
+    'Frontend',
+    'Frontend',
+    'Automation',
+    'Databases',
+    'Programming',
+    'Developer tools',
+  ];
+  const evidence = [
+    'FitSnap lets clients check a meal before sharing the log with a coach.',
+    'I built the coaching site and its WhatsApp enquiry flow.',
+    'I prototype enquiry capture, WhatsApp follow-ups and CRM updates.',
+    'FitSnap stores confirmed meals and individual nutrition targets.',
+    '',
+    '',
+  ];
+  const skills: Row[] = s.skills.map((r) => {
+    const i = categories.findIndex((_, i) => r.id === 'skill-' + i);
+    return { category: categories[i] || r.name, description: evidence[i] || '', source: '', ...r };
+  });
+  const extras = [
+    [
+      'backend',
+      'Backend',
+      'Node.js, Express, REST APIs',
+      'I work on the REST API features behind sign-in and dashboards.',
+      'pixie',
+    ],
+    [
+      'ai',
+      'AI',
+      'Gemini, Sharp',
+      'In FitSnap, Sharp processes the photo and Gemini can suggest foods. The user checks the result.',
+      '',
+    ],
+    [
+      'cloud',
+      'Cloud',
+      'Vercel',
+      'I deployed the Halima Fitness Club website and handled domain setup.',
+      'freelance',
+    ],
+    [
+      'quantum',
+      'Quantum',
+      'Qiskit, NumPy, IBM Quantum',
+      'I extracted features with NumPy and ran a six-qubit classifier on IBM Quantum hardware.',
+      'quantum-research',
+    ],
+  ];
+  for (const [id, name, items, description, entry] of extras) {
+    if (
+      (entry && !story(entry)) ||
+      (id === 'ai' && !project('fitsnap')) ||
+      (id === 'cloud' && !project('halima-fitness-club'))
+    )
+      continue;
+    const key = 'workbench-' + id;
+    if (!skills.some((r) => r.id === key))
+      skills.push({
+        ...row('skills', key, {
+          name,
+          items,
+          project: project(id === 'ai' ? 'fitsnap' : id === 'cloud' ? 'halima-fitness-club' : ''),
+        }),
+        category: name,
+        description,
+        source: '',
+      });
+  }
+  return {
+    ...s,
+    bioPage,
+    notes,
+    skills,
+    honours: [],
+    certificates: s.certificates.map((c) => ({ category: '', project: '', download: '0', ...c })),
+    shelf: [
+      {
+        ...blank('shelf', 'documents'),
+        title: 'Certificates.',
+        description: 'Credentials and supporting documents shared by Sanskar Sharma.',
+      },
+    ],
+  };
 }

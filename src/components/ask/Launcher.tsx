@@ -112,10 +112,14 @@ export function Launcher({ live }: { live: boolean }) {
   }, [path, visible, hint, reading]);
 
   async function reveal() {
-    trigger.current = document.querySelector<HTMLElement>('[data-ask-article]:focus');
+    trigger.current = document.querySelector<HTMLElement>(
+      '[data-ask-article]:focus,[data-profile-ask]:focus',
+    );
     const quote = trigger.current?.dataset.quote;
     setSelection(
-      quote ? { text: quote, anchor: trigger.current?.dataset.section || 'introduction', path } : undefined,
+      quote
+        ? { text: quote, anchor: trigger.current?.dataset.section || 'introduction', path }
+        : undefined,
     );
     if (quote)
       trigger.current = document.getElementById(trigger.current?.dataset.section || 'introduction');

@@ -16,6 +16,7 @@ export function proxy(request: NextRequest) {
     "img-src 'self' data: blob:",
     "font-src 'self'",
     "connect-src 'self'" + (dev ? ' ws://localhost:* ws://127.0.0.1:*' : ''),
+    "worker-src 'self'",
     "object-src 'none'",
     request.nextUrl.pathname.startsWith('/admin/') ? "frame-src 'self'" : "frame-src 'none'",
     preview ? "frame-ancestors 'self'" : "frame-ancestors 'none'",
@@ -31,7 +32,14 @@ export function proxy(request: NextRequest) {
   if (preview) response.headers.set('X-Frame-Options', 'SAMEORIGIN');
   const admin =
     preview || path === '/admin' || path.startsWith('/admin/') || path.startsWith('/api/admin');
-  if (admin || path.startsWith('/articles') || path === '/' || path.startsWith('/projects/')) {
+  if (
+    admin ||
+    path.startsWith('/articles') ||
+    path === '/' ||
+    path === '/about' ||
+    path === '/certificates' ||
+    path.startsWith('/projects/')
+  ) {
     response.headers.set('Cache-Control', 'private, no-store, max-age=0');
     response.headers.set('Vary', 'Cookie');
   }

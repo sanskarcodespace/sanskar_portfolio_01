@@ -64,7 +64,8 @@ async function settlePreview(opener: HTMLElement) {
     scrollY !== start ||
     width !== innerWidth ||
     height !== innerHeight
-  ) return;
+  )
+    return;
   const rect = opener.getBoundingClientRect();
   const { top, travel } = availableSpace(rect);
   if (travel >= 0 && (rect.top < top || rect.bottom > innerHeight)) {
@@ -82,11 +83,7 @@ export function focusNavigation() {
 // Measure normal flow, ignoring entrance transforms and the sticky clock and project cover.
 function documentTop(element: HTMLElement) {
   let top = 0;
-  for (
-    let node: HTMLElement | null = element;
-    node;
-    node = node.offsetParent as HTMLElement | null
-  ) {
+  for (let node: HTMLElement | null = element; node; node = node.offsetParent as HTMLElement | null) {
     top += node.offsetTop;
   }
   return top;
@@ -117,10 +114,7 @@ function readY(stops: number[]) {
 // A position between two landmarks stays between those same landmarks after reflow.
 function locate(stops: number[], y: number, project?: string) {
   const last = stops.length - 1;
-  if (
-    y === stops[last] &&
-    (project || document.activeElement?.closest('.footer-columns, .footer-end'))
-  )
+  if (y === stops[last] && (project || document.activeElement?.closest('.footer-columns, .footer-end')))
     return last;
   const next = stops.findIndex((point) => point >= y);
   if (stops[next] === y || next === 0) return next;
@@ -132,11 +126,13 @@ export function useReadingPosition(project?: string) {
   useLayoutEffect(() => {
     const landmarks = Array.from(
       document.querySelectorAll<HTMLElement>(
-        project === 'articles'
-          ? '.journal-feature, .journal-tools, .journal-rack, #contact, .contact-actions'
-          : project
-          ? '.study-stack, .study-story, .walkthrough, .study-build, .outcome'
-          : '#work, #story, .chapter, .story-note, #articles, .journal-rack, #contact, .contact-actions',
+        project === 'about' || project === 'certificates'
+          ? '.folio-index,.folio-chapters article,#skills,#achievements,.folio-next,.archive-grid,#contact,.contact-actions'
+          : project === 'articles'
+            ? '.journal-feature, .journal-tools, .journal-rack, #contact, .contact-actions'
+            : project
+              ? '.study-stack, .study-story, .walkthrough, .study-build, .outcome'
+              : '#work, #story, .chapter, .story-note, #articles, .journal-rack, #contact, .contact-actions',
       ),
     );
     let width = innerWidth;
