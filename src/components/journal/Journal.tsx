@@ -212,7 +212,7 @@ export function Journal({articles,catalogue=false,title,intro,categoryNames}:{ca
             <p className="journal-label">04 &nbsp; / &nbsp; Articles</p>
             <h2><span>Things I write.</span></h2>
           </div>
-          <p>Thoughts, experiments and lessons from building websites, automations and everything in between.</p>
+          <p>I write about decisions behind my web apps, automation prototypes and quantum computing experiments.</p>
         </div>
         <Rack articles={articles.length>3?[...articles].sort((a,b)=>Number(b.featured)-Number(a.featured)||Number(b.volume)-Number(a.volume)).slice(0,3):articles} select={select} />
         <div className="journal-end">

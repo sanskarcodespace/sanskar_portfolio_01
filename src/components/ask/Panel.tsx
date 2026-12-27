@@ -40,7 +40,7 @@ function Icon({ name }: { name: keyof typeof icons }) {
 }
 const starters = [
   'Tell me about Sanskar',
-  'Show me his best projects',
+  'Show me his projects',
   'What are his technical skills?',
   'Tell me about his experience',
   'Explain his quantum research',
@@ -49,7 +49,7 @@ const starters = [
 ];
 const modes: Record<Role, { name: string; questions: string[] }> = {
   recruiter: {
-    name: "I'm a Recruiter",
+    name: "I’m a recruiter",
     questions: [
       starters[3],
       'Where does he study?',
@@ -60,17 +60,17 @@ const modes: Record<Role, { name: string; questions: string[] }> = {
     ],
   },
   client: {
-    name: 'I need a Website',
+    name: 'I need a website',
     questions: [
       'I need a website. Where do I start?',
-      'Show me his client projects',
+      'Which project was for a real client?',
       'What can he automate?',
       'How much does a website cost?',
       starters[5],
     ],
   },
   explorer: {
-    name: "I'm Just Exploring",
+    name: "I’m just exploring",
     questions: [
       starters[0],
       starters[1],
@@ -458,7 +458,7 @@ export function Panel({ live: configured, visible, leave, article, selection }: 
             </>
           ) : (
             <>
-              <p>I can tell you about his projects, skills, experience, research and availability.</p>
+              <p>Ask about his internship at PixiePlot, freelance work, projects or research.</p>
               <p>What would you like to know?</p>
             </>
           )}

@@ -32,11 +32,15 @@ const policies: [RegExp, Topic][] = [
     'unknown',
   ],
 ];
+function policyFor(text: string) {
+  // The employer’s registered name includes the word "Private".
+  const query = text.replace(/pixie\s?plot private limited\b/g, 'pixieplot');
+  return policies.find(([pattern]) => pattern.test(query));
+}
+
 export function isRestricted(text: string) {
-  return (
-    !!requestTerms(text.toLowerCase()) ||
-    policies.some(([pattern]) => pattern.test(text.toLowerCase()))
-  );
+  const query = text.toLowerCase();
+  return !!requestTerms(query) || !!policyFor(query);
 }
 const topics: [RegExp, Topic][] = [
   [/\bdark\b|\blight mode|theme|थीम|डार्क|लाइट मोड/, 'theme'],
@@ -46,16 +50,34 @@ const topics: [RegExp, Topic][] = [
   [/san\s?3d|3d print|shopping bag|थ्रीडी/, 'san3d'],
   [/fit\s?snap|food (journal|log)|nutrition|meal|फिटस्नैप|पोषण/, 'fitsnap'],
   [
-    /halima|client (project|website|work)|client.s (project|website)|coaching|हलीमा|क्लाइंट प्रोजेक्ट/,
+    /halima|client (project|website|site|work)|client.s (project|website)|coaching|हलीमा|क्लाइंट प्रोजेक्ट/,
     'halima',
   ],
   [/sanskar studio|static site|generator|स्टूडियो/, 'studio'],
   [/quantum|research|qubit|qiskit|medical imag|शोध|रिसर्च|क्वांटम/, 'research'],
-  [/pixie\s?plot|storytelling|कहानियों वाले|intern (at|role)|पिक्सी|इंटर्न में/, 'pixie'],
+  [/available|availability|open to|looking for|seeking|hire|उपलब्ध|हायर/, 'hire'],
+  [
+    /(?:pixie\s?plot|\bintern\b|internship|interning|इंटर्न).*(?:freelanc|फ़?्रीलांस)|(?:freelanc|फ़?्रीलांस).*(?:pixie\s?plot|\bintern\b|internship|interning|इंटर्न)/,
+    'experience',
+  ],
+  [/pixie\s?plot|storytelling|कहानियों वाले|पिक्सी/, 'pixie'],
   [/award|recognition|achiev|mriif|innovation|पुरस्कार|उपलब्धि|जीत|अवॉर्ड/, 'award'],
   [
-    /college|education|degree|university|(?<!case )study|(?<!case )studies|graduate|graduation|b\.?\s?tech|qualification|padh|बीटेक|kaunsa college|कहाँ पढ़|पढ़ाई|शिक्षा|कॉलेज|डिग्री/,
+    /college|education|degree|university|(?<!case )study|(?<!case )studies|graduat|b\.?\s?tech|qualification|padh|बीटेक|kaunsa college|कहाँ पढ़|पढ़ाई|शिक्षा|कॉलेज|डिग्री/,
     'education',
+  ],
+  [/\bintern(?:ship|ing)?\b|इंटर्न/, 'pixie'],
+  [
+    /where (?:does|is) (?:he|sanskar) (?:currently )?work|what is (?:he|sanskar) working on|current(?:ly)? (?:work|role|job|position|employ)|work(?:s|ing)? (?:anywhere|right now|now|currently|these days)/,
+    'experience',
+  ],
+  [
+    /what (?:does|is) (?:he|sanskar) do(?:ing)?(?: (?:now|currently|for work|for a living|these days))?[?.! ]*$/,
+    'experience',
+  ],
+  [
+    /kahan? (?:pe |par )?kaam|abhi (?:kya )?kaam|कहा[ँं] काम|अभी (?:क्या )?काम/,
+    'experience',
   ],
   [
     /location|where.*(based|from|live|stay|located)|hometown|patna|faridabad|kahan|kaha se|कहाँ|कहां|रहते|पटना|शहर/,
@@ -65,13 +87,14 @@ const topics: [RegExp, Topic][] = [
     /need a (new )?(web|site)|build (me |a |my |us )?(web|site)|website (chahi|banana|banwa|banani)|landing page|website brief|वेबसाइट (बन|चाहिए|के लिए क्या)|business site/,
     'website',
   ],
+  [/freelanc|फ़?्रीलांस/, 'freelance'],
   [/automation|crm|n8n|whats\s?app|webhook|ऑटोमेशन|व्हाट्सऐप/, 'automation'],
   [
-    /experience|how long has he worked|work history|my story|journey|freelanc|career so far|अनुभव|सफर|सफ़र|फ्रीलांस|तजुर्बा/,
+    /experience|how long has he worked|work history|my story|journey|career so far|अनुभव|सफर|सफ़र|तजुर्बा/,
     'experience',
   ],
   [
-    /available|availability|hire|why (?:choose|pick|work with)|उपलब्ध|internship|opportunit|career|goals|jobs?|recruit|open to|full.time|join|kaam kar|हायर|नौकरी|काम करना|काम के लिए/,
+    /why (?:choose|pick|work with)|opportunit|career|goals|jobs?|recruit|full.time|join|kaam kar|नौकरी|काम करना|काम के लिए/,
     'hire',
   ],
   [/languages?|\btools?\b|dev(elopment)? tools|programming|भाषा|टूल/, 'tools'],
@@ -95,7 +118,7 @@ const topics: [RegExp, Topic][] = [
 ];
 const labels = {
   en: [
-    'Show me his best projects',
+    'Show me his projects',
     'Tell me about his experience',
     'What are his technical skills?',
     'Explain his quantum research',
@@ -103,8 +126,8 @@ const labels = {
     'What were the results?',
     'What is his education?',
     'Download his résumé',
-    'What did he do at PixiePlot?',
-    'Show me his client projects',
+    'What does he do at PixiePlot?',
+    'Which project was for a real client?',
     'What does he automate?',
   ],
   hi: [
@@ -116,7 +139,7 @@ const labels = {
     'नतीजे क्या थे?',
     'उनकी शिक्षा क्या है?',
     'रेज़्यूमे डाउनलोड करें',
-    'PixiePlot में क्या काम किया?',
+    'वे PixiePlot में क्या काम करते हैं?',
     'क्लाइंट प्रोजेक्ट दिखाएँ',
     'ऑटोमेशन के बारे में बताएँ',
   ],
@@ -129,7 +152,7 @@ const labels = {
     'Results kya the?',
     'Padhai ke baare mein batao',
     'Resume download karo',
-    'PixiePlot mein kya kiya?',
+    'PixiePlot mein woh kya karte hain?',
     'Client projects dikhao',
     'Automation samjhao',
   ],
@@ -168,7 +191,7 @@ export function guide(questions: string[], role: Role | null) {
     const text = raw.toLowerCase();
     lang = language(text, lang);
     const prior: Topic = topic;
-    const policy = policies.find(([pattern]) => pattern.test(text));
+    const policy = policyFor(text);
     const named = topics.find(([pattern]) => pattern.test(text))?.[1];
     // A short follow-up usually refers to the last subject, even when the
     // visitor changes languages or uses a term shared by two projects.
@@ -311,6 +334,10 @@ export function guide(questions: string[], role: Role | null) {
     case 'experience':
       set(['story', 'resume'], 8, 9);
       break;
+    case 'freelance':
+      local.projects = [1];
+      set(['hire', 'story'], 9, 10);
+      break;
     case 'pixie':
       set(['story', 'resume'], 2, 9);
       break;
@@ -403,6 +430,14 @@ export function guide(questions: string[], role: Role | null) {
             name + ' ki case study aur public GitHub repository ke links neeche hain.',
           );
       local.actions = [];
+      exact = true;
+    } else if (topic === 'halima' && /automat|crm|n8n|ऑटोमे|अपने आप/.test(q)) {
+      answer = localize(
+        lang,
+        'Halima Fitness Club’s site prepared a WhatsApp enquiry for visitors to review and send themselves. Sanskar’s separate CRM and WhatsApp automation prototype still needs provider approval and live testing.',
+        'Halima Fitness Club की साइट WhatsApp पर पूछताछ का ड्राफ़्ट बनाती थी। उसे देखकर भेजने का फ़ैसला यूज़र करते थे। संस्कार के अलग CRM और WhatsApp ऑटोमेशन प्रोटोटाइप के लिए प्रदाता की मंज़ूरी और लाइव परीक्षण बाकी हैं।',
+        'Halima Fitness Club ki site WhatsApp enquiry ka draft banati thi. Visitors use review karke khud bhejte the. Sanskar ke alag CRM aur WhatsApp automation prototype ki provider approval aur live testing abhi pending hain.',
+      );
       exact = true;
     } else if (clientWork && topic !== 'halima' && namedProject(q)) {
       answer = localize(

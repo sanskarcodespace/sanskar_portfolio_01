@@ -3,7 +3,7 @@ import { projects } from './projects';
 export const phrases = ['Full-stack apps', 'Client websites', 'AI workflows'] as const;
 export const profile = {
   name: 'Sanskar Sharma',
-  role: 'Full-stack Developer',
+  role: 'Full-stack Web Developer',
   github: 'https://github.com/sanskarcodespace',
   linkedin: 'https://www.linkedin.com/in/sanskarsharma/',
   email: 'mailto:sanskarsharma0310@gmail.com',

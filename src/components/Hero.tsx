@@ -14,7 +14,7 @@ export function Hero() {
           <div>
             <h1>
               <span className="hello" data-arrive>
-                Hi, I'm Sanskar.
+                Hi, I’m Sanskar.
               </span>
               <span className="muted" data-arrive>
                 I build
@@ -25,7 +25,7 @@ export function Hero() {
           </div>
           <div className="actions flex items-center" data-arrive>
             <HireButton className="pill primary">
-              Hire me
+              Hire Me
               <span className="disc">
                 <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
                   <path
@@ -39,7 +39,7 @@ export function Hero() {
               </span>
             </HireButton>
             <a className="pill secondary" href="#work">
-              See my work
+              See My Work
             </a>
             <a className="download" download href={profile.resume}>
               Download Resume
@@ -51,7 +51,7 @@ export function Hero() {
         </figure>
       </div>
       <div className="frame status flex items-center justify-between" data-arrive>
-        <span>Available for opportunities</span>
+        <span>Open to roles and freelance work</span>
         <span>{profile.city}</span>
         <a href="#work">
           Scroll to explore <span aria-hidden="true">↓</span>

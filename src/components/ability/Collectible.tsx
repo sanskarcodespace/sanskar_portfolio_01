@@ -7,8 +7,8 @@ import './collectible.css';
 
 const skills = [
   ['Full-stack development', 'FitSnap'],
-  ['Client websites', 'Halima Fitness'],
-  ['Automation', 'n8n & Webhooks'],
+  ['Client websites', 'Halima Fitness Club'],
+  ['Automation', 'n8n & webhooks'],
   ['Database', 'PostgreSQL'],
 ];
 
@@ -46,7 +46,7 @@ const Front = memo(function Front() {
         <img {...portrait} alt="Sanskar Sharma in a charcoal suit and tie" />
         <span className="card-rays" aria-hidden="true" />
       </div>
-      <p className="card-role parchment">Full-stack Developer</p>
+      <p className="card-role parchment">{profile.role}</p>
       <dl className="card-skills parchment">
         {skills.map(([skill, proof]) => (
           <div key={skill}>
@@ -83,8 +83,8 @@ const Reverse = memo(function Reverse({ projects }: { projects: () => void }) {
       </div>
       <h2>Sanskar Sharma</h2>
       <p className="card-bio">
-        I built FitSnap’s photo-based food journal and a WhatsApp enquiry form for Halima Fitness
-        Club. I also prototype CRM workflows.
+        As a PixiePlot intern, I build dashboards and APIs. My freelance work includes client
+        websites and CRM automation prototypes.
       </p>
       <h3>Technical toolkit</h3>
       <p className="card-kit">

@@ -108,9 +108,9 @@ export function siteReply(index: number, lang: Language) {
 export function clientReply(lang: Language) {
   return localize(
     lang,
-    'Halima Fitness Club was a freelance client project. Visitors can compare ten coaching programmes and prepare a WhatsApp enquiry with their goals and preferred time.',
-    'संस्कार ने Halima Fitness Club एक फ़्रीलांस क्लाइंट के लिए बनाया था। लोग दस कोचिंग प्रोग्राम की तुलना करके WhatsApp पर अपने लक्ष्य और पसंदीदा समय के साथ पूछताछ कर सकते हैं।',
-    'Halima Fitness Club ek real freelance client ke liye banaya gaya tha. Visitors das coaching programmes compare karke apne goals aur preferred time ke saath WhatsApp enquiry bhej sakte hain.',
+    'Sanskar built and deployed the Halima Fitness Club website for a freelance client. Visitors could compare ten coaching programmes and review a WhatsApp enquiry before sending it.',
+    'संस्कार ने Halima Fitness Club की वेबसाइट एक फ़्रीलांस क्लाइंट के लिए बनाई थी। लोग दस कोचिंग प्रोग्राम की तुलना करके WhatsApp पर अपने लक्ष्य और पसंदीदा समय के साथ पूछताछ कर सकते हैं।',
+    'Sanskar ne Halima Fitness Club ki website ek freelance client ke liye banayi thi. Visitors das coaching programmes compare karke apne goals aur preferred time ke saath WhatsApp enquiry bhej sakte hain.',
   );
 }
 

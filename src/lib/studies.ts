@@ -28,7 +28,7 @@ export const studies: Record<Project['slug'], Study> = {
     role: 'Full-stack developer',
     category: 'Featured project',
     headline: 'From a photo to a food log',
-    intro: 'I built a shared food journal so clients can log meals and coaches can review them.',
+    intro: 'I built FitSnap so clients could start a food log with a photo and check each entry before sharing it with a coach.',
     problem:
       'A photo of rice doesn’t tell a coach how much someone ate or whether they weighed it before or after cooking.',
     solution:
@@ -114,7 +114,7 @@ export const studies: Record<Project['slug'], Study> = {
     category: 'Client delivery',
     headline: 'Choosing a coaching programme',
     intro:
-      'I built a website for Halima Fitness Club where visitors can find a coaching programme and request a consultation on WhatsApp.',
+      'I built Halima Fitness Club’s website to help visitors compare ten coaching programmes and contact the coach on WhatsApp.',
     problem:
       'Someone looking for evening classes may know their schedule before they know which programme to choose.',
     solution:
@@ -136,11 +136,11 @@ export const studies: Record<Project['slug'], Study> = {
       ],
       [
         'Search and hosting',
-        'I configured page titles, canonical URLs and a sitemap for halimafitness.in. A Vercel rewrite handles direct programme links while preserving the paths to images, scripts, robots.txt and the sitemap.',
+        'I set up the domain, page titles, canonical URLs, sitemap and Google Search Console. A Vercel rewrite handles direct programme links while preserving the paths to images, scripts, robots.txt and the sitemap.',
       ],
     ],
     outcome:
-      'I delivered ten programme pages and a consultation form. Visitors can start a conversation with the coach without retyping their details.',
+      'I deployed the site on Vercel. Visitors could review their enquiry in WhatsApp and send it without retyping their goals or preferred time.',
     cover: {
       file: 'halima',
       label: 'Homepage',
@@ -168,7 +168,7 @@ export const studies: Record<Project['slug'], Study> = {
     category: 'Business website',
     headline: 'Eleven pages from one build',
     intro:
-      'I wrote a Python generator for my studio website so I could update a service once and reuse it across the site.',
+      'I wrote a Python generator for Sanskar Studio so I could edit a service description once and update every page that used it.',
     problem:
       'Visitors might look for restaurant marketing or go straight to web design. Both routes need consistent service details.',
     solution:
@@ -178,11 +178,11 @@ export const studies: Record<Project['slug'], Study> = {
     details: [
       [
         'Content and templates',
-        'I keep services, sectors and frequently asked questions in content.py. In build.py, small functions render navigation, headings, forms and page sections. A loop assembles each service page and another builds the industry pages.',
+        'I stored services, industries and frequently asked questions in content.py. In build.py, small functions render navigation, headings, forms and page sections. A loop assembles each service page and another builds the industry pages.',
       ],
       [
         'Keeping links in sync',
-        'Each industry entry names related services. The build script uses their slugs to create links, and generates section anchors from the same headings visitors see in the menu.',
+        'Each industry entry names related services. The build script uses their slugs to create links and generates section anchors from the same headings visitors see in the menu.',
       ],
       [
         'Static pages and enquiries',
@@ -190,7 +190,7 @@ export const studies: Record<Project['slug'], Study> = {
       ],
     ],
     outcome:
-      'One build generates eleven pages. Four cover services and four cover industries. The home, about and contact pages complete the site. The files run on static hosting without a Python server.',
+      'The build produces four service pages, four industry pages and the home, about and contact pages. All eleven run on static hosting without a Python server.',
     cover: {
       file: 'studio',
       label: 'Homepage',

@@ -231,8 +231,8 @@ export function Story() {
       </div>
       <div className="frame story-note">
         <p>
-          Patna, Bihar, is home. I’m studying in Faridabad, Haryana, alongside my PixiePlot
-          internship and freelance work.
+          I’m from Patna, Bihar. I study in Faridabad, Haryana, while interning at PixiePlot
+          and working with freelance clients.
         </p>
         <a href={profile.linkedin} target="_blank" rel="noreferrer">
           LinkedIn <span aria-hidden="true">↗</span>

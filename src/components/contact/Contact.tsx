@@ -48,8 +48,8 @@ export function Contact({ catalogue, journal }: { catalogue?: boolean; journal?:
               Have something in mind?<span>Let’s build it together.</span>
             </h2>
             <p className="contact-copy">
-              I’m open to internships, full-time roles and freelance projects. Tell me about your
-              team, the role or what you’d like to build.
+              Hiring for an internship or full-time role? Tell me about your team. For freelance work,
+              describe your website or the task you’d like to automate.
             </p>
             <div className="contact-actions">
               <HireButton className="pill primary">
@@ -105,7 +105,7 @@ export function Contact({ catalogue, journal }: { catalogue?: boolean; journal?:
             </nav>
             <div className="footer-status">
               <h3>Status</h3>
-              <p>Available for opportunities</p>
+              <p>Open to roles and freelance work</p>
               <p>{profile.city}</p>
               <time dateTime={now?.toISOString()}>
                 Local time {now ? timeFormat.format(now).replace(/\s/g, '').toLowerCase() : '—'}
@@ -116,7 +116,7 @@ export function Contact({ catalogue, journal }: { catalogue?: boolean; journal?:
           <div className="footer-end">
             <p>
               © {now && yearFormat.format(now)} {profile.name}.{' '}
-              <span>Designed and built by {profile.name}.</span>
+              <span>Designed and built with Next.js.</span>
             </p>
             <a href={catalogue ? "#main" : "#home"}>
               Back to Top <span aria-hidden="true">↑</span>

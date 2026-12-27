@@ -124,7 +124,12 @@ export default async function ProjectPage({ params }: Props) {
           <h2 className="study-label">Outcome</h2>
           <p>{study.outcome}</p>
           <HireButton project className="pill secondary project-enquiry">
-            Discuss a similar project <span aria-hidden="true">↗</span>
+            {slug === 'fitsnap'
+              ? 'Discuss your web app'
+              : slug === 'halima-fitness-club'
+                ? 'Plan your coaching site'
+                : 'Discuss your business site'}{' '}
+            <span aria-hidden="true">↗</span>
           </HireButton>
         </section>
         <Link className="next-project" href={'/projects/' + next.slug} scroll={false}>

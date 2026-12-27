@@ -183,7 +183,7 @@ export function Enquiry({
           {review
             ? 'Press Send in your email app to finish. If it doesn’t open, copy the message and email me directly.'
             : index === 0
-              ? 'Answer a few questions, then review your draft.'
+              ? 'Answer a few questions to draft an email. You decide when to send it.'
               : 'You’ll review the draft before opening your email app.'}
         </p>
         <div className="enquiry-meter">

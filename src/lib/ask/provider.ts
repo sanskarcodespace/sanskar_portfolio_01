@@ -15,18 +15,23 @@ const notes: Partial<Record<Topic, string>> = {
   studio:
     'Python runs at build time. JavaScript checks the form and prepares a copyable email draft. Static hosting needs no Python server.',
   location: 'Patna is his hometown. No birthplace is documented. In Hindi use घर or गृह नगर.',
+  san3d: 'The demo uses React and TypeScript. If browser storage is blocked, the bag lasts only for the session. No live ordering is confirmed.',
   tools: 'No language proficiency ranking is documented.',
   website:
     'A brief can describe the audience, goals, pages, assets and integrations. Do not ask for personal details or access. Sanskar must review the scope before confirming any commitment.',
-  pixie: 'Sanskar also reports bugs and refines the interface.',
+  pixie: 'The internship is ongoing. Sanskar also reports bugs and refines the interface.',
   research: 'The image features are spatial and spectral.',
+  experience: 'The internship and independent freelance work are both ongoing. Only the internship has a confirmed start month.',
   automation:
     'This separate prototype updates CRM records with incoming enquiries and prepares drafts. Live testing is pending. Do not speculate on the workflow sequence, recipients, message delivery or data reads. No deployment, customers or link with the coaching website are verified.',
 };
 const focused: Partial<Record<Topic, Topic[]>> = {
+  experience: ['experience', 'pixie', 'freelance'],
+  freelance: ['freelance', 'halima', 'automation'],
   pixie: ['pixie'],
   website: ['website', 'halima'],
   tools: ['tools', 'skills'],
+  skills: ['skills', 'tools'],
   fitsnap: ['fitsnap'],
   halima: ['halima'],
   studio: ['studio'],

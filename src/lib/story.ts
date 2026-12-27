@@ -18,8 +18,8 @@ export const chapters: Chapter[] = [
     organisation: 'PixiePlot Private Limited',
     kind: 'current',
     points: [
-      'I work on an AI platform that creates personalised stories for children.',
-      'I build dashboard and sign-in screens and contribute to the REST APIs they use.',
+      'I work on an AI storytelling app for children.',
+      'I build sign-in screens, dashboards and the REST API features behind them.',
       'I test story and video generation, report bugs and refine the interface.',
     ],
   },
@@ -27,13 +27,13 @@ export const chapters: Chapter[] = [
     year: 2026,
     date: '2026 – Present',
     title: 'Freelance Web Developer & Automation Builder',
-    organisation: 'Independent client work and prototypes',
+    organisation: 'Independent',
     kind: 'current',
     project: 'halima-fitness-club',
     points: [
-      'I build responsive websites and handle domain setup, deployment and technical SEO.',
-      'For Halima Fitness Club, I connected a coaching programme directory to a WhatsApp enquiry form.',
-      'I also build prototypes for WhatsApp follow-ups and CRM automation.',
+      'I build client websites and handle hosting, domain setup and technical SEO.',
+      'I built and deployed Halima Fitness Club’s coaching site with a WhatsApp enquiry form.',
+      'I also prototype workflows that capture enquiries, draft WhatsApp follow-ups and update CRM records.',
     ],
   },
   {
@@ -43,18 +43,18 @@ export const chapters: Chapter[] = [
     organisation: 'Quantum-Based Medical Image Classification',
     points: [
       'I used Python and NumPy to extract spatial and spectral features from medical images.',
-      'I encoded the features in Qiskit circuits and ran them on IBM Quantum hardware.',
-      'I tested hybrid quantum-classical optimisation and compared classification performance.',
+      'I built a six-qubit classifier in Qiskit and ran it on IBM Quantum hardware.',
+      'On a small test set, the model classified 24 of 30 images correctly (80% accuracy, AUROC 0.8044).',
     ],
   },
   {
     year: 2026,
     date: 'March 2026',
-    title: 'First place',
+    title: 'First place at MRIIF',
     organisation: 'Innovation in Action — Incubation Success Dialogue',
     kind: 'award',
     points: [
-      'I won first place at MRIIF’s entrepreneurship event, where participants explored how to turn ideas into startups.',
+      'The entrepreneurship event focused on turning early ideas into startups.',
     ],
   },
   {
@@ -64,7 +64,7 @@ export const chapters: Chapter[] = [
     organisation: 'Computer Science and Engineering',
     points: [
       'I study at Manav Rachna International Institute of Research and Studies in Faridabad, India.',
-      'I apply what I learn about data structures, object-oriented programming and databases in my internship and freelance projects.',
+      'My coursework includes data structures, object-oriented programming and databases.',
     ],
   },
 ];
