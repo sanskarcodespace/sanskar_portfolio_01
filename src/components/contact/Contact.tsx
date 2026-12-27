@@ -1,20 +1,25 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { profile } from '@/lib/profile';
-import { projects } from '@/lib/projects';
+import { useSite, useProfile } from '@/lib/cms/context';
 import { HireButton } from './EnquiryProvider';
 import './contact.css';
 
-const timeFormat = new Intl.DateTimeFormat('en-IN', {
-  timeZone: profile.zone,
-  hour: 'numeric',
-  minute: '2-digit',
-  hour12: true,
-});
-const yearFormat = new Intl.DateTimeFormat('en-IN', { timeZone: profile.zone, year: 'numeric' });
-
 export function Contact({ catalogue, journal }: { catalogue?: boolean; journal?: boolean } = {}) {
+  const site = useSite(),
+    profile = useProfile(),
+    projects = site.projects,
+    nav = site.nav[0],
+    c = site.contact[0],
+    copy = site.headings[0];
+  const timeFormat = new Intl.DateTimeFormat('en-IN', {
+    timeZone: profile.zone,
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  });
+  const yearFormat = new Intl.DateTimeFormat('en-IN', { timeZone: profile.zone, year: 'numeric' });
+
   const home = catalogue ? '/' : '';
   const root = useRef<HTMLElement>(null);
   const [now, setNow] = useState<Date | null>(null);
@@ -39,73 +44,90 @@ export function Contact({ catalogue, journal }: { catalogue?: boolean; journal?:
     };
   }, []);
   return (
-    <footer className="contact" ref={root} id="contact" tabIndex={-1}>
+    <footer className="contact" data-layout={nav.layout} ref={root} id="contact" tabIndex={-1}>
       <div className="contact-paper">
         <div className="frame">
           <section aria-labelledby="contact-heading" className="contact-lead">
-            <p className="contact-status">Available for opportunities</p>
+            <p className="contact-status">{copy.status}</p>
             <h2 id="contact-heading">
-              Have something in mind?<span>Let’s build it together.</span>
+              {copy.contact}
+              <span>{copy.invite}</span>
             </h2>
-            <p className="contact-copy">
-              Hiring for an internship or full-time role? Tell me about your team. For freelance work,
-              describe your website or the task you’d like to automate.
-            </p>
+            <p className="contact-copy">{copy.message}</p>
             <div className="contact-actions">
-              <HireButton className="pill primary">
-                Hire Me{' '}
-                <span className="disc" aria-hidden="true">
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.4"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M2 8h11M9 4l4 4-4 4" />
-                  </svg>
-                </span>
-              </HireButton>
-              <a className="pill secondary" href={home + "#work"}>
-                See My Work
-              </a>
+              {site.forms.length > 0 && (
+                <HireButton className="pill primary">
+                  {profile.primary}{' '}
+                  <span className="disc" aria-hidden="true">
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.4"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <path d="M2 8h11M9 4l4 4-4 4" />
+                    </svg>
+                  </span>
+                </HireButton>
+              )}
+              {projects.length > 0 && (
+                <a className="pill secondary" href={home + '#work'}>
+                  {profile.secondary}
+                </a>
+              )}
             </div>
           </section>
           <div className="footer-columns">
             <nav aria-label="Work">
-              <h3>Work</h3>
+              <h3>{nav.work}</h3>
               {projects.map((item) => (
-                <a key={item.slug} href={home + '#door-' + item.slug}>
+                <a
+                  key={item.slug}
+                  href={item.featured === '1' ? home + '#door-' + item.slug : '/projects/' + item.slug}
+                >
                   {item.label}
                 </a>
               ))}
             </nav>
             <nav aria-label="Footer navigation">
-              <h3>Navigation</h3>
-              <a href={home + "#home"}>Home</a>
-              <a href={home + '#story'}>My Story</a>
-              {journal && <a href="/#articles">Articles</a>}
-              <a href="#contact">Contact</a>
-              <a href={profile.resume} download>
-                Download Resume
+              <h3>{nav.links}</h3>
+              <a href={home + '#home'}>{nav.home}</a>
+              {site.story.length > 0 && <a href={home + '#story'}>{nav.story}</a>}
+              {journal && <a href="/#articles">{nav.articles}</a>}
+              <a href="#contact">{nav.contact}</a>
+              <a href={profile.resume} download={profile.filename}>
+                {profile.download}
               </a>
             </nav>
             <nav aria-label="Connect">
-              <h3>Connect</h3>
-              <a href={profile.github} target="_blank" rel="noreferrer">
-                GitHub
-              </a>
-              <a href={profile.linkedin} target="_blank" rel="noreferrer">
-                LinkedIn
-              </a>
-              <a href={profile.email}>Email</a>
+              <h3>{nav.connect}</h3>
+              {profile.github && (
+                <a href={profile.github} target="_blank" rel="noreferrer">
+                  GitHub
+                </a>
+              )}
+              {profile.linkedin && (
+                <a href={profile.linkedin} target="_blank" rel="noreferrer">
+                  LinkedIn
+                </a>
+              )}
+              {profile.email && <a href={profile.email}>Email</a>}
+              {c.phone && <a href={'tel:' + c.phone}>{c.phone}</a>}
+              {c.whatsapp && <a href={'https://wa.me/' + c.whatsapp.replace(/\D/g, '')}>WhatsApp</a>}
+              {c.instagram && <a href={c.instagram}>Instagram</a>}
+              {site.socials.map((x) => (
+                <a href={x.url} key={x.id}>
+                  {x.name}
+                </a>
+              ))}
             </nav>
             <div className="footer-status">
               <h3>Status</h3>
-              <p>Open to roles and freelance work</p>
+              <p>{c.availability}</p>
               <p>{profile.city}</p>
               <time dateTime={now?.toISOString()}>
                 Local time {now ? timeFormat.format(now).replace(/\s/g, '').toLowerCase() : '—'}
@@ -115,10 +137,9 @@ export function Contact({ catalogue, journal }: { catalogue?: boolean; journal?:
           </div>
           <div className="footer-end">
             <p>
-              © {now && yearFormat.format(now)} {profile.name}.{' '}
-              <span>Designed and built with Next.js.</span>
+              © {now && yearFormat.format(now)} {profile.name}. <span>{nav.footer}</span>
             </p>
-            <a href={catalogue ? "#main" : "#home"}>
+            <a href={catalogue ? '#main' : '#home'}>
               Back to Top <span aria-hidden="true">↑</span>
             </a>
           </div>

@@ -1,26 +1,45 @@
 import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { siteFor } from './site';
-import { profile, personFor } from './profile';
-import { projects, type Project } from './projects';
+import { website } from './cms/server';
+import { media, identity, type Site, type Row } from './cms/model';
 import { studies } from './studies';
 
-const pathFor = (project?: Project) => (project ? '/projects/' + project.slug : '/');
-const cover = (project: Project) => '/studies/' + studies[project.slug].cover.file + '.webp';
-
-export async function pageMetadata(project?: Project): Promise<Metadata> {
-  const { origin, indexable } = siteFor((await headers()).get('host'));
-  const title = project ? project.name + ' · ' + profile.name : profile.name + ' | ' + profile.role;
-  const description = project
-    ? project.intro
-    : 'Sanskar Sharma is a full-stack web developer in Faridabad. He interns at PixiePlot and builds client websites and automation workflows as a freelancer.';
-  const url = origin + pathFor(project);
-  const image = project
-    ? { url: origin + cover(project), alt: studies[project.slug].cover.alt }
-    : { url: origin + '/sanskar-social.jpg', width: 1200, height: 630, alt: title };
+const pathFor = (project?: Row) => project?.canonical || (project ? '/projects/' + project.slug : '/');
+function cover(s: Site, p?: Row) {
+  const custom = media(
+    s,
+    p
+      ? p.social || p.thumbnail || s.slides.find((r) => r.id === p.id + '--cover')?.image || ''
+      : s.seo[0].social,
+  );
+  const source = p && Object.hasOwn(studies, p.id) ? studies[p.id as keyof typeof studies] : null;
+  return (
+    custom ||
+    (source
+      ? '/studies/' + source.cover.file + '.webp'
+      : media(s, s.theme[0].art) || '/sanskar-social.jpg')
+  );
+}
+export async function pageMetadata(project?: Row): Promise<Metadata> {
+  const site = await website(),
+    profile = identity(site),
+    seo = site.seo[0],
+    host = siteFor((await headers()).get('host'));
+  const origin = host.origin,
+    indexable = host.indexable && seo.index === '1';
+  const title =
+    project?.seoTitle ||
+    (project ? project.name + ' · ' + profile.name : seo.seoTitle || profile.name + ' | ' + profile.role);
+  const description = project ? project.description || project.summary : seo.description;
+  const url = origin + (project ? pathFor(project) : seo.canonical || '/');
+  const image = { url: origin + cover(site, project), alt: title };
+  const icon = media(site, site.theme[0].favicon);
   return {
     title,
     description,
+    authors: [{ name: seo.author || profile.name }],
+    icons: icon ? { icon, apple: icon } : undefined,
     verification:
       !project && /^[A-Za-z0-9_-]+$/.test(process.env.GOOGLE_SITE_VERIFICATION || '')
         ? { google: process.env.GOOGLE_SITE_VERIFICATION }
@@ -30,35 +49,40 @@ export async function pageMetadata(project?: Project): Promise<Metadata> {
       ...(!project && { types: { 'application/rss+xml': origin + '/rss.xml' } }),
     },
     robots: { index: indexable, follow: indexable },
-    openGraph: {
-      title,
-      description,
-      type: 'website',
-      url,
-      siteName: profile.name,
-      images: [image],
-    },
+    openGraph: { title, description, type: 'website', url, siteName: profile.name, images: [image] },
     twitter: { card: 'summary_large_image', title, description, images: [image] },
   };
 }
-
-export async function PortfolioData({ project }: { project?: Project }) {
-  const request = await headers();
-  const { origin } = siteFor(request.get('host'));
-  const creator = origin + '/#sanskar';
-  const person = personFor(origin);
-  const works = (project ? [project] : projects).map((work) => ({
+export function person(site: Site, origin: string) {
+  const p = identity(site);
+  return {
+    '@type': 'Person',
+    '@id': origin + '/#sanskar',
+    name: p.name,
+    jobTitle: site.seo[0].jobTitle || p.role,
+    url: origin + '/',
+    image: origin + (media(site, p.photo) || '/hero-suit.webp'),
+    sameAs: [p.github, p.linkedin, site.contact[0].instagram, ...site.socials.map((x) => x.url)].filter(
+      (url) => url?.startsWith('https://'),
+    ),
+  };
+}
+export async function PortfolioData({ project }: { project?: Row }) {
+  const site = await website(),
+    request = await headers(),
+    { origin } = siteFor(request.get('host'));
+  const works = (project ? [project] : site.projects).map((p) => ({
     '@type': 'CreativeWork',
-    '@id': origin + pathFor(work) + '#work',
-    name: work.name,
-    description: work.intro,
-    creator: { '@id': creator },
-    url: origin + pathFor(work),
-    image: origin + cover(work),
-    keywords: work.stack,
-    sameAs: [work.github, ...('live' in work ? [work.live] : [])],
+    '@id': origin + pathFor(p) + '#work',
+    name: p.name,
+    description: p.description || p.summary,
+    creator: { '@id': origin + '/#sanskar' },
+    url: origin + pathFor(p),
+    image: origin + cover(site, p),
+    keywords: p.stack.split('\n'),
+    sameAs: [p.github, p.live].filter(Boolean),
   }));
-  const data = { '@context': 'https://schema.org', '@graph': [person, ...works] };
+  const data = { '@context': 'https://schema.org', '@graph': [person(site, origin), ...works] };
   return (
     <script
       type="application/ld+json"

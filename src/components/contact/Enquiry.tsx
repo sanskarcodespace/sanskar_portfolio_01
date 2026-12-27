@@ -2,8 +2,16 @@
 
 import { track } from '@/lib/analytics/events';
 import { useLayoutEffect, useRef, useState, type FormEvent } from 'react';
-import { first, flows, validate, makeDraft, type Category, type Answers } from '@/lib/enquiry';
-import { profile } from '@/lib/profile';
+import {
+  first as standard,
+  flows,
+  validate,
+  makeDraft,
+  type Category,
+  type Answers,
+} from '@/lib/enquiry';
+import { useProfile, useSite } from '@/lib/cms/context';
+import { lines } from '@/lib/cms/model';
 
 function Review({ draft, edit }: { draft: ReturnType<typeof makeDraft>; edit: () => void }) {
   const [notice, setNotice] = useState('');
@@ -29,7 +37,7 @@ function Review({ draft, edit }: { draft: ReturnType<typeof makeDraft>; edit: ()
       <div className="draft-address">
         <p className="draft-compact">Press Send in your email app to finish.</p>
         <p>
-          To <a href={profile.email}>{profile.email.slice(7)}</a>
+          To <a href={draft.href.split('?')[0]}>{draft.href.split('?')[0].slice(7)}</a>
         </p>
         <p>
           Subject <strong>{draft.subject}</strong>
@@ -62,19 +70,34 @@ export function Enquiry({
   closing: boolean;
   close: () => void;
 }) {
+  const site = useSite(),
+    profile = useProfile();
+  const freelance = site.forms.find((r) => r.kind === 'Freelance project');
+  const first = { ...standard, options: site.forms.map((f) => f.name) };
   const page = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLFormElement>(null);
   const previousHeight = useRef(0);
-  const [category, setCategory] = useState<Category | null>(project ? 'Freelance project' : null);
-  const [index, setIndex] = useState(project ? 1 : 0);
+  const [category, setCategory] = useState<string | null>(project && freelance ? freelance.name : null);
+  const [index, setIndex] = useState(project && freelance ? 1 : 0);
   const [backwards, setBackwards] = useState(false);
   const [answers, setAnswers] = useState<Answers>({});
   const [services, setServices] = useState<string[]>([]);
   const [errors, setErrors] = useState<Answers>({});
-  const flow = category ? flows[category] : null;
+  const custom = site.forms.find((f) => f.name === category);
+  const flow = custom ? flows[custom.kind as Category] : null;
   const last = flow ? flow.choices.length + 1 : 1;
-  const choice = index === 0 ? first : flow?.choices[index - 1];
-  const review = index > last && category ? makeDraft(category, answers, services) : null;
+  const step = index === 0 ? first : flow?.choices[index - 1];
+  const q = site.questions.find((q) => q.id === step?.id);
+  const choice = q && step ? { ...step, question: q.title, options: lines(q.options) } : step;
+  const review =
+    index > last && custom
+      ? makeDraft(custom.kind as Category, answers, services, {
+          subject: custom.subject,
+          intro: custom.intro,
+          name: profile.name.split(' ')[0],
+          recipient: custom.recipient ? 'mailto:' + custom.recipient : profile.email,
+        })
+      : null;
   const question = review ? 'Review your enquiry' : (choice?.question ?? flow?.title);
   const selected = index === 0 ? category : choice ? answers[choice.id] : null;
   const total = last + 1;

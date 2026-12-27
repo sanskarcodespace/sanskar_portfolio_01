@@ -1,4 +1,5 @@
 'use client';
+import {useSite} from '@/lib/cms/context'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { type Article } from '@/lib/journal/articles';
@@ -90,6 +91,7 @@ function Catalogue({articles,select,title,intro,categoryNames}:{categoryNames?:s
 }
 
 export function Journal({articles,catalogue=false,title,intro,categoryNames}:{categoryNames?:string[];title?:string;intro?:string;articles:Article[];catalogue?:boolean}){
+ const headings=useSite().headings[0]
   const surface=useRef<HTMLElement>(null);
   const [selection,setSelection]=useState<Selection|null>(null);
   const [closing,setClosing]=useState(false);
@@ -210,9 +212,9 @@ export function Journal({articles,catalogue=false,title,intro,categoryNames}:{ca
         <div className="journal-intro">
           <div>
             <p className="journal-label">04 &nbsp; / &nbsp; Articles</p>
-            <h2><span>Things I write.</span></h2>
+            <h2><span>{headings.journal}</span></h2>
           </div>
-          <p>I write about decisions behind my web apps, automation prototypes and quantum computing experiments.</p>
+          <p>{headings.summary}</p>
         </div>
         <Rack articles={articles.length>3?[...articles].sort((a,b)=>Number(b.featured)-Number(a.featured)||Number(b.volume)-Number(a.volume)).slice(0,3):articles} select={select} />
         <div className="journal-end">

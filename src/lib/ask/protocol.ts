@@ -71,7 +71,7 @@ export function isPlan(value: unknown): value is Plan {
     plan.actions.every((a) => actions.includes(a)) &&
     Array.isArray(plan.projects) &&
     plan.projects.length <= 3 &&
-    plan.projects.every((n) => [0, 1, 2].includes(n)) &&
+    plan.projects.every((n) => Number.isSafeInteger(n) && n >= 0 && n < 240) &&
     Array.isArray(plan.suggestions) &&
     plan.suggestions.length <= 4 &&
     plan.suggestions.every((s) => typeof s === 'string' && s.length <= 120 && !sensitive(s))

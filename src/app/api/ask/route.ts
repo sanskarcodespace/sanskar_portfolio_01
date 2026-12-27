@@ -1,7 +1,8 @@
 import { allowModel, allowRequest, providerEnabled } from '@/lib/ask/access';
 import { articleIntent, articleReply, unavailable } from '@/lib/ask/articles';
 import { stillPublic } from '@/lib/ask/editions';
-import { guide } from '@/lib/ask/guide';
+import { release } from '@/lib/cms/server';
+import { portfolioGuide } from '@/lib/cms/assistant';
 import { groq } from '@/lib/ask/provider';
 import {
   clean,
@@ -107,7 +108,8 @@ async function read(request: Request) {
 export async function POST(request: Request) {
   const { headers: h } = request;
   const origin = h.get('origin');
-  if (!origin || (h.get('sec-fetch-site') && h.get('sec-fetch-site') !== 'same-origin')) return reject(403);
+  if (!origin || (h.get('sec-fetch-site') && h.get('sec-fetch-site') !== 'same-origin'))
+    return reject(403);
   try {
     const site = new URL(origin);
     if (site.host !== h.get('host') || !['http:', 'https:'].includes(site.protocol)) return reject(403);
@@ -117,18 +119,40 @@ export async function POST(request: Request) {
   if (h.get('content-type')?.split(';')[0].trim() !== 'application/json') return reject(415);
   if (Number(h.get('content-length')) > 8192) return reject(413);
   if (!allowRequest(request)) return reject(429);
-  const input = await read(request).catch((e) => (e instanceof RangeError ? ('oversize' as const) : null));
+  const input = await read(request).catch((e) =>
+    e instanceof RangeError ? ('oversize' as const) : null,
+  );
   if (input === 'oversize') return reject(413);
   if (!input) return reject(400);
   const { questions, role } = input;
-  const portfolio = guide(questions, role);
+  const releaseData = await release().catch(() => null);
+  if (!releaseData) return reject(503);
+  const { site } = releaseData;
+  const ai = site.ai[0];
+  if (ai.enabled !== '1') return reject(404);
+  const allowAI = ai.model === '1' && providerEnabled();
+  const portfolio = portfolioGuide(site, questions, role);
   const { topic } = portfolio;
-  const journal = await articleReply(
-    input,
-    portfolio.local.lang,
-    topic === 'unknown' && !portfolio.fixed,
-  ).catch(() => (articleIntent(questions.at(-1)!, input) ? unavailable(portfolio.local.lang) : null));
+  const journal =
+    ai.articles !== '1'
+      ? articleIntent(questions.at(-1)!, input)
+        ? unavailable(portfolio.local.lang)
+        : null
+      : await articleReply(input, portfolio.local.lang, topic === 'unknown' && !portfolio.fixed).catch(
+          () => (articleIntent(questions.at(-1)!, input) ? unavailable(portfolio.local.lang) : null),
+        );
   const { local, answer } = journal || portfolio;
+  if (journal)
+    local.projects =
+      ai.projects === '1'
+        ? local.projects
+            .map((n) =>
+              site.projects.findIndex(
+                (p) => p.id === ['fitsnap', 'halima-fitness-club', 'sanskar-studio'][n],
+              ),
+            )
+            .filter((n) => n >= 0)
+        : [];
   const fixed = journal ? !journal.evidence : portfolio.fixed;
   const ids = local.sources?.map((s) => s.edition) || [];
   const cancelled = new AbortController();
@@ -152,15 +176,24 @@ export async function POST(request: Request) {
       let mode: Mode = 'guide';
       try {
         let generated = '';
-        if (journal?.cached && !input.localOnly && providerEnabled()) {
+        if (journal?.cached && !input.localOnly && allowAI) {
           mode = 'cached';
           generated = journal.cached;
-        } else if (!input.localOnly && providerEnabled() && !fixed) {
+        } else if (!input.localOnly && allowAI && !fixed) {
           const timer = AbortSignal.any([signal, AbortSignal.timeout(14500)]);
           try {
-            if (await allowModel(timer)) {
+            if (await allowModel(timer, Number(ai.limit || 0))) {
               let started = false;
-              for await (const sentence of groq(questions, role, local, topic, timer, journal?.evidence)) {
+              for await (const sentence of groq(
+                questions,
+                role,
+                local,
+                topic,
+                timer,
+                journal?.evidence,
+                'reference' in portfolio ? portfolio.reference : undefined,
+                ai.tone,
+              )) {
                 if (journal) {
                   generated += (generated ? ' ' : '') + sentence;
                   continue;

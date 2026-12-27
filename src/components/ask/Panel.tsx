@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
-import { projects } from '@/lib/projects';
-import { profile } from '@/lib/profile';
+import { useSite, useProfile } from '@/lib/cms/context';
+import { lines, media } from '@/lib/cms/model';
 import { limit, roles, type Action, type Role, type Turn } from '@/lib/ask/protocol';
 import { useChat } from './useChat';
 import './panel.css';
@@ -49,7 +49,7 @@ const starters = [
 ];
 const modes: Record<Role, { name: string; questions: string[] }> = {
   recruiter: {
-    name: "I’m a recruiter",
+    name: 'I’m a recruiter',
     questions: [
       starters[3],
       'Where does he study?',
@@ -70,7 +70,7 @@ const modes: Record<Role, { name: string; questions: string[] }> = {
     ],
   },
   explorer: {
-    name: "I’m just exploring",
+    name: 'I’m just exploring',
     questions: [
       starters[0],
       starters[1],
@@ -96,14 +96,6 @@ const actionLabels: Record<Action, string> = {
   san3d: 'San3D on GitHub',
   automation: 'View prototype',
 };
-const destinations = {
-  resume: profile.resume,
-  email: profile.email,
-  github: profile.github,
-  linkedin: profile.linkedin,
-  san3d: profile.github + '/San3D',
-  automation: profile.github + '/whatsapp-automation',
-};
 type Exit = 'close' | 'minimize' | 'hire' | 'ability' | 'work' | 'story' | 'contact';
 type Props = {
   article?: string;
@@ -114,16 +106,23 @@ type Props = {
 };
 
 function Preview({ index, single }: { index: number; single: boolean }) {
-  const project = projects[index];
+  const site = useSite(),
+    project = site.projects[index];
   if (!project) return null;
-  const image = '/studies/' + ['journal', 'halima', 'studio'][index] + '-small.webp';
+  const stem = ['journal', 'halima', 'studio'][
+    ['fitsnap', 'halima-fitness-club', 'sanskar-studio'].indexOf(project.id)
+  ];
+  const image =
+    media(site, project.thumbnail) || (stem ? '/studies/' + stem + '-small.webp' : '/icon.svg');
   const links = (
     <nav aria-label={project.name + ' links'}>
       <a href={'/projects/' + project.slug}>Case study</a>
-      <a href={project.github} target="_blank" rel="noreferrer">
-        GitHub ↗
-      </a>
-      {'live' in project && (
+      {project.github && (
+        <a href={project.github} target="_blank" rel="noreferrer">
+          GitHub ↗
+        </a>
+      )}
+      {project.live && (
         <a href={project.live} target="_blank" rel="noreferrer">
           Live demo ↗
         </a>
@@ -142,8 +141,8 @@ function Preview({ index, single }: { index: number; single: boolean }) {
           <Icon name="more" />
         </summary>
         <div>
-          <p>{project.highlights.slice(0, 3).join(' · ')}</p>
-          <small>{project.stack.join(' · ')}</small>
+          <p>{lines(project.highlights).slice(0, 3).join(' · ')}</p>
+          <small>{lines(project.stack).join(' · ')}</small>
           {!single && links}
         </div>
       </details>
@@ -206,14 +205,37 @@ type Context = {
   chapters: { id: string; heading: string }[];
 };
 export function Panel({ live: configured, visible, leave, article, selection }: Props) {
+  const site = useSite(),
+    profile = useProfile(),
+    ai = site.ai[0];
+  const destinations = {
+    resume: profile.resume,
+    email: profile.email,
+    github: profile.github,
+    linkedin: profile.linkedin,
+    san3d: profile.github && profile.github + '/San3D',
+    automation: profile.github && profile.github + '/whatsapp-automation',
+  };
   const context: Context | null = article
     ? JSON.parse(
         document.querySelector<HTMLElement>('[data-article-guide]')?.dataset.articleGuide ?? 'null',
       )
     : null;
   const live = configured && !context?.draft;
-  const { chat, verified, busy, draft, setDraft, error, send, role, clear, forgetArticles, stop, follow } =
-    useChat(context?.slug, !!context?.draft);
+  const {
+    chat,
+    verified,
+    busy,
+    draft,
+    setDraft,
+    error,
+    send,
+    role,
+    clear,
+    forgetArticles,
+    stop,
+    follow,
+  } = useChat(context?.slug, !!context?.draft);
   const [quote, setQuote] = useState<Props['selection']>();
   useEffect(() => {
     if (!selection) return;
@@ -251,7 +273,7 @@ export function Panel({ live: configured, visible, leave, article, selection }: 
         ]
     : chat.role
       ? modes[chat.role].questions
-      : starters;
+      : lines(ai.questions);
   function bottom() {
     const box = feed.current!;
     box.scrollTop = box.scrollHeight;
@@ -388,7 +410,13 @@ export function Panel({ live: configured, visible, leave, article, selection }: 
         onPointerCancel={swipe}
       >
         <div className="ask-photo">
-          <img src="/hero-suit-400.webp" alt="" width="400" height="516" draggable="false" />
+          <img
+            src={media(site, profile.photo) || '/hero-suit-400.webp'}
+            alt=""
+            width="400"
+            height="516"
+            draggable="false"
+          />
         </div>
         <div>
           <h2 id="ask-title">Ask Sanskar AI</h2>
@@ -396,7 +424,12 @@ export function Panel({ live: configured, visible, leave, article, selection }: 
             {activeAI ? 'AI-powered assistant' : 'Portfolio Guide'}
           </span>
         </div>
-        <button type="button" aria-label="Minimise chat" title="Minimise" onClick={() => exit('minimize')}>
+        <button
+          type="button"
+          aria-label="Minimise chat"
+          title="Minimise"
+          onClick={() => exit('minimize')}
+        >
           <Icon name="minimize" />
         </button>
         <button
@@ -445,7 +478,9 @@ export function Panel({ live: configured, visible, leave, article, selection }: 
         }}
       >
         <div className="ask-welcome">
-          <p>{activeAI ? "Hey, I'm Sanskar's AI assistant 👋" : 'Hey, I’m Sanskar’s portfolio guide 👋'}</p>
+          <p>
+            {activeAI ? "Hey, I'm Sanskar's AI assistant 👋" : 'Hey, I’m Sanskar’s portfolio guide 👋'}
+          </p>
           {context ? (
             <>
               <p>
@@ -458,7 +493,7 @@ export function Panel({ live: configured, visible, leave, article, selection }: 
             </>
           ) : (
             <>
-              <p>Ask about his internship at PixiePlot, freelance work, projects or research.</p>
+              <p>{ai.intro}</p>
               <p>What would you like to know?</p>
             </>
           )}
@@ -563,23 +598,31 @@ export function Panel({ live: configured, visible, leave, article, selection }: 
                     <Preview key={n} index={n} single={turn.projects.length === 1} />
                   ))}
                   <div className="ask-actions">
-                    {turn.actions.map((a) =>
-                      a in destinations ? (
-                        <a
-                          key={a}
-                          href={destinations[a as keyof typeof destinations]}
-                          download={a === 'resume' || undefined}
-                          target={a === 'resume' || a === 'email' ? undefined : '_blank'}
-                          rel="noreferrer"
-                        >
-                          {actionLabels[a]}
-                        </a>
-                      ) : (
-                        <button key={a} type="button" onClick={() => action(a)}>
-                          {actionLabels[a]}
-                        </button>
-                      ),
-                    )}
+                    {turn.actions
+                      .filter((a) =>
+                        a in destinations
+                          ? !!destinations[a as keyof typeof destinations]
+                          : (a !== 'hire' || site.forms.length > 0) &&
+                            (a !== 'work' || site.projects.length > 0) &&
+                            (a !== 'story' || site.story.length > 0),
+                      )
+                      .map((a) =>
+                        a in destinations ? (
+                          <a
+                            key={a}
+                            href={destinations[a as keyof typeof destinations]}
+                            download={a === 'resume' ? profile.filename : undefined}
+                            target={a === 'resume' || a === 'email' ? undefined : '_blank'}
+                            rel="noreferrer"
+                          >
+                            {actionLabels[a]}
+                          </a>
+                        ) : (
+                          <button key={a} type="button" onClick={() => action(a)}>
+                            {actionLabels[a]}
+                          </button>
+                        ),
+                      )}
                   </div>
                   {turn.answer && <Copy text={turn.answer} />}
                 </>

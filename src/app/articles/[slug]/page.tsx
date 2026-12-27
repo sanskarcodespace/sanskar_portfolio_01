@@ -3,8 +3,10 @@ import type { Metadata } from 'next';
 import { permanentRedirect, notFound } from 'next/navigation';
 import { headers } from 'next/headers';
 import { siteFor } from '@/lib/site';
-import { projects } from '@/lib/projects';
-import { profile } from '@/lib/profile';
+import { website } from '@/lib/cms/server';
+import { identity as cmsProfile } from '@/lib/cms/model';
+import { person } from '@/lib/metadata';
+
 import { articleGraph } from '@/lib/journal/graph';
 import { listArticles, getCopy, redirectFor, canonicalFor } from '@/lib/journal/source';
 import { adminOrigin } from '@/lib/portfolio-admin/server';
@@ -44,13 +46,14 @@ const issue = cache(async (slug: string) => {
     canonical,
     origin,
     image,
-    index: !draft && site.indexable,
+    index: !draft && site.indexable && (await website()).seo[0].index === '1',
     nonce: request.get('x-nonce') ?? undefined,
   };
 });
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { article: a, canonical, image, index } = await issue((await params).slug);
+  const profile = cmsProfile(await website());
   const share = {
     title: a.seo.ogTitle || a.seo.title,
     description: a.seo.ogDescription || a.seo.description,
@@ -73,7 +76,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: canonical,
       ...share,
       siteName: profile.name,
-      authors: a.author === profile.name ? [profile.linkedin] : undefined,
+      authors: a.author === profile.name && profile.linkedin ? [profile.linkedin] : undefined,
       tags: a.tags,
       section: a.category,
       publishedTime: a.publishedAt ?? undefined,
@@ -97,6 +100,9 @@ export default async function ArticlePage({ params }: Props) {
     nonce,
     image,
   } = await issue((await params).slug);
+  const site = await website(),
+    profile = cmsProfile(site),
+    fit = site.projects.find((p) => p.id === 'fitsnap');
   const identity = await journalIdentity();
   const index = articles.indexOf(a);
   const relevance = (other: typeof a) =>
@@ -109,7 +115,10 @@ export default async function ArticlePage({ params }: Props) {
     { id: 'introduction', heading: 'Introduction' },
     ...copy.chapters.map(({ id, heading }) => ({ id, heading })),
   ];
-  const schema = articleGraph(a, copy, canonical, origin, image);
+  const schema = articleGraph(a, copy, canonical, origin, image, {
+    author: person(site, origin),
+    works: site.projects,
+  });
   return (
     <>
       <script
@@ -166,7 +175,7 @@ export default async function ArticlePage({ params }: Props) {
                 {link.label} ↗
               </a>
             ))}
-            {a.id === 'fit' && <a href={projects[0].live}>Try FitSnap ↗</a>}
+            {a.id === 'fit' && fit?.live && <a href={fit.live}>Try FitSnap ↗</a>}
           </nav>
           <div className="writer">
             <Portrait photo={identity?.photo_id} />
@@ -178,8 +187,8 @@ export default async function ArticlePage({ params }: Props) {
                   'I build web applications and client websites. I also explore workflow automation and quantum computing.'}
               </p>
               <nav aria-label="About Sanskar">
-                <a href={profile.github}>GitHub ↗</a>
-                <a href={profile.linkedin}>LinkedIn ↗</a>
+                {profile.github && <a href={profile.github}>GitHub ↗</a>}
+                {profile.linkedin && <a href={profile.linkedin}>LinkedIn ↗</a>}
                 <a href="/#story">My Story ↗</a>
               </nav>
               <Signoff />

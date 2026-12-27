@@ -120,7 +120,15 @@ function observe(page: string) {
   function click(e: MouseEvent) {
     const a = e.target instanceof Element && e.target.closest('a[href]');
     if (!(a instanceof HTMLAnchorElement) || a.closest('[data-share]')) return;
-    if (a.origin === location.origin && a.pathname === '/Sanskar-Sharma-Resume.pdf') send({ kind: 'resume' });
+    if (
+      a.origin === location.origin &&
+      (a.pathname === '/api/resume' ||
+        a.pathname === '/Sanskar-Sharma-Resume.pdf' ||
+        (a.pathname.startsWith('/api/site-file/') &&
+          a.hasAttribute('download') &&
+          a.pathname.endsWith('.pdf')))
+    )
+      send({ kind: 'resume' });
     else if (/(^|\.)github\.com$/.test(a.hostname)) send({ kind: 'github' });
     else if (/(^|\.)linkedin\.com$/.test(a.hostname)) send({ kind: 'linkedin' });
   }
@@ -156,7 +164,15 @@ export function Analytics({ mode }: { mode: 'test' | 'live' }) {
     try {
       const saved = sessionStorage.getItem(choice);
       const test = mode === 'test' && new URLSearchParams(location.search).get('analytics') === 'test';
-      set(saved === 'yes' ? 'yes' : mode === 'test' && !test ? null : saved === 'no' && !test ? 'no' : 'ask');
+      set(
+        saved === 'yes'
+          ? 'yes'
+          : mode === 'test' && !test
+            ? null
+            : saved === 'no' && !test
+              ? 'no'
+              : 'ask',
+      );
     } catch {
       set(null);
     }
@@ -188,8 +204,8 @@ export function Analytics({ mode }: { mode: 'test' | 'live' }) {
     <aside className="ss-opt" aria-label="Optional analytics">
       <strong>{mode === 'test' ? 'Local analytics test' : 'Allow optional analytics?'}</strong>
       <p>
-        Count pages, active time and actions in this tab using a daily browser ID. No chat text, form entries
-        or IP addresses are saved. Stop anytime.
+        Count pages, active time and actions in this tab using a daily browser ID. No chat text, form
+        entries or IP addresses are saved. Stop anytime.
       </p>
       <div>
         <button onClick={() => change('no')}>Decline</button>

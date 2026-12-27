@@ -217,16 +217,19 @@ export function validate(field: Field, value: string) {
 }
 
 // Only the current branch contributes to the draft, even after a visitor changes direction.
-export function makeDraft(category: Category, answers: Answers, services: string[]) {
+export function makeDraft(
+  category: Category,
+  answers: Answers,
+  services: string[],
+  custom?: { recipient: string; subject: string; intro: string; name: string },
+) {
   const flow = flows[category];
-  const subject = subjects[category];
+  const subject = custom?.subject || subjects[category];
   const rows = flow.choices.map((choice) => [
     choice.label,
     choice.multiple ? services.join(', ') : answers[choice.id],
   ]);
-  const fields = flow.fields
-    .map((f) => [f.label, answers[f.id]?.trim()])
-    .filter(([, value]) => value);
+  const fields = flow.fields.map((f) => [f.label, answers[f.id]?.trim()]).filter(([, value]) => value);
   const intro =
     category === 'General enquiry'
       ? 'I have a question for you.'
@@ -237,14 +240,19 @@ export function makeDraft(category: Category, answers: Answers, services: string
           ' at ' +
           answers.company.trim() +
           '.';
-  const lines = (pairs: string[][]) =>
-    pairs.map(([label, value]) => label + ': ' + value).join('\n');
-  const body = ['Hi Sanskar,', intro, lines(rows), lines(fields), 'Best,\n' + answers.name.trim()]
+  const lines = (pairs: string[][]) => pairs.map(([label, value]) => label + ': ' + value).join('\n');
+  const body = [
+    'Hi ' + (custom?.name || 'Sanskar') + ',',
+    custom?.intro || intro,
+    lines(rows),
+    lines(fields),
+    'Best,\n' + answers.name.trim(),
+  ]
     .filter(Boolean)
     .join('\n\n')
     .toWellFormed();
   const href =
-    profile.email +
+    (custom?.recipient || profile.email) +
     '?subject=' +
     encodeURIComponent(subject) +
     '&body=' +

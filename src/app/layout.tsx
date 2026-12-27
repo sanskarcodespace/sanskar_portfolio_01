@@ -1,3 +1,5 @@
+import { website } from '@/lib/cms/server';
+import { SiteProvider } from '@/lib/cms/context';
 import { Analytics } from '@/components/Analytics';
 import { stream } from '@/lib/analytics/server';
 import { Launcher } from '@/components/ask/Launcher';
@@ -9,6 +11,7 @@ import localFont from 'next/font/local';
 import { PageBootstrap } from '@/components/PageBootstrap';
 import { EnquiryProvider } from '@/components/contact/EnquiryProvider';
 import './globals.css';
+import './managed.css';
 const onest = localFont({
   src: '../../node_modules/@fontsource-variable/onest/files/onest-latin-wght-normal.woff2',
   weight: '100 900',
@@ -18,11 +21,22 @@ const onest = localFont({
 });
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const nonce = (await headers()).get('x-nonce') ?? undefined;
-  const account=await owner();
+  const [account, site] = await Promise.all([owner(), website()]);
+  const theme = site.theme[0],
+    ai = site.ai[0];
   const analytics = !account && stream((await headers()).get('host'));
   return (
     <html
       lang="en"
+      data-palette={theme.preset}
+      data-motion={theme.motion}
+      data-initial-theme={theme.theme}
+      style={
+        {
+          '--site-accent': theme.accent || undefined,
+          '--site-night': theme.night || undefined,
+        } as React.CSSProperties
+      }
       data-scroll-behavior="smooth"
       className={onest.variable}
       suppressHydrationWarning
@@ -30,11 +44,13 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <body>
         <PageBootstrap nonce={nonce} />
         {analytics && <Analytics mode={analytics} />}
-        {account&&<PrivateSession expires={account.expires}/>}
-        <EnquiryProvider>
-          {children}
-          <Launcher live={providerEnabled()} />
-        </EnquiryProvider>
+        {account && <PrivateSession expires={account.expires} />}
+        <SiteProvider site={site}>
+          <EnquiryProvider>
+            {children}
+            {ai.enabled === '1' && <Launcher live={ai.model === '1' && providerEnabled()} />}
+          </EnquiryProvider>
+        </SiteProvider>
       </body>
     </html>
   );

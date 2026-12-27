@@ -30,7 +30,7 @@ let minute = -1,
   daily = -1,
   burst = 0,
   used = 0;
-export async function allowModel(signal: AbortSignal) {
+export async function allowModel(signal: AbortSignal, limit = 80) {
   const m = Math.floor(Date.now() / 60000),
     d = Math.floor(m / 1440);
   if (minute !== m) {
@@ -41,7 +41,7 @@ export async function allowModel(signal: AbortSignal) {
     daily = d;
     used = 0;
   }
-  if (burst >= 5 || used >= 80) return false;
+  if (burst >= 5 || used >= Math.min(limit, 80)) return false;
   burst++;
   used++;
   // Optional cross-instance budget. No prompt, client identifier or IP leaves here.
@@ -70,6 +70,6 @@ export async function allowModel(signal: AbortSignal) {
     counts.length === 4 &&
     counts.every((row) => Number.isInteger(row?.result) && row.result >= 1) &&
     counts[0].result <= 5 &&
-    counts[2].result <= 80
+    counts[2].result <= Math.min(limit, 80)
   );
 }

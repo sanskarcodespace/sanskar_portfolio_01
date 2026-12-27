@@ -1,17 +1,11 @@
 import { memo, type RefObject } from 'react';
 import { portrait } from './portrait';
 import { MotionControl } from '../MotionControl';
-import { profile } from '@/lib/profile';
 import { useRotation } from './useRotation';
 import './collectible.css';
 
-const skills = [
-  ['Full-stack development', 'FitSnap'],
-  ['Client websites', 'Halima Fitness Club'],
-  ['Automation', 'n8n & webhooks'],
-  ['Database', 'PostgreSQL'],
-];
-
+import { useProfile, useSite, usePhoto } from '@/lib/cms/context';
+import { media, lines } from '@/lib/cms/model';
 const Dust = memo(function Dust() {
   return (
     <div className="embers" aria-hidden="true">
@@ -39,34 +33,50 @@ const Dust = memo(function Dust() {
 });
 
 const Front = memo(function Front() {
+  const site = useSite(),
+    profile = useProfile(),
+    photo = usePhoto(true),
+    card = site.card[0];
+  const skills = site.skills.filter((s) => s.featured === '1').slice(0, 4);
   return (
     <>
-      <h2 className="card-name parchment">Sanskar Sharma</h2>
+      <h2 className="card-name parchment">{profile.name}</h2>
       <div className="card-portrait">
-        <img {...portrait} alt="Sanskar Sharma in a charcoal suit and tie" />
+        <img {...portrait} {...photo} alt={card.alt} />
         <span className="card-rays" aria-hidden="true" />
       </div>
       <p className="card-role parchment">{profile.role}</p>
       <dl className="card-skills parchment">
-        {skills.map(([skill, proof]) => (
-          <div key={skill}>
-            <dt>{skill}</dt>
-            <dd>{proof}</dd>
+        {skills.map((skill) => (
+          <div key={skill.id}>
+            <dt>
+              {skill.icon && (
+                <img
+                  src={media(site, skill.icon) + '?w=240'}
+                  width={12}
+                  height={12}
+                  alt=""
+                  style={{ display: 'inline' }}
+                />
+              )}{' '}
+              {skill.name}
+            </dt>
+            <dd>{skill.proof}</dd>
           </div>
         ))}
       </dl>
       <dl className="card-availability parchment">
         <div>
           <dt>Location</dt>
-          <dd>India</dd>
+          <dd>{card.location}</dd>
         </div>
         <div>
           <dt>Work mode</dt>
-          <dd>Remote</dd>
+          <dd>{card.mode}</dd>
         </div>
         <div>
           <dt>Availability</dt>
-          <dd>Open to opportunities</dd>
+          <dd>{card.availability}</dd>
         </div>
       </dl>
       <div aria-hidden="true" className="filigree" />
@@ -75,42 +85,54 @@ const Front = memo(function Front() {
 });
 
 const Reverse = memo(function Reverse({ projects }: { projects: () => void }) {
+  const site = useSite(),
+    profile = useProfile(),
+    card = site.card[0];
   return (
     <>
       <div className="seal" aria-hidden="true">
         <span>S</span>
         <span>S</span>
       </div>
-      <h2>Sanskar Sharma</h2>
-      <p className="card-bio">
-        As a PixiePlot intern, I build dashboards and APIs. My freelance work includes client
-        websites and CRM automation prototypes.
-      </p>
+      <h2>{profile.name}</h2>
+      <p className="card-bio">{card.bio}</p>
       <h3>Technical toolkit</h3>
       <p className="card-kit">
-        React · Next.js · TypeScript
-        <br />
-        PostgreSQL · n8n · Webhooks
+        {lines(card.toolkit).map((v, i) => (
+          <span style={{ display: 'block' }} key={i}>
+            {v}
+          </span>
+        ))}
       </p>
       <nav className="card-links" aria-label="Portfolio links">
-        <a href={profile.github} target="_blank" rel="noreferrer">
-          GitHub ↗
+        {(card.github || profile.github) && (
+          <a href={card.github || profile.github} target="_blank" rel="noreferrer">
+            GitHub ↗
+          </a>
+        )}
+        {(card.linkedin || profile.linkedin) && (
+          <a href={card.linkedin || profile.linkedin} target="_blank" rel="noreferrer">
+            LinkedIn ↗
+          </a>
+        )}
+        <a href={profile.resume} download={profile.filename}>
+          {profile.download}
         </a>
-        <a href={profile.linkedin} target="_blank" rel="noreferrer">
-          LinkedIn ↗
-        </a>
-        <a href={profile.resume} download>
-          Download Resume
-        </a>
-        <a
-          href="#work"
-          onClick={(e) => {
-            e.preventDefault();
-            projects();
-          }}
-        >
-          View Projects
-        </a>
+        {card.workLink ? (
+          <a href={card.workLink}>{card.workLabel}</a>
+        ) : (
+          site.projects.length > 0 && (
+            <a
+              href="#work"
+              onClick={(e) => {
+                e.preventDefault();
+                projects();
+              }}
+            >
+              {card.workLabel}
+            </a>
+          )
+        )}
       </nav>
     </>
   );

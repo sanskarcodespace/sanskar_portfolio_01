@@ -3,8 +3,18 @@ import { projects } from '@/lib/projects';
 import { inspectBody } from './seo';
 import type { Article } from './articles';
 import type { Manuscript } from './copy';
-export function articleGraph(a: Article, copy: Manuscript, canonical: string, origin: string, image: string) {
-  const author = a.author === profile.name ? personFor(origin) : { '@type': 'Person', name: a.author };
+export function articleGraph(
+  a: Article,
+  copy: Manuscript,
+  canonical: string,
+  origin: string,
+  image: string,
+  cms?: { author: { name: string }; works: Record<string, string>[] },
+) {
+  const author =
+    a.author === (cms?.author.name || profile.name)
+      ? cms?.author || personFor(origin)
+      : { '@type': 'Person', name: a.author };
   const paths = new Set<string>();
   const links = copy.rich ? inspectBody(copy.rich).links : new Set<string>();
   for (const link of a.links) links.add(link.href);
@@ -20,7 +30,7 @@ export function articleGraph(a: Article, copy: Manuscript, canonical: string, or
       continue;
     }
   }
-  const mentions = projects
+  const mentions = (cms?.works ?? projects)
     .filter((p) => paths.has('/projects/' + p.slug))
     .map((p) => ({
       '@type': 'CreativeWork',

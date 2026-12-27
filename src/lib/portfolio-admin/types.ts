@@ -67,7 +67,35 @@ export type AdminData = {
   settings: Settings;
   activity: EventRow[];
 };
-export type Screen = 'dashboard' | 'analytics' | 'seo' | 'automation' | 'articles' | 'drafts' | 'media' | 'categories' | 'settings';
+export const management = [
+  'homepage',
+  'about',
+  'projects',
+  'experience',
+  'skills',
+  'certificates',
+  'services',
+  'testimonials',
+  'contact',
+  'navigation',
+  'resume',
+  'appearance',
+  'knowledge',
+  'seo-settings',
+  'backup',
+  'history',
+] as const;
+export type Screen =
+  | (typeof management)[number]
+  | 'dashboard'
+  | 'analytics'
+  | 'seo'
+  | 'automation'
+  | 'articles'
+  | 'drafts'
+  | 'media'
+  | 'categories'
+  | 'settings';
 export function imagePath(asset?: Media) {
   return asset?.public_path || (asset ? '/api/admin/media/' + asset.id : '');
 }

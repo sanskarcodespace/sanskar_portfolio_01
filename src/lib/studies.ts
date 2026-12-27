@@ -1,6 +1,7 @@
 import type { Project } from './projects';
 
 export type Slide = {
+  src?: string;
   file: string;
   alt: string;
   label: string;
@@ -28,7 +29,8 @@ export const studies: Record<Project['slug'], Study> = {
     role: 'Full-stack developer',
     category: 'Featured project',
     headline: 'From a photo to a food log',
-    intro: 'I built FitSnap so clients could start a food log with a photo and check each entry before sharing it with a coach.',
+    intro:
+      'I built FitSnap so clients could start a food log with a photo and check each entry before sharing it with a coach.',
     problem:
       'A photo of rice doesn’t tell a coach how much someone ate or whether they weighed it before or after cooking.',
     solution:
@@ -158,8 +160,7 @@ export const studies: Record<Project['slug'], Study> = {
         file: 'programs',
         label: 'Programmes',
         alt: 'Programme directory with ten online coaching options',
-        caption:
-          'Start with a goal or browse all ten programmes. Each option opens a dedicated page.',
+        caption: 'Start with a goal or browse all ten programmes. Each option opens a dedicated page.',
       },
     ],
   },

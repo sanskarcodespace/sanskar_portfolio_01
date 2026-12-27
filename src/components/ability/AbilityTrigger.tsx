@@ -1,5 +1,6 @@
 'use client';
 
+import { useProfile } from '@/lib/cms/context';
 import { track } from '@/lib/analytics/events';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { ColourPortrait } from './ColourPortrait';
@@ -10,6 +11,7 @@ function prepareCard() {
 }
 
 export function AbilityTrigger() {
+  const profile = useProfile();
   const [Collectible, setCard] = useState<typeof import('./Collectible').default | null>(null);
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState(false);
@@ -61,9 +63,7 @@ export function AbilityTrigger() {
     // Only wait for the room fade, never for the infinite dust animations.
     const fade = room
       .getAnimations()
-      .find(
-        (animation) => 'animationName' in animation && animation.animationName === 'room-close',
-      );
+      .find((animation) => 'animationName' in animation && animation.animationName === 'room-close');
     function finish() {
       if (cancelled) return;
       room.close();
@@ -104,7 +104,7 @@ export function AbilityTrigger() {
       <dialog
         className="ability-room"
         ref={dialog}
-        aria-label="Sanskar Sharma’s ability card"
+        aria-label={profile.name + '’s ability card'}
         data-closing={closing}
         onCancel={(e) => {
           e.preventDefault();
@@ -118,7 +118,7 @@ export function AbilityTrigger() {
         }}
       >
         <div className="ability-heading">
-          <span>Sanskar Sharma</span>
+          <span>{profile.name}</span>
           <em>Ability card</em>
         </div>
         <button type="button" aria-label="Close" className="ability-close" onClick={() => close()}>

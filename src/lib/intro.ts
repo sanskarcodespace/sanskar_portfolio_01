@@ -5,7 +5,8 @@ import { timing } from './profile';
 export const bootstrap = `(function () {
   const root = document.documentElement;
   try {
-    if (localStorage.getItem('sanskar-theme') === 'dark') root.dataset.theme = 'dark';
+    const theme=localStorage.getItem('sanskar-theme')
+    if (theme==='dark'||(!theme&&(root.dataset.initialTheme==='Dark'||(root.dataset.initialTheme==='System'&&matchMedia('(prefers-color-scheme: dark)').matches))))root.dataset.theme='dark';
     if (location.pathname.startsWith('/articles/')) {
       const size = localStorage.getItem('journal:size');
       if (size === 'small' || size === 'large') root.dataset.readSize = size;
@@ -14,7 +15,7 @@ export const bootstrap = `(function () {
   const initial = document.currentScript?.dataset;
   if (initial && root.dataset.theme) initial.theme = root.dataset.theme;
   if (initial && root.dataset.readSize) initial.readSize = root.dataset.readSize;
-  if (location.pathname !== '/' || history.state?.doorReturn || matchMedia('(prefers-reduced-motion: reduce)').matches || location.hash) return;
+  if (root.dataset.motion==='Reduced'||location.pathname !== '/' || history.state?.doorReturn || matchMedia('(prefers-reduced-motion: reduce)').matches || location.hash) return;
 
   const enter = ${timing.enter * 1000};
   const lift = ${timing.handoff * 1000};

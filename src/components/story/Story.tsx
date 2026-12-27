@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { useLayoutEffect, useRef, useState } from 'react';
-import { chapters } from '@/lib/story';
-import { profile } from '@/lib/profile';
+import { useSite, useProfile } from '@/lib/cms/context';
+import { timeline, media } from '@/lib/cms/model';
+
 import './story.css';
 
 const two = (n: number) => String(n).padStart(2, '0');
@@ -52,6 +53,9 @@ function Dial() {
 
 export function Story() {
   const section = useRef<HTMLElement>(null);
+  const site = useSite(),
+    profile = useProfile(),
+    chapters = timeline(site);
   const [active, setActive] = useState(0);
   const chapter = chapters[active];
 
@@ -102,7 +106,10 @@ export function Story() {
       // Read layout first, then update just the moving parts. An inherited
       // progress variable on the entire track also invalidated all the text.
       root.toggleAttribute('data-reading', bounds.top <= middle);
-      const turn = reduced.matches ? '0deg' : -fraction * 90 + 'deg';
+      const turn =
+        reduced.matches || document.documentElement.dataset.motion === 'Reduced'
+          ? '0deg'
+          : -fraction * 90 + 'deg';
       guide.style.setProperty('--track-start', start - lineTop + 'px');
       guide.style.setProperty('--track-height', end - start + 'px');
       guide.style.setProperty('--position', cursor - start + 'px');
@@ -112,8 +119,7 @@ export function Story() {
       if (!root.dataset.started && bounds.top < innerHeight * (innerWidth <= 760 ? 0.91 : 0.72))
         root.dataset.started = 'true';
       boxes.forEach((rect, i) => {
-        if (!entries[i].dataset.seen && rect.top < innerHeight - 20)
-          entries[i].dataset.seen = 'true';
+        if (!entries[i].dataset.seen && rect.top < innerHeight - 20) entries[i].dataset.seen = 'true';
       });
     }
     function schedule() {
@@ -168,7 +174,7 @@ export function Story() {
             <Dial />
             <div className="clock-face">
               <p className="story-label">My Story</p>
-              <h2 id="story-title">Every step that shaped me.</h2>
+              <h2 id="story-title">{site.headings[0].story}</h2>
               <Year year={chapter.year} />
               <div aria-hidden="true">
                 <p className="story-date clock-date">
@@ -200,14 +206,19 @@ export function Story() {
               {chapters.map((item, i) => (
                 <li
                   className="chapter"
-                  id={item.title === 'Quantum Computing Research Project' ? 'quantum-research' : undefined}
-                  key={item.title}
+                  id={item.id === 'quantum-research' ? 'quantum-research' : undefined}
+                  key={item.id}
                   aria-current={i === active ? 'step' : undefined}
                   data-kind={item.kind}
                 >
                   <p className="story-date">{item.date}</p>
                   <h3>{item.title}</h3>
-                  <p className="chapter-org">{item.organisation}</p>
+                  <p className="chapter-org">
+                    {item.logo && <img width={36} alt="" src={media(site, item.logo) + '?w=240'} />}
+                    {[item.organisation, item.location].filter(Boolean).join(' · ')}
+                  </p>
+                  {item.url && <a href={item.url}>Supporting link ↗</a>}
+                  {item.certificate && <a href={media(site, item.certificate)}>Certificate ↗</a>}
                   <ul>
                     {item.points.map((point) => (
                       <li key={point}>{point}</li>
@@ -215,7 +226,8 @@ export function Story() {
                   </ul>
                   {item.project && (
                     <Link href={'/projects/' + item.project} onNavigate={remember} scroll={false}>
-                      View Halima case study <span aria-hidden="true">↗</span>
+                      View {site.projects.find((p) => p.slug === item.project)?.name.split(' ')[0]} case
+                      study <span aria-hidden="true">↗</span>
                     </Link>
                   )}
                 </li>
@@ -230,13 +242,12 @@ export function Story() {
         </div>
       </div>
       <div className="frame story-note">
-        <p>
-          I’m from Patna, Bihar. I study in Faridabad, Haryana, while interning at PixiePlot
-          and working with freelance clients.
-        </p>
-        <a href={profile.linkedin} target="_blank" rel="noreferrer">
-          LinkedIn <span aria-hidden="true">↗</span>
-        </a>
+        <p>{site.about[0]?.note}</p>
+        {profile.linkedin && (
+          <a href={profile.linkedin} target="_blank" rel="noreferrer">
+            LinkedIn <span aria-hidden="true">↗</span>
+          </a>
+        )}
       </div>
     </section>
   );

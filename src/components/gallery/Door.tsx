@@ -1,10 +1,9 @@
-import type { Project } from '@/lib/projects';
 import './door.css';
 
 // The recess stays fixed while the slab, engraving and hardware rotate together.
-export function Door({ project }: { project: Project }) {
+export function Door({ project }: { project: { label?: string; slug?: string; finish?: string } }) {
   return (
-    <span aria-hidden="true" className="portal" data-finish={project.slug}>
+    <span aria-hidden="true" className="portal" data-finish={project.finish || project.slug}>
       <span className="arch" />
       <span className="threshold">
         <span className="recess" />

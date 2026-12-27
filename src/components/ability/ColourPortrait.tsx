@@ -1,9 +1,12 @@
 import { useEffect, useRef } from 'react';
+import { usePhoto, useProfile } from '@/lib/cms/context';
 import { portrait } from './portrait';
 
 // The labelled chip remains the single tab stop and dialog restoration point.
 // A second hit area lets a pointer or touch open it directly from the photo.
 export function ColourPortrait({ open }: { open: () => void }) {
+  const photo = usePhoto(),
+    profile = useProfile();
   const hit = useRef<HTMLButtonElement>(null);
   const layer = useRef<HTMLSpanElement>(null);
   const previewOnly = useRef(false);
@@ -18,10 +21,17 @@ export function ColourPortrait({ open }: { open: () => void }) {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const events = new AbortController();
     const options = { signal: events.signal };
-    let x = 0, y = 0, clientX = 0, clientY = 0;
-    let startX = 0, startY = 0, pressedAt = 0;
-    let raf = 0, last = 0;
-    let active = false, keyboard = false;
+    let x = 0,
+      y = 0,
+      clientX = 0,
+      clientY = 0;
+    let startX = 0,
+      startY = 0,
+      pressedAt = 0;
+    let raf = 0,
+      last = 0;
+    let active = false,
+      keyboard = false;
     let bounds: DOMRect | undefined;
 
     function render(now: number) {
@@ -41,7 +51,8 @@ export function ColourPortrait({ open }: { open: () => void }) {
 
       // Move the feathered window and cancel that movement on its contents.
       // Both images stay registered. No gradient or canvas is redrawn per event.
-      const dx = Math.round(x), dy = Math.round(y);
+      const dx = Math.round(x),
+        dy = Math.round(y);
       spot.style.transform = 'translate3d(' + dx + 'px,' + dy + 'px,0)';
       colour.style.transform = 'translate3d(' + -dx + 'px,' + -dy + 'px,0)';
       if (spot.dataset.lit !== 'true') spot.dataset.lit = 'true';
@@ -70,51 +81,72 @@ export function ColourPortrait({ open }: { open: () => void }) {
       schedule();
     }
 
-    frame.addEventListener('pointerdown', e => {
-      if (!e.isPrimary) return;
-      previewOnly.current = false;
-      pressedAt = e.timeStamp;
-      startX = e.clientX;
-      startY = e.clientY;
-      point(e);
-    }, options);
+    frame.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (!e.isPrimary) return;
+        previewOnly.current = false;
+        pressedAt = e.timeStamp;
+        startX = e.clientX;
+        startY = e.clientY;
+        point(e);
+      },
+      options,
+    );
     button.addEventListener('pointerenter', point, options);
     frame.addEventListener('pointermove', point, options);
-    frame.addEventListener('pointerup', e => {
-      if (e.pointerType !== 'touch' || !e.isPrimary) return;
-      // A tap opens the card. Holding to see the colour or swiping only previews it.
-      if (button.contains(e.target as Node) && e.timeStamp - pressedAt >= 500) previewOnly.current = true;
-      hide();
-    }, options);
+    frame.addEventListener(
+      'pointerup',
+      (e) => {
+        if (e.pointerType !== 'touch' || !e.isPrimary) return;
+        // A tap opens the card. Holding to see the colour or swiping only previews it.
+        if (button.contains(e.target as Node) && e.timeStamp - pressedAt >= 500)
+          previewOnly.current = true;
+        hide();
+      },
+      options,
+    );
     frame.addEventListener('pointerleave', hide, options);
     frame.addEventListener('pointercancel', hide, options);
-    chip.addEventListener('focus', () => {
-      if (chip.matches(':focus-visible') && !frame.querySelector('dialog[open]')) {
-        active = keyboard = true;
-        schedule();
-      }
-    }, options);
+    chip.addEventListener(
+      'focus',
+      () => {
+        if (chip.matches(':focus-visible') && !frame.querySelector('dialog[open]')) {
+          active = keyboard = true;
+          schedule();
+        }
+      },
+      options,
+    );
     chip.addEventListener('blur', hide, options);
     frame.addEventListener('click', hide, options);
-    frame.addEventListener('animationend', e => {
-      if (e.target === frame) {
-        bounds = undefined;
-        schedule();
-      }
-    }, options);
+    frame.addEventListener(
+      'animationend',
+      (e) => {
+        if (e.target === frame) {
+          bounds = undefined;
+          schedule();
+        }
+      },
+      options,
+    );
     window.addEventListener('blur', hide, options);
     window.addEventListener('scroll', hide, { ...options, passive: true });
     window.addEventListener('resize', hide, options);
     document.addEventListener('visibilitychange', hide, options);
     reduced.addEventListener('change', schedule, options);
     // Once the whole photo is in colour, stop tracking the moving highlight.
-    photo.addEventListener('transitionend', e => {
-      if (active && e.propertyName === 'filter') {
-        cancelAnimationFrame(raf);
-        raf = 0;
-        spot.dataset.lit = 'rest';
-      }
-    }, options);
+    photo.addEventListener(
+      'transitionend',
+      (e) => {
+        if (active && e.propertyName === 'filter') {
+          cancelAnimationFrame(raf);
+          raf = 0;
+          spot.dataset.lit = 'rest';
+        }
+      },
+      options,
+    );
     return () => {
       events.abort();
       hide();
@@ -127,15 +159,15 @@ export function ColourPortrait({ open }: { open: () => void }) {
       className="portrait-open"
       ref={hit}
       aria-haspopup="dialog"
-      aria-label="Open Sanskar Sharma’s card"
+      aria-label={'Open ' + profile.name + '’s card'}
       tabIndex={-1}
       onClick={(event) => {
         if (!previewOnly.current || !event.detail) open();
       }}
     >
-      <img {...portrait} id="portrait" alt="Sanskar Sharma in a charcoal suit and tie" fetchPriority="high" />
+      <img {...portrait} {...photo} id="portrait" alt={profile.alt} fetchPriority="high" />
       <span ref={layer} className="colour-spot" aria-hidden="true">
-        <img {...portrait} alt="" />
+        <img {...portrait} {...photo} alt="" />
       </span>
     </button>
   );

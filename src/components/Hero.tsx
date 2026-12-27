@@ -1,9 +1,16 @@
-import { profile } from '@/lib/profile';
+'use client';
+import { useProfile, useSite } from '@/lib/cms/context';
+import { shown, lines } from '@/lib/cms/model';
 import { AbilityTrigger } from './ability/AbilityTrigger';
 import { Notebook } from './Notebook';
 import { HireButton } from './contact/EnquiryProvider';
 
 export function Hero() {
+  const site = useSite(),
+    profile = useProfile(),
+    canHire = site.forms.length > 0,
+    work = shown(site, 'work') && site.projects.length > 0;
+  const secondary = profile.secondaryUrl || '#work';
   return (
     <section className="hero" id="home" aria-label="Introduction">
       <div className="hero-stage frame">
@@ -14,35 +21,45 @@ export function Hero() {
           <div>
             <h1>
               <span className="hello" data-arrive>
-                Hi, I’m Sanskar.
+                {profile.heading}
               </span>
               <span className="muted" data-arrive>
-                I build
+                {profile.intro}
               </span>
-              <span className="sr-only"> full-stack apps, client websites and AI workflows.</span>
+              <span className="sr-only">{' ' + lines(profile.phrases).join(', ') + '.'}</span>
             </h1>
             <Notebook />
           </div>
           <div className="actions flex items-center" data-arrive>
-            <HireButton className="pill primary">
-              Hire Me
-              <span className="disc">
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                  <path
-                    d="M3 8h10M9 4l4 4-4 4"
-                    stroke="currentColor"
-                    strokeWidth="1.3"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </span>
-            </HireButton>
-            <a className="pill secondary" href="#work">
-              See My Work
-            </a>
-            <a className="download" download href={profile.resume}>
-              Download Resume
+            {profile.primaryUrl ? (
+              <a className="pill primary" href={profile.primaryUrl}>
+                {profile.primary}
+              </a>
+            ) : (
+              canHire && (
+                <HireButton className="pill primary">
+                  {profile.primary}
+                  <span className="disc">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                      <path
+                        d="M3 8h10M9 4l4 4-4 4"
+                        stroke="currentColor"
+                        strokeWidth="1.3"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
+                </HireButton>
+              )
+            )}
+            {(work || secondary !== '#work') && (
+              <a className="pill secondary" href={secondary}>
+                {profile.secondary}
+              </a>
+            )}
+            <a className="download" download={profile.filename} href={profile.resume}>
+              {profile.download}
             </a>
           </div>
         </div>
@@ -51,11 +68,13 @@ export function Hero() {
         </figure>
       </div>
       <div className="frame status flex items-center justify-between" data-arrive>
-        <span>Open to roles and freelance work</span>
+        <span>{profile.status}</span>
         <span>{profile.city}</span>
-        <a href="#work">
-          Scroll to explore <span aria-hidden="true">↓</span>
-        </a>
+        {work && (
+          <a href="#work">
+            Scroll to explore <span aria-hidden="true">↓</span>
+          </a>
+        )}
       </div>
     </section>
   );

@@ -2,6 +2,22 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useState, useRef } from 'react';
 import {
+  Home,
+  IdCard,
+  PanelsTopLeft,
+  GraduationCap,
+  CodeXml,
+  Award,
+  BriefcaseBusiness,
+  MessagesSquare,
+  Mail,
+  PanelBottom,
+  FileText,
+  Palette as Colours,
+  Brain,
+  Globe,
+  DatabaseBackup,
+  History,
   ArrowUpRight,
   BookOpen,
   CheckCircle2,
@@ -36,6 +52,13 @@ import { Welcome } from './Welcome';
 import { Overview, Articles, Categories, Library } from './Collections';
 import { Editor, Preferences } from './Editor';
 
+const WebsiteEditor = dynamic(() => import('./site/WebsiteEditor'), {
+  loading: () => (
+    <div className="cms-skeleton" role="status">
+      Loading content…
+    </div>
+  ),
+});
 const Intelligence = dynamic(() => import('./intelligence/Intelligence'));
 const Automation = dynamic(() => import('./automation-ui/Automation'));
 const AnalyticsDashboard = dynamic(() => import('./insights/AnalyticsDashboard'));
@@ -45,13 +68,57 @@ const nav: Record<Screen, [string, LucideIcon]> = {
   analytics: ['Analytics', ChartNoAxesCombined],
   automation: ['Automation', Workflow],
   seo: ['SEO Intelligence', Telescope],
-  articles: ['All Articles', Files],
+  homepage: ['Homepage', Home],
+  about: ['About Me', IdCard],
+  projects: ['Projects', PanelsTopLeft],
+  experience: ['Experience and Education', GraduationCap],
+  skills: ['Skills', CodeXml],
+  certificates: ['Certificates and Achievements', Award],
+  services: ['Services', BriefcaseBusiness],
+  testimonials: ['Testimonials', MessagesSquare],
+  contact: ['Contact Information', Mail],
+  navigation: ['Navigation and Footer', PanelBottom],
+  resume: ['Resume Manager', FileText],
+  appearance: ['Website Appearance', Colours],
+  knowledge: ['AI Knowledge Base', Brain],
+  'seo-settings': ['SEO Settings', Globe],
+  backup: ['Backup and Restore', DatabaseBackup],
+  history: ['Activity History', History],
+  articles: ['Articles', Files],
   drafts: ['Drafts', FilePenLine],
-  categories: ['Categories', FolderOpen],
+  categories: ['Categories and Tags', FolderOpen],
   media: ['Media Library', Images],
-  settings: ['Settings', Settings],
+  settings: ['General Settings', Settings],
 };
-const descriptions: Record<Screen, string> = {
+const navigationGroups: [string, Screen[]][] = [
+  ['Workspace', ['dashboard', 'analytics', 'automation', 'seo']],
+  [
+    'Website management',
+    [
+      'homepage',
+      'about',
+      'projects',
+      'experience',
+      'skills',
+      'certificates',
+      'services',
+      'testimonials',
+      'contact',
+      'navigation',
+    ],
+  ],
+  ['Content management', ['articles', 'drafts', 'categories', 'media', 'resume']],
+  ['System', ['appearance', 'knowledge', 'seo-settings', 'settings', 'backup', 'history']],
+];
+const descriptions: Partial<Record<Screen, string>> = {
+  homepage: 'Introduce yourself and set the first impression.',
+  projects: 'Arrange the doors, then edit the stories behind them.',
+  experience: 'Keep your professional timeline up to date.',
+  resume: 'Review a PDF before changing the download across your portfolio.',
+  knowledge: 'Choose what the assistant can share with visitors.',
+  backup: 'Keep a private copy or restore selected content into a draft.',
+  history: 'Review previous edits and restore them without publishing.',
+
   dashboard: "Here's what's happening with your journal.",
   analytics: 'Understand how visitors read, explore and get in touch.',
   seo: 'Explore reader questions, plan coverage and revisit existing work.',
@@ -79,12 +146,30 @@ function Palette({
   const [q, search] = useState('');
   const [index, select] = useState(0);
   const needle = q.trim().toLowerCase();
+  const [entries, indexSite] = useState<{ name: string; route: Screen; id: string }[]>([]);
+  useEffect(() => {
+    const abort = new AbortController();
+    fetch('/api/admin/site?search=1', { signal: abort.signal, cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : []))
+      .then(indexSite)
+      .catch(() => {});
+    return () => abort.abort();
+  }, []);
   const results = [
     ...(Object.keys(nav) as Screen[]).map((key) => ({
       name: nav[key][0],
       hint: 'Page',
       Icon: nav[key][1],
       run: () => location.assign(paletteUrl(key)),
+    })),
+    ...entries.map(({ name, route, id }) => ({
+      name,
+      hint: nav[route][0],
+      Icon: nav[route][1],
+      run: () => {
+        close();
+        location.assign(paletteUrl(route) + '#cms-' + id);
+      },
     })),
     ...data.articles.map((a) => ({
       name: a.title,
@@ -110,8 +195,8 @@ function Palette({
         <input
           ref={input}
           type="search"
-          aria-label="Search pages and articles"
-          placeholder="Search pages and articles…"
+          aria-label="Search admin and content"
+          placeholder="Search admin and content…"
           role="combobox"
           autoComplete="off"
           aria-autocomplete="list"
@@ -354,6 +439,7 @@ export function PortfolioAdmin({
     const [name, Icon] = nav[route];
     return (
       <a
+        key={route}
         href={paletteUrl(route)}
         aria-current={screen === route ? 'page' : undefined}
         aria-label={collapsed ? name : undefined}
@@ -374,18 +460,19 @@ export function PortfolioAdmin({
     <>
       <Brand />
       <nav aria-label="Portfolio admin navigation">
-        <small>Workspace</small>
-        {link('dashboard')}
-        {link('analytics')}
-        {link('automation')}
-        {link('seo')}
-        <small>Content</small>
-        {link('articles')}
-        {link('drafts')}
-        {link('categories')}
-        {link('media')}
-
-        {link('settings')}
+        {navigationGroups.map(([label, routes]) => (
+          <details
+            className="cms-nav"
+            key={label}
+            open={collapsed || routes.includes(screen) || label === 'Workspace'}
+          >
+            <summary>
+              {label}
+              <ChevronDown size={14} />
+            </summary>
+            {routes.map(link)}
+          </details>
+        ))}
         <div className="pa-break" />
         <a
           href="/"
@@ -424,7 +511,12 @@ export function PortfolioAdmin({
   const [label] = nav[screen];
   return (
     <Workspace.Provider value={{ data, busy, open, logout, save, error }}>
-      <div className="portfolio-admin s-app" data-mode={theme} data-compact={collapsed} data-ready={loaded}>
+      <div
+        className="portfolio-admin s-app"
+        data-mode={theme}
+        data-compact={collapsed}
+        data-ready={loaded}
+      >
         <aside className="s-side">{sidebar}</aside>
         {drawer && (
           <Modal drawer title="Navigation" close={() => show(false)}>
@@ -457,7 +549,7 @@ export function PortfolioAdmin({
             <div className="s-row">
               <button
                 className="pa-finder s-row"
-                title="Search pages and articles"
+                title="Search admin and content"
                 aria-keyshortcuts="Meta+K Control+K"
                 onClick={() => commands(true)}
               >
@@ -520,14 +612,17 @@ export function PortfolioAdmin({
               <div className="s-between s-lead">
                 <div>
                   <h1>{label}</h1>
-                  <p>{descriptions[screen]}</p>
+                  <p>
+                    {descriptions[screen] || 'Changes stay private until you publish the website draft.'}
+                  </p>
                 </div>
-                {screen !== 'settings' && screen !== 'analytics' && screen !== 'automation' && screen !== 'seo' && (
+                {['articles', 'drafts', 'categories', 'media'].includes(screen) && (
                   <button
                     className="s-btn s-solid"
                     onClick={() =>
                       open({
-                        kind: screen === 'media' ? 'upload' : screen === 'categories' ? 'category' : 'new',
+                        kind:
+                          screen === 'media' ? 'upload' : screen === 'categories' ? 'category' : 'new',
                       })
                     }
                   >
@@ -555,9 +650,15 @@ export function PortfolioAdmin({
             ) : screen === 'categories' ? (
               <Categories />
             ) : screen === 'media' ? (
-              <Library />
-            ) : (
+              <>
+                <WebsiteEditor screen={screen} journal={data.media} />
+                <h2 className="cms-journal-label">Journal library</h2>
+                <Library />
+              </>
+            ) : screen === 'settings' ? (
               <Preferences />
+            ) : (
+              <WebsiteEditor screen={screen} journal={data.media} />
             )}
           </div>
         </main>

@@ -1,3 +1,4 @@
+import { useSite } from '@/lib/cms/context';
 import { track } from '@/lib/analytics/events';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -34,7 +35,7 @@ function restore(key: string): Chat {
 
 export function useChat(article?: string, preview = false) {
   // Draft chats must never enter the provider-backed conversation history.
-  const key = article ? baseKey + ':' + article : baseKey;
+  const key = baseKey + ':' + (useSite().ai[0].version || 'preview') + ':' + (article || '');
   const [chat, setChat] = useState<Chat>(() => (article ? blank : restore(key)));
   const [busy, setBusy] = useState(false);
   // Never infer availability from a configured key or a saved conversation.
@@ -116,10 +117,13 @@ export function useChat(article?: string, preview = false) {
     const start = performance.now();
     if (!preview) track({ kind: 'question', first: previous.length === 0 });
     function report(outcome: Mode | 'error' | 'cancelled', related = contextual) {
-      if (!preview) track({
-        kind: 'answer', outcome, related,
-        ms: Math.min(60000, Math.round(performance.now() - start)),
-      });
+      if (!preview)
+        track({
+          kind: 'answer',
+          outcome,
+          related,
+          ms: Math.min(60000, Math.round(performance.now() - start)),
+        });
     }
     const questions = previous
       .filter((t) => !t.stopped && (contextual || !t.sources))

@@ -4,13 +4,13 @@ import { z } from 'zod';
 import { actions, sources, outcomes } from '@/lib/analytics/events';
 import { stream } from '@/lib/analytics/server';
 import { cookieName, database, privateHeaders } from '@/lib/portfolio-admin/server';
-import { projects } from '@/lib/projects';
+import { release } from '@/lib/cms/server';
 
-const projectsBySlug = new Set<string>(projects.map((p) => p.slug));
+const projectSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const validPage = (p: string) =>
   p === '/' ||
   p === '/articles' ||
-  (p.startsWith('/projects/') && projectsBySlug.has(p.slice(10))) ||
+  (p.startsWith('/projects/') && projectSlug.test(p.slice(10))) ||
   /^\/articles\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p);
 const basic = Object.keys(actions).filter((k) => k !== 'door' && k !== 'question');
 const schema = z.strictObject({
@@ -22,7 +22,7 @@ const schema = z.strictObject({
   source: z.enum(sources),
   event: z.discriminatedUnion('kind', [
     z.strictObject({ kind: z.enum(['view', ...basic]) }),
-    z.strictObject({ kind: z.literal('door'), project: z.string().refine((s) => projectsBySlug.has(s)) }),
+    z.strictObject({ kind: z.literal('door'), project: z.string().max(72).regex(projectSlug) }),
     z.strictObject({ kind: z.literal('engage'), seconds: z.int().min(1).max(60) }),
     z.strictObject({ kind: z.literal('question'), first: z.boolean() }),
     z.strictObject({
@@ -96,6 +96,16 @@ export async function POST(req: NextRequest) {
   const parsed = schema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return reply(400);
   const { id, visitor, session, page, event, source } = parsed.data;
+  if (event.kind === 'door' || page.startsWith('/projects/')) {
+    const { site } = await release();
+    if (
+      event.kind === 'door' &&
+      (!('project' in event) || !site.projects.some((p) => p.slug === event.project))
+    )
+      return reply(400);
+    if (page.startsWith('/projects/') && !site.projects.some((p) => p.slug === page.slice(10)))
+      return reply(400);
+  }
   const { kind, ...data } = event;
   if (
     (['complete', 'bookmark', 'share'].includes(kind) && !page.startsWith('/articles/')) ||

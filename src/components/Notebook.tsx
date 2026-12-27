@@ -4,9 +4,12 @@ import { useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { animate, cubicInOut } from '@/lib/motion';
 import { MotionControl } from './MotionControl';
-import { phrases, timing } from '@/lib/profile';
+import { useProfile } from '@/lib/cms/context';
+import { lines } from '@/lib/cms/model';
+import { timing } from '@/lib/profile';
 
 function Sheet({ index }: { index: number }) {
+  const phrases = lines(useProfile().phrases);
   return (
     <>
       <span className="sheet-text">{phrases[index]}</span>
@@ -23,15 +26,7 @@ function Coils() {
     <span className="coils" aria-hidden="true">
       {Array.from({ length: 12 }, (_, i) => (
         <svg key={i} viewBox="0 0 18 36" preserveAspectRatio="none" overflow="visible">
-          <ellipse
-            cx="8.7"
-            cy="30.5"
-            rx="5.3"
-            ry="4"
-            fill="#fdfcf5"
-            stroke="#c7c2b9"
-            strokeWidth=".9"
-          />
+          <ellipse cx="8.7" cy="30.5" rx="5.3" ry="4" fill="#fdfcf5" stroke="#c7c2b9" strokeWidth=".9" />
           <ellipse cx="8.7" cy="30.4" rx="3.7" ry="2.8" fill="#201f1d" />
           <g fill="none" strokeLinecap="round">
             <path d="M3 15V9Q3 2 9 2T15 10V23Q15 31 9 31" stroke="#655f59" strokeWidth="3.5" />
@@ -48,25 +43,25 @@ function Coils() {
 }
 
 export function Notebook() {
+  const phrases = lines(useProfile().phrases);
   const leaf = useRef<HTMLSpanElement>(null);
   const shade = useRef<HTMLSpanElement>(null);
   const [index, setIndex] = useState(0);
   const pause = useRef<(value: boolean) => void>(() => {});
   const manual = useRef<() => void>(() => {});
   useEffect(() => {
+    const reduced = document.documentElement.dataset.motion === 'Reduced';
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     let sequence: ReturnType<typeof animate> | undefined;
     let timer = 0;
     let visible = false;
     let first = true;
     let paused = false;
-    const backgrounded = () =>
-      !visible || document.hidden || !!document.querySelector('dialog[open]');
+    const backgrounded = () => !visible || document.hidden || !!document.querySelector('dialog[open]');
     const schedule = () => {
       window.clearTimeout(timer);
-      if (!paused && !motion.matches && !backgrounded()) {
-        const wait =
-          first && document.documentElement.dataset.intro ? timing.enter + timing.handoff : 0;
+      if (!paused && !reduced && !motion.matches && !backgrounded()) {
+        const wait = first && document.documentElement.dataset.intro ? timing.enter + timing.handoff : 0;
         timer = window.setTimeout(next, (timing.reading + wait) * 1000);
       }
     };
@@ -75,7 +70,7 @@ export function Notebook() {
       if (sequence || backgrounded()) return;
       first = false;
       window.clearTimeout(timer);
-      if (motion.matches) {
+      if (reduced || motion.matches) {
         commit();
         return;
       }
@@ -121,9 +116,7 @@ export function Notebook() {
             );
           }
           if (shade.current)
-            shade.current.style.opacity = String(
-              0.18 * (1 - cubicInOut(Math.min(1, progress * 2.1))),
-            );
+            shade.current.style.opacity = String(0.18 * (1 - cubicInOut(Math.min(1, progress * 2.1))));
         },
         () => {
           sequence = undefined;

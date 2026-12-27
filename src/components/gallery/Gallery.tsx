@@ -12,17 +12,22 @@ import {
   type PointerEvent,
   type KeyboardEvent,
 } from 'react';
-import { projects } from '@/lib/projects';
+import { useSite } from '@/lib/cms/context';
+import { portfolio } from '@/lib/cms/model';
 import { Door } from './Door';
 import { journey, motionOff } from './journey';
 import './gallery.css';
 
 const compact = () => matchMedia('(max-width: 760px)').matches;
-const bound = (n: number) => Math.max(0, Math.min(projects.length - 1, n));
+
 type Phase = 'idle' | 'entering' | 'returning';
 type Swipe = { id: number; x: number; y: number; dx: number; horizontal: boolean };
 
 export function Gallery() {
+  const site = useSite(),
+    projects = portfolio(site).filter((p) => p.featured === '1'),
+    copy = site.headings[0];
+  const bound = (n: number) => Math.max(0, Math.min(projects.length - 1, n));
   const router = useRouter();
   const section = useRef<HTMLElement>(null);
   const restoring = useRef(false);
@@ -79,17 +84,21 @@ export function Gallery() {
     const style = scene.style;
     style.transformOrigin = x - r.x + 'px ' + (y - r.y) + 'px';
     if (!forward) style.opacity = '0.001';
-    const transition = animate(delay + travel, (elapsed) => {
-      if (elapsed < delay) return;
-      const t = (elapsed - delay) / travel;
-      const amount = forward ? cubicInOut(t) : (1 - t) ** 3;
-      const scale = 1 + (inside.scale - 1) * amount;
-      style.transform = `translate3d(${inside.x * amount}px, ${inside.y * amount}px, 0) scale(${scale})`;
-      if (elapsed < fadeAt) return;
-      const fraction = Math.min(1, (elapsed - fadeAt) / fadeDuration);
-      const opacity = (1 - Math.cos(Math.PI * fraction)) / 2;
-      style.opacity = String(forward ? 1 - opacity : opacity);
-    }, complete);
+    const transition = animate(
+      delay + travel,
+      (elapsed) => {
+        if (elapsed < delay) return;
+        const t = (elapsed - delay) / travel;
+        const amount = forward ? cubicInOut(t) : (1 - t) ** 3;
+        const scale = 1 + (inside.scale - 1) * amount;
+        style.transform = `translate3d(${inside.x * amount}px, ${inside.y * amount}px, 0) scale(${scale})`;
+        if (elapsed < fadeAt) return;
+        const fraction = Math.min(1, (elapsed - fadeAt) / fadeDuration);
+        const opacity = (1 - Math.cos(Math.PI * fraction)) / 2;
+        style.opacity = String(forward ? 1 - opacity : opacity);
+      },
+      complete,
+    );
     // Finish the actual camera movement before routing, even on a slow
     // frame. Never replay the old camera coordinates after a rotation.
     const finish = transition.finish;
@@ -233,10 +242,7 @@ export function Gallery() {
     setArrival('shown');
     const move = () => {
       journey.destination = slug;
-      window.history.replaceState(
-        { ...history.state, doorReturn: { slug, offset: -sectionTop } },
-        '',
-      );
+      window.history.replaceState({ ...history.state, doorReturn: { slug, offset: -sectionTop } }, '');
       router.push('/projects/' + slug, { scroll: false });
     };
     preview(i);
@@ -325,17 +331,38 @@ export function Gallery() {
         <div className="wall">
           <div className="room-layout">
             <h2 id="gallery-heading">
-              Explore the work <br />
-              behind each door.
+              {copy.work === 'Explore the work behind each door.' ? (
+                <>
+                  Explore the work <br />
+                  behind each door.
+                </>
+              ) : (
+                copy.work
+              )}
             </h2>
-            <p className="room-hint">
-              Hover or focus to preview <span>·</span> Click to enter
-            </p>
+            <p className="room-hint">{copy.hint}</p>
+            {projects.length > 3 && (
+              <nav className="cms-door-pages" aria-label="Project groups">
+                {Array.from({ length: Math.ceil(projects.length / 3) }, (_, i) => (
+                  <button
+                    aria-current={Math.floor(current / 3) === i}
+                    key={i}
+                    onClick={() => preview(i * 3, false)}
+                  >
+                    {i + 1}
+                  </button>
+                ))}
+              </nav>
+            )}
             <div className="exhibit">
               <div
                 className="project-note"
                 data-placement={
-                  current === 0 ? 'first' : current === projects.length - 1 ? 'last' : 'middle'
+                  current % 3 === 0
+                    ? 'first'
+                    : current % 3 === 2 || current === projects.length - 1
+                      ? 'last'
+                      : 'middle'
                 }
                 aria-live="polite"
                 aria-atomic="true"
@@ -377,6 +404,7 @@ export function Gallery() {
               </div>
               <div
                 className="gallery-track"
+                style={{ '--pos': current } as React.CSSProperties}
                 data-index={current}
                 onPointerDown={start}
                 onPointerMove={move}
@@ -387,6 +415,12 @@ export function Gallery() {
                 {projects.map((p, i) => (
                   <div
                     key={p.slug}
+                    data-window={
+                      projects.length > 3 &&
+                      (i < Math.floor(current / 3) * 3 || i >= Math.floor(current / 3) * 3 + 3)
+                        ? 'off'
+                        : 'on'
+                    }
                     className="door-bay"
                     data-selected={current === i}
                     data-open={current === i && active}
@@ -413,8 +447,7 @@ export function Gallery() {
                         const b = e.currentTarget.getBoundingClientRect();
                         hint.style.setProperty(
                           '--pointer-x',
-                          Math.max(0.24, Math.min(0.76, (e.clientX - b.left) / b.width)) * 100 +
-                            '%',
+                          Math.max(0.24, Math.min(0.76, (e.clientX - b.left) / b.width)) * 100 + '%',
                         );
                         hint.style.setProperty(
                           '--pointer-y',
@@ -422,8 +455,7 @@ export function Gallery() {
                         );
                       }}
                       onPointerLeave={(e) => {
-                        if (phase === 'idle' && e.pointerType === 'mouse' && !compact())
-                          setActive(false);
+                        if (phase === 'idle' && e.pointerType === 'mouse' && !compact()) setActive(false);
                       }}
                       onFocus={(e) => {
                         if (

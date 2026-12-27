@@ -1,13 +1,6 @@
 'use client';
 
-import {
-  createContext,
-  useContext,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from 'react';
+import { createContext, useContext, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { Slide } from '@/lib/studies';
 import { showAnchoredDialog } from '../useReadingPosition';
 
@@ -41,7 +34,7 @@ function Picture({
   const cropped = ['photo', 'food', 'portion'].includes(slide.file);
   return (
     <img
-      src={stem + '.webp'}
+      src={slide.src || stem + '.webp'}
       width={width}
       height={height}
       alt={slide.alt}
@@ -65,7 +58,13 @@ function Picture({
           : undefined
       }
       draggable={false}
-      srcSet={full ? undefined : candidates.join(', ')}
+      srcSet={
+        full
+          ? undefined
+          : slide.src
+            ? [400, 704, 1000, 1600].map((w) => slide.src + '?w=' + w + ' ' + w + 'w').join(', ')
+            : candidates.join(', ')
+      }
       sizes={
         full
           ? undefined
@@ -171,6 +170,7 @@ export function Screens({ slides, children }: { slides: Slide[]; children: React
     show(slides.findIndex((s) => s.file === file));
     showAnchoredDialog(viewer.current!, document.activeElement);
   }
+  if (!slides.length) return <>{children}</>;
   return (
     <View.Provider value={open}>
       {children}

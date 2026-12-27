@@ -1,23 +1,25 @@
 'use client';
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { navigation, profile } from '@/lib/profile';
+import { useSite, useProfile } from '@/lib/cms/context';
+import { shown } from '@/lib/cms/model';
 import { focusNavigation, useReadingPosition } from './useReadingPosition';
 import { HireButton } from './contact/EnquiryProvider';
 
-const timeFormat = new Intl.DateTimeFormat('en-US', {
-  timeZone: profile.zone,
-  hour: 'numeric',
-  minute: '2-digit',
-  hour12: true,
-});
-const dateFormat = new Intl.DateTimeFormat('en-GB', {
-  timeZone: profile.zone,
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-});
 function Clock() {
+  const profile = useProfile();
+  const timeFormat = new Intl.DateTimeFormat('en-US', {
+    timeZone: profile.zone,
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  });
+  const dateFormat = new Intl.DateTimeFormat('en-GB', {
+    timeZone: profile.zone,
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
   const [instant, setInstant] = useState<Date | null>(null);
   useEffect(() => {
     let timer: number;
@@ -34,7 +36,7 @@ function Clock() {
   return (
     <time
       dateTime={instant?.toISOString()}
-      title={date + ' · Indian Standard Time'}
+      title={date + ' · ' + (profile.zone === 'Asia/Kolkata' ? 'Indian Standard Time' : profile.zone)}
       className="clock chip flex items-center"
     >
       <span>Local time</span>
@@ -45,9 +47,28 @@ function Clock() {
   );
 }
 export function Header({ project, journal }: { project?: string; journal?: boolean } = {}) {
-  const links = journal
-    ? [...navigation.slice(0, -1), { label: 'Articles', href: '#articles' }, ...navigation.slice(-1)]
-    : navigation;
+  const profile = useProfile(),
+    site = useSite(),
+    nav = site.nav[0];
+  const links = [
+    { label: nav.home, href: '#home' },
+    ...site.sections.flatMap(({ id }) => {
+      if (id === 'work' && site.projects.length && !site.projects.some((p) => p.featured === '1'))
+        return [{ label: nav.work, href: '#work' }];
+      if (id === 'work')
+        return site.projects
+          .filter((p) => p.featured === '1')
+          .map((p) => ({ label: p.label, href: '#door-' + p.slug }));
+      if (
+        (id === 'articles' && !journal) ||
+        (id === 'story' && !site.story.length) ||
+        !['story', 'contact', 'articles'].includes(id)
+      )
+        return [];
+      return [{ label: nav[id], href: '#' + id }];
+    }),
+    ...site.links.map((l) => ({ label: l.name, href: l.url })),
+  ];
   useReadingPosition(project);
   function destination(href: string) {
     if (href === '#articles') return '/#articles';
@@ -76,20 +97,15 @@ export function Header({ project, journal }: { project?: string; journal?: boole
     };
     const read = () => {
       setScrolled(window.scrollY > 24);
-      if (story && contact) {
-        setActiveSection(
-          contact.getBoundingClientRect().top <= innerHeight * 0.35 ||
-          Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight
-            ? '#contact'
-            : articles && articles.getBoundingClientRect().top <= innerHeight * 0.35
-              ? '#articles'
-              : story.getBoundingClientRect().top <= innerHeight * 0.35
-              ? '#story'
-              : gallery && gallery.getBoundingClientRect().top <= innerHeight * 0.35
-                ? currentDoor()
-                : '#home',
-        );
-      }
+      const passed = [gallery, story, articles, contact].filter(
+        (e): e is HTMLElement => !!e && e.getBoundingClientRect().top <= innerHeight * 0.35,
+      );
+      const section = passed.sort(
+        (a, b) => b.getBoundingClientRect().top - a.getBoundingClientRect().top,
+      )[0];
+      setActiveSection(
+        section === gallery && gallery ? currentDoor() : section ? '#' + section.id : '#home',
+      );
     };
     const changes = new MutationObserver(read);
     gallery?.querySelectorAll('.door-bay').forEach((door) => {
@@ -121,7 +137,7 @@ export function Header({ project, journal }: { project?: string; journal?: boole
       <div className="frame nav-layout flex items-center justify-between">
         <nav aria-label="Primary" className="wide-nav">
           {links.map((n) => (
-            <NavLink href={destination(n.href)} key={n.label} aria-current={current(n.href)}>
+            <NavLink href={destination(n.href)} key={n.label + n.href} aria-current={current(n.href)}>
               {n.label}
             </NavLink>
           ))}
@@ -147,7 +163,7 @@ export function Header({ project, journal }: { project?: string; journal?: boole
       <dialog className="menu" aria-label="Menu" ref={menu} onClose={() => setOpen(false)}>
         <div className="menu-wrap">
           <div className="flex justify-between items-center">
-            <strong>Sanskar</strong>
+            <strong>{profile.name.split(' ')[0]}</strong>
             <button className="chip" onClick={close}>
               × &nbsp; Close
             </button>
@@ -155,7 +171,7 @@ export function Header({ project, journal }: { project?: string; journal?: boole
           <nav aria-label="Mobile">
             {links.map((n, i) => (
               <NavLink
-                key={n.label}
+                key={n.label + n.href}
                 style={{ '--order': i } as CSSProperties}
                 href={destination(n.href)}
                 aria-current={current(n.href)}
@@ -167,12 +183,14 @@ export function Header({ project, journal }: { project?: string; journal?: boole
             ))}
           </nav>
           <div className="menu-tail flex justify-between items-center">
-            <a href={profile.resume} download>
-              Download Resume
+            <a href={profile.resume} download={profile.filename}>
+              {profile.download}
             </a>
-            <HireButton className="menu-hire" beforeOpen={close}>
-              Hire me →
-            </HireButton>
+            {site.forms.length > 0 && (
+              <HireButton className="menu-hire" beforeOpen={close}>
+                {profile.primary} →
+              </HireButton>
+            )}
           </div>
         </div>
       </dialog>
