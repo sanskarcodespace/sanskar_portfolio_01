@@ -1,43 +1,35 @@
-# Limit uploads to the files needed for this Next.js build.
-/*
-!/package.json
-!/package-lock.json
-!/next.config.ts
-!/postcss.config.mjs
-!/tsconfig.json
-!/vercel.json
-!/src/
-!/public/
+# Dependencies and build files
+node_modules
+.next
+out
+.git
+.vercel
 
-# Keep nested files private unless they are application code or web assets.
-/src/**/*
-!/src/**/
-!/src/**/*.tsx
-!/src/**/*.ts
-!/src/**/*.css
-!/src/app/apple-icon.png
-!/src/app/icon.svg
-!/src/app/favicon.ico
-/public/**/*
-!/public/ability/
-!/public/doors/
-!/public/studies/
-!/public/**/*.webp
-!/public/**/*.svg
-!/public/sanskar-social.jpg
-!/public/Sanskar-Sharma-Resume.pdf
-
+# Environment variables and credentials
 .env*
 *.env
 .npmrc
 *.key
 *.pem
 *.log
+
+# Private directories
 **/private/
 **/backups/
 **/private-backups/
 **/reports/
 **/test-results/
 **/recordings/
-/src/lib/journal/originals.ts
-/src/lib/journal/cards/
+
+# Private journal content
+src/lib/journal/originals.ts
+src/lib/journal/cards/
+
+# Backend and automation files
+supabase
+workflows
+
+# Development files
+.vscode
+.DS_Store
+coverage
